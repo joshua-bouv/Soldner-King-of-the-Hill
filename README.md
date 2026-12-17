@@ -8,7 +8,7 @@ Three teams fight over the Zone in the middle of the map.
 - Players in the wandering Hot Zone count double.
 - Everyone in the Zone earns $100 per tick ($200 in the Hot Zone). Cash carries over between rounds and maps.
 - First team to 100 points wins.
-- Bots fill each team up to 11 fighters. They go for the Hot Zone, enemy players and drills.
+- Bots fill each team up to 11 fighters. They go for the Hot Zone, enemy players and drills. Some carry an anti-tank launcher or a Stinger, and about one per team is a sniper who sees further.
 - Blue and Red get AI helicopter shuttles that fly bots to the Zone.
 - Players can build sandbags, tank traps, dugouts, a watchtower, a ramp and TOW/Stinger stands.
 - Each team can build one drill in the Zone. Fill it with tools from a toolkit truck (M977 HEMMT or Fuchs), up to 3 loads, then start it: while it runs it pulls the Hot Zone towards it, and enemy bots attack it. A truck reloads at your base.
@@ -56,6 +56,6 @@ While the pak is loaded, these apply in every game mode:
 - TOW and Stinger stands pay cash when destroyed.
 - The commander's "Scuba needed" marker becomes the Hot Zone marker, and "Engineer needed" the drill marker.
 - Completed commander orders no longer pay cash.
-- Bots carrying an RPG-7, RPG-18, AT4, Panzerfaust 3 or LAW 80 now attack armoured vehicles with it.
+- Bots carrying an RPG-7, RPG-18, AT4, Panzerfaust 3 or LAW 80 now attack armoured vehicles with it, and bots carrying a Stinger fire it at helicopters.
 
 The mod replaces whole game files (`Common.py`, `Server.py`, `MileStone.py`, `soundinfos.xml` and others). It won't work alongside another mod that replaces the same files.

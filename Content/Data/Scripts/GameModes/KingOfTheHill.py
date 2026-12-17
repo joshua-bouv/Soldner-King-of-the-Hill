@@ -1148,7 +1148,7 @@ class KingOfTheHill (TeamGameMode) :
 			# no gear at the base, so a swapped-out soldier leaves nothing on the ground
 			equipment, gear = BOT_EQUIPMENT, Util.BotGear()
 		try :
-			gmpid = Common.AddBot("Soldier", name, sx, sy, sz, aigroup, team.tid, sheading, "", "bloss-nich-nackich", equipment, BOT_TYPE, gear)
+			gmpid = Common.AddBot("Soldier", name, sx, sy, sz, aigroup, team.tid, sheading, "", "bloss-nich-nackich", equipment, Util.BotType(gear), gear)
 		except Exception, e :
 			LOG("KingOfTheHill: bot '%s' raised %s" % (name, e))
 			return 0
@@ -1370,7 +1370,7 @@ class KingOfTheHill (TeamGameMode) :
 			gm.tmTargetID = 0
 			gm.respawnscheduled = 0
 			gm.Unlock()
-			GameUnitBotAI.Create(bottype or BOT_TYPE, propname, gmpid, group)		# a pilot's own AI file
+			GameUnitBotAI.Create(bottype or Util.BotType(gear), propname, gmpid, group)		# a pilot's or a sniper's own AI file
 		except Exception, e :
 			LOG("KingOfTheHill: bot %x soldier raised %s" % (gmpid, e))
 			return None

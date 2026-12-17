@@ -140,6 +140,11 @@ BOT_ARMOUR = ( "BodyArmorL", "BodyArmorM", "BodyArmor" )		# light, medium, heavy
 BOT_LAUNCHER_CHANCE = 0.2		# chance a fighting bot also gets one of these launchers (Weapons/Launchers), each time it spawns:
 BOT_LAUNCHERS = ( "INF_RPG7_Launcher", "INF_RPG18_Launcher", "INF_AT4CS_Launcher", "INF_Pzf3_Launcher", "INF_LAW80_Launcher" )
 								# RPG-7, RPG-18, AT4, Panzerfaust 3, LAW 80; unguided only, as bots never lock on
+BOT_STINGER_CHANCE = 1.0 / 12	# chance a fighting bot gets a Stinger instead (never both), each time it spawns
+BOT_STINGER = "INF_Stinger_Launcher"	# its rocket file carries the payload's damage, or bots never fire it
+BOT_SNIPER_CHANCE = 0.09		# chance a fighting bot is a sniper for that life (about 1 per team of 11), each time it spawns
+BOT_SNIPER_TYPE = "KingOfTheHill_Sniper"	# the snipers' AI file (Bots/Bot_<type>.xml): Bot_KingOfTheHill.xml that sees further
+BOT_SNIPER_RIFLES = ( "SVD", "PSG1", "SSG3000", "SV98", "walther_2000" )	# a sniper gets one of these instead of a BOT_RIFLES one, and no launcher
 BOT_TYPE = "KingOfTheHill"		# the bots' AI file (Bots/Bot_<BOT_TYPE>.xml): the game's "Soldier" without the slow patrol walk
 BOT_PILOT_TYPE = "KingOfTheHillPilot"	# the pilots' AI file: the same, but they don't attack from a vehicle, so they keep flying their orders
 
