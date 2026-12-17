@@ -56,5 +56,6 @@ While the pak is loaded, these apply in every game mode:
 - TOW and Stinger stands pay cash when destroyed.
 - The commander's "Scuba needed" marker becomes the Hot Zone marker, and "Engineer needed" the drill marker.
 - Completed commander orders no longer pay cash.
+- Bots carrying an RPG-7, RPG-18, AT4, Panzerfaust 3 or LAW 80 now attack armoured vehicles with it.
 
 The mod replaces whole game files (`Common.py`, `Server.py`, `MileStone.py`, `soundinfos.xml` and others). It won't work alongside another mod that replaces the same files.
