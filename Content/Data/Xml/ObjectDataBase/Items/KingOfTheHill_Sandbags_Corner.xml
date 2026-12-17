@@ -1,0 +1,15 @@
+<XML>
+	<!-- King Of The Hill buildable ("!rcon build corner" or the build menu) -->
+	<Item
+		sType="goal"
+		sSubType="item"
+		sMission="destroy"
+		sModel="sandsacks_corner"
+		bCollision="TRUE"
+		iMaxHealth="500"
+	/>
+	<!-- build price -->
+	<EconomicalData
+		iBasePrice="50"
+	/>
+</XML>

@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<!-- Debug text output, currently used for soldier names -->
+	<wnd class="multitext"	
+		visible="true"
+		parent="game"
+		name="textlayer"
+		text="test"
+		state="max"
+		fcc="pal1"
+		foreColor="1.0 1.0 0.25 1.0"
+		align="left|top"
+	/>
+
+	<!-- Console -->
+	<wnd name="chatParent" parent="game" class="wnd" visible="true" ltwh="0 0 650 115" align="centerX|bottom" render="false" clientBottom="0 1">
+
+		<!-- Output window -->
+		<wnd class="text" name="chatView" visible="true" ltwh="0 0 200 105" align="left|top" state="maxX"
+			foreColor="1.0 1.0 1.0 1.0"
+			fcc="cons"
+			text=""
+			textAlign="left|bottom|break|ignorefont"
+		/>
+
+		<!-- wrapper window with background for input line -->
+		<wnd name="consoleInputParent" class="wnd" visible="false" enable="true"
+				backColor="0.0 0.5 0.0 1.0" foreColor="1.0 1.0 1.0 1.0"
+				backTile="5"
+				fccBack="pal1"
+				ltwh="0 0 10 22" align="left|bottom" state="maxX" childAlign="left">
+
+			<!-- Prompt window -->
+			<wnd name="consolePrompt" class="text" visible="true" enable="false"
+				align="parent|sizeToText|centery"
+				fcc="cons"
+				foreColor="1 1 1 1"
+				text=">"
+				textAlign="left|centery"
+			/>
+			
+			<!-- Actual text input line - fills available space to the right of prompt -->
+			<wnd name="consoleInput" class="textedit" visible="true" enable="true"
+				ltwh="0 0 10 22" align="parent|centery|fillx"				
+				flags="modal|sndhilite"
+				foreColor="1 1 1 1"
+				fcc="cons"
+				textAlign="left|centery|raw"
+				limitToWidth="true"
+			/>
+		</wnd>
+	</wnd>
+
+	<!-- Timelimit display -->
+	<wnd
+		class="text"
+		visible		=	"true"
+		name		=	"timer"
+		text		=	"0:00:00"
+		ltwh		=	"0 0 56 16"
+		clientTop	=	"2 2"
+		backColor	=	"0.0 0.0 1.0 0.0"
+		foreColor	=	"1.0 1.0 0.25 1.0"
+		textAlign	=	"right"
+		fcc			=	"pal3"
+		align		=	"right"
+	/>
+
+	<!-- Killmessages window -->
+	<wnd parent="game" class="wnd" visible="true" ltwh="0 0 500 230" align="left|top" render="false" clienttop="3 0">
+		<wnd class="text" name="killmsgView" align="bottom" ltwh="0 0 500 90" state="maxx"
+			foreColor="1.0 1.0 1.0 1.0" fcc="cons"
+			_backColor="0.0 0.5 0.0 1.0" _backTile="5" fccBack="pal1"
+			text="" textAlign="left|top|break|ignorefont"
+		/>
+	</wnd>
+
+	<!-- Score table -->
+	<wnd class="dlg" name="clientList" parent="shell" baseScreen="800 600" ltwh="0 28 780 565" visible="false" _xyspacing="0 8" align="centerx">
+
+		<wnd class="wnd" ltwh="0 0 100 520" state="maxx" style="empty" align="left|top">
+
+			<!-- (taken from OVL_main_multi.xml) Title bar is a non-active tabbed window row with on element. Ugly, but works... -->
+			<wnd class="wnd" ltwh="0 0 450 40" style="empty" childalign="left" state="maxx" align="break|parent"
+			 >
+				<wnd class="radio" name="clist.title" style="menu_tab1" clientTop="14 4" checked="true" enabled="false"
+				 ltwh="0 0 300 40" backColor="1 1 1 0.7"/>
+				<wnd class="wnd" style="menu_tab_fill" backColor="1 1 1 0.7"/>
+			</wnd>
+
+			<wnd class="dlg" ltwh="0 0 100 480" state="maxx" style="menu_undertabframe" backTile="16" align="break|parent"
+			 backColor="1 1 1 0.7">
+
+				<!-- left view for team 1 -->
+				<wnd class="wnd" name="clist.lteamframe" ltwh="0 0 373 100" state="maxy" style="empty" align="left|bottom">
+
+					<wnd class="text" name="clist.lteamtitle" ltwh="0 0 370 40" fcc="pal2" _state="maxx"
+					 foreColor="1 1 1 1" align="left|top" textAlign="left|top|sizeTotext|tabbed"/>
+
+					<wnd class="dlg" ltwh="0 0 373 404" align="left|bottom" state="maxx"
+					 fccBack="pal1" backTile="5" frame="\6\7\8\9\10\11\12\13" backColor="1 1 1 0.7" foreColor="1 1 1 1">
+
+						<wnd class="xmlgridview" name="clist.lplayerlist" ltwh="0 0 100 100" state="max"
+						 header="true" headerTile="8" headerHeight="16"
+						 fccBack="pal1" backTile="" backColor="1 1 1 0.7" foreColor="1 1 1 1" hilite="false"
+						 fccListTextures="main" focusTextureIndex="30" selectedTextureIndex="30" listItemHeight="16"/>
+					</wnd>
+				</wnd>
+
+				<!-- right view for team 2 -->
+				<wnd class="wnd" name="clist.rteamframe" ltwh="0 0 373 100" state="maxy" style="empty" align="right|bottom">
+
+					<wnd class="text" name="clist.rteamtitle" ltwh="0 0 370 40" fcc="pal2" _state="maxx"
+					 foreColor="1 1 1 1" align="left|top" textAlign="left|top|sizeTotext|tabbed"/>
+
+					<wnd class="dlg" ltwh="0 0 373 404" align="left|bottom" state="maxx"
+					 fccBack="pal1" backTile="5" frame="\6\7\8\9\10\11\12\13" backColor="1 1 1 0.7" foreColor="1 1 1 1">
+
+						<wnd class="xmlgridview" name="clist.rplayerlist" ltwh="0 0 100 100" state="max"
+						 header="true" headerTile="8" headerHeight="16"
+						 fccBack="pal1" backTile="" backColor="1 1 1 0.7" foreColor="1 1 1 1" hilite="false"
+						 fccListTextures="main" focusTextureIndex="30" selectedTextureIndex="30" listItemHeight="16"/>
+					</wnd>
+				</wnd>
+
+				<!-- middle listview for game modes without teams -->
+				<wnd class="dlg" name="clist.noteamframe" ltwh="0 0 373 424" align="left|bottom" state="max" visible="false"
+				 fccBack="pal1" backTile="5" frame="\6\7\8\9\10\11\12\13" backColor="1 1 1 0.7" foreColor="1 1 1 1">
+
+					<wnd class="xmlgridview" name="clist.playerlist" ltwh="0 0 750 150" state="max"
+					 header="true" headerTile="8" headerHeight="16"
+					 fccBack="pal1" backTile="" backColor="1 1 1 0.7" foreColor="1 1 1 1" hilite="false"
+					 fccListTextures="main" focusTextureIndex="30" selectedTextureIndex="30" listItemHeight="16"/>
+				</wnd>
+
+				<!-- three views for 3-team game modes (King Of The Hill); shown instead of the left and right views -->
+				<wnd class="wnd" name="clist.t1frame" ltwh="0 0 246 100" state="maxy" style="empty" align="left|bottom" visible="false">
+
+					<wnd class="text" name="clist.t1title" ltwh="0 0 243 40" fcc="pal2" _state="maxx"
+					 foreColor="1 1 1 1" align="left|top" textAlign="left|top|sizeTotext|tabbed"/>
+
+					<wnd class="dlg" ltwh="0 0 246 404" align="left|bottom" state="maxx"
+					 fccBack="pal1" backTile="5" frame="\6\7\8\9\10\11\12\13" backColor="1 1 1 0.7" foreColor="1 1 1 1">
+
+						<wnd class="xmlgridview" name="clist.t1playerlist" ltwh="0 0 100 100" state="max"
+						 header="true" headerTile="8" headerHeight="16"
+						 fccBack="pal1" backTile="" backColor="1 1 1 0.7" foreColor="1 1 1 1" hilite="false"
+						 fccListTextures="main" focusTextureIndex="30" selectedTextureIndex="30" listItemHeight="16"/>
+					</wnd>
+				</wnd>
+
+				<wnd class="wnd" name="clist.t2frame" ltwh="0 0 246 100" state="maxy" style="empty" align="centerx|bottom" visible="false">
+
+					<wnd class="text" name="clist.t2title" ltwh="0 0 243 40" fcc="pal2" _state="maxx"
+					 foreColor="1 1 1 1" align="left|top" textAlign="left|top|sizeTotext|tabbed"/>
+
+					<wnd class="dlg" ltwh="0 0 246 404" align="left|bottom" state="maxx"
+					 fccBack="pal1" backTile="5" frame="\6\7\8\9\10\11\12\13" backColor="1 1 1 0.7" foreColor="1 1 1 1">
+
+						<wnd class="xmlgridview" name="clist.t2playerlist" ltwh="0 0 100 100" state="max"
+						 header="true" headerTile="8" headerHeight="16"
+						 fccBack="pal1" backTile="" backColor="1 1 1 0.7" foreColor="1 1 1 1" hilite="false"
+						 fccListTextures="main" focusTextureIndex="30" selectedTextureIndex="30" listItemHeight="16"/>
+					</wnd>
+				</wnd>
+
+				<wnd class="wnd" name="clist.t3frame" ltwh="0 0 246 100" state="maxy" style="empty" align="right|bottom" visible="false">
+
+					<wnd class="text" name="clist.t3title" ltwh="0 0 243 40" fcc="pal2" _state="maxx"
+					 foreColor="1 1 1 1" align="left|top" textAlign="left|top|sizeTotext|tabbed"/>
+
+					<wnd class="dlg" ltwh="0 0 246 404" align="left|bottom" state="maxx"
+					 fccBack="pal1" backTile="5" frame="\6\7\8\9\10\11\12\13" backColor="1 1 1 0.7" foreColor="1 1 1 1">
+
+						<wnd class="xmlgridview" name="clist.t3playerlist" ltwh="0 0 100 100" state="max"
+						 header="true" headerTile="8" headerHeight="16"
+						 fccBack="pal1" backTile="" backColor="1 1 1 0.7" foreColor="1 1 1 1" hilite="false"
+						 fccListTextures="main" focusTextureIndex="30" selectedTextureIndex="30" listItemHeight="16"/>
+					</wnd>
+				</wnd>
+			</wnd>
+		</wnd>
+
+		<!-- bar below playerlist, including a close button -->
+		<wnd class="wnd" name="clist.buttonbar" style="menu_bottombar" ltwh="0 0 250 40" state="maxx" visible="false"
+		 align="left|bottom" backColor="1 1 1 0.7">
+			<wnd class="text" name="clist.exit" style="menu_textbutton" text="~Back" align="parent|sizeToText"/>
+		</wnd>
+	</wnd>
+
+	<wnd class="text"	
+		visible="false"
+		name="renderStats"
+		text="test"
+		style="RenderStats"
+	/>
+	<wnd class="text"	
+		visible="false"
+		name="gameTime"
+		text="test"
+		textScale="5"
+		ltwh="0 0 800 150"
+		backColor="0.0 0.0 1.0 1.0"
+		backTile="5"
+		fccBack="pal1"
+		foreColor="1.0 1.0 0.25 1.0"
+		align="right|centerY"
+		frameX="\6\7\8\9\10\11\12\13"
+		clientTop="10 10"
+	/>
+	<wnd class="text"	
+		visible="false"
+		name="SO_HUD"
+		text="SO_HUD"
+		ltwh="0 0 600 360"
+		backColor="0.0 0.0 1.0 1.0"
+		backTile="5"
+		fccBack="pal1"
+		foreColor="1.0 1.0 0.25 1.0"
+		align="right|centerY"
+		frame="\6\7\8\9\10\11\12\13"
+		clientTop="10 10"
+	/>
+	<wnd class="text"	
+		visible="false"
+		name="particleinfo"
+		text="ParticleStats"
+		ltwh="0 0 400 250"
+		backColor="0.0 0.0 1.0 1.0"
+		backTile="5"
+		fccBack="pal1"
+		foreColor="1.0 1.0 0.25 1.0"
+		align="right|centerY"
+		frame="\6\7\8\9\10\11\12\13"
+		clientTop="10 10"
+	/>
+	<wnd class="text"	
+		visible="false"
+		name="channelstealer"
+		ltwh="5 30 400 570"
+		backColor="0.0 0.0 1.0 1.0"
+		backTile="5"
+		fcc="pal2"
+		fccBack="pal1"
+		foreColor="1.0 1.0 0.25 1.0"
+		align="sizetotext"
+		frame="\6\7\8\9\10\11\12\13"
+		clientTop="10 10"
+	/>
+	<wnd class="text"
+		visible="false"
+		name="weaponDesc"
+		text="08/15\1\1\1\1\1\1\1\2\3\4Halloi\0PPPPPPPPPPPPPPPP\50P"
+		ltwh="0 0 400 20"
+		backColor="0.0 0.0 1.0 1.0"
+		foreColor="1.0 1.0 0.25 1.0"
+		align="left|bottom"
+		tileMask="\"
+		clientTop="0 0"
+	/>
+	<wnd class="text"
+		visible="false"
+		name="versionDesc"
+		text="08/15AAA\0\0\1\1\1\1\1\1\1\1\1\1\1\1A"
+		ltwh="0 0 400 20"
+		backColor="0.0 0.0 1.0 1.0"
+		foreColor="1.0 1.0 0.25 1.0"
+		align="right|bottom"
+		textAlign="right"
+		tileMask="\"
+		clientTop="0 0"
+	/>
+
+
+	<wnd class="dlg"
+		name="viewTitle"
+		visible="false"
+		ltwh="0 0 320 70"
+		backColor="0.25 0.25 0.25 1.0"
+		backTile="5"
+		fccBack="pal1"
+		align="top|centerX"
+		childAlign="centerY|centerX"
+		frame="\6\7\8\9\10\11\12\13"
+	>
+		<wnd
+			class="text"
+			name="modelTitle"
+			ltwh="0 0 280 20"
+			backColor="0.45 0.65 0.45 1.0"
+			foreColor="1.0 1.0 1.0 1.0"
+			backTile="5"
+			text="Model List"
+			textAlign="centerX"
+		/>
+	</wnd>
+
+	<wnd class="dlg"
+		name="viewMenu"
+		visible="false"
+		ltwh="0 0 320 70"
+		backColor="0.25 0.25 0.25 1.0"
+		backTile="5"
+		fccBack="pal1"
+		align="right"
+		childAlign="centerY|centerX"
+		frame="\6\7\8\9\10\11\12\13"
+	>
+		<wnd
+			class="text"
+			ltwh="0 0 280 20"
+			backColor="0.45 0.65 0.45 1.0"
+			foreColor="1.0 1.0 1.0 1.0"
+			backTile="5"
+			text="\Model List"
+			textAlign="centerX"
+			onClickL="modelDlg.visible(true)"
+			hilite="true"
+		/>
+	</wnd>
+	
+	<wnd class="mouse"
+		parentX="mainframe"
+		name="mouse1"
+		visible="false"
+		ltwh="0 0 15 15"
+		backColor="0.85 0.85 0.25 1.0"
+		backTile="14"
+		fccBack="pal1"
+		mouse="true"
+		offsetX="0"
+		offsetY="0"
+	/>
+	
+	<!-- Note: 
+		useDialog is manually aligned to the top of the console in 
+		
+		milestone.py:FixConsole
+		
+		- This allows absolute coordinates for the size, but dynamic positioning
+		
+		- Must have align="none" for this to work
+		
+		- TODO: Wrap this window + chats into own parent and avoid manual alignment
+	-->>
+	<wnd class="dlg" parent="game" name="useDialog" style="empty" visible="false" ltwh="0 520 800 100" align="none" state="maxx" baseScreen="-1 -1">
+		<wnd class="text"	
+			visible="false"
+			name="useMessage"
+			text=""
+			ltwh="0 0 300 60"
+			textalign="centerX|centerY"
+			backColor="0.25 0.35 0.25 0.75"
+			foreColor="1.0 1.0 0.25 1.0"
+			align="centerX|top|sizeToText"
+			backTile="5"
+			frame="\6\7\8\9\10\11\12\13"
+			clientTop="5 5"
+			clientBottom="5 5"
+		/>			
+		<wnd class="text"
+			visible="false"
+			name="useProgress"
+			tileMask="\"
+			text=""
+			ltwh="0 0 192 48"
+			textalign="left|centerY"
+			backColor="0.0 0.0 0.0 1.0"
+			foreColor="1.0 1.0 1.0 1.0"
+			align="centerX|bottom"
+			backTile="5"
+			frame="\6\7\8\9\10\11\12\13"
+		/>
+</wnd>
+</xml>
+

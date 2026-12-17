@@ -1,0 +1,268 @@
+import math, random
+import sgp, Net, MsgSys, Item, default, DI, Property, Common
+import GamePlay, GameUnitSoldier, GameUnits, GameUnitVehicle, GameUnitBotAI
+from default import LOG
+from Common import Vector3, TupleToVector3
+import KingOfTheHillZone
+from KingOfTheHillZone import BOT_ARMOUR, BOT_CHUTE_FALL, BOT_LAUNCHERS, BOT_LAUNCHER_CHANCE, BOT_RIFLES, BOT_TRANSPORTS, DIRECTOR_MIN_STEP, DRILL_TRUCKS, ZONE_MARKER_ITEM
+
+
+#
+# King of the Hill helpers that don't use the mode's state: positions, vehicles, markers, orders
+# and bot areas. Server only.
+#
+
+EVENT_USE_REQUEST = 4		# the engine's eOnUseRequest item event (RequestParachute)
+
+
+#
+# Positions
+#
+
+def SoldierPosition(soldierpid) :
+	# the engine keeps a soldier's position on its SGP object (the kill feed reads it the same way)
+	so = Property.CAccess(soldierpid)
+	obj = so and so.SGPObjectPropertyID and Property.CAccess(so.SGPObjectPropertyID)
+	if not obj :
+		return None
+	return Vector3(obj.Position.x, obj.Position.y, obj.Position.z)
+
+
+def UnitPosition(soldierpid) :
+	# where a soldier is (its vehicle's position if it's in one)
+	vpid = GameUnitSoldier.CurrentVehicle(soldierpid)
+	if vpid :
+		try :
+			return TupleToVector3(GameUnits.GetExitPosition(vpid))
+		except Exception :
+			return None
+	return SoldierPosition(soldierpid)
+
+
+def Direction(a, b) :
+	# unit vector from a to b along the ground; (0, 0) if they're the same spot
+	dx, dz = b.x - a.x, b.z - a.z
+	d = math.hypot(dx, dz)
+	if d < 0.001 :
+		return 0.0, 0.0
+	return dx / d, dz / d
+
+
+def SideBySide(p, dx, dz, along, off, heading) :
+	# the spot along units from p in direction (dx, dz) and off units to its side, as (x, y, z, heading)
+	x, z = p.x + dx * along - dz * off, p.z + dz * along + dx * off
+	return x, sgp.HeightAt(x, z), z, heading
+
+
+def SpotAwayFrom(pos, centre, radius) :
+	# a random spot within radius of centre, at least DIRECTOR_MIN_STEP from pos if there's room, else the furthest tried
+	best = None
+	for i in range(20) :
+		d, a = radius * math.sqrt(random.random()), random.random() * 2 * math.pi
+		x, z = centre.x + d * math.sin(a), centre.z + d * math.cos(a)
+		away = math.hypot(x - pos.x, z - pos.z)
+		if away >= DIRECTOR_MIN_STEP :
+			return x, z
+		if not best or away > best[0] :
+			best = (away, x, z)
+	return best[1], best[2]
+
+
+def OnGround(vpid) :
+	# under 5 m off the ground counts as landed
+	try :
+		x, y, z = GameUnits.GetExitPosition(vpid)
+	except Exception :
+		return False
+	return y - sgp.HeightAt(x, z) < BOT_CHUTE_FALL
+
+
+#
+# Vehicles
+#
+
+def IsTransport(vpid) :
+	# goes by the vehicle's name, e.g. "Chinook"
+	try :
+		if DI.getFCC(vpid) != DI.T_FLYER :
+			return False
+		key = str(MsgSys.GetPropertyName(vpid))
+	except Exception, e :
+		LOG("KingOfTheHill: reading vehicle %x raised %s" % (vpid, e))
+		return False
+	transport = False
+	for name in BOT_TRANSPORTS :
+		if name in key.lower() :
+			transport = True
+	return transport
+
+
+def IsToolTruck(vpid) :
+	try :
+		return GameUnitVehicle.GetGameName(vpid) in DRILL_TRUCKS
+	except Exception :
+		return False
+
+
+#
+# Map and commander markers
+#
+
+def CreateMarkerItem(name, typename, pos) :
+	try :
+		pid = Item.createItem(name, typename, pos.x, pos.y, pos.z, 0, 0, 1)
+	except Exception, e :
+		LOG("KingOfTheHill: marker '%s' from '%s' raised %s" % (name, typename, e))
+		return 0
+
+	if not pid :
+		LOG("KingOfTheHill: marker '%s' from '%s' returned 0" % (name, typename))
+		return 0
+
+	# team 0 = neutral
+	Item.SetByteUserValue(pid, 0, 0, 0)
+	return pid
+
+
+def CreateRing(label, centre, radius, count) :
+	pids = []
+	for i in range(count) :
+		pid = CreateMarkerItem("KingOfTheHill %s Ring %d" % (label, i), ZONE_MARKER_ITEM, KingOfTheHillZone.RingPoint(centre, radius, i, count))
+		if pid :
+			pids.append(pid)
+	if count :
+		LOG("KingOfTheHill: %d of %d %s ring markers placed (radius %f)" % (len(pids), count, label, radius))
+	return pids
+
+
+def CreateCommanderMarker(team, label, kind, c) :
+	# a commander marker of the given kind; returns its id, or 0
+	pid = 0
+	try :
+		pid = Property.Create(Common.folders.targetManager, "Target", 0x74677274)
+		tg = Property.CAccess(pid)
+		tg.Lock()
+		SetMarkerPosition(tg, c)
+		tg.gameUnitID = 0
+		tg.teamID = team.pid
+		tg.userValue0 = 0
+		tg.userValue1 = 0
+		tg.type = kind
+		tg.eTargetReceiver = 1
+		tg.updateFrequency = 0
+		tg.lastUpdateTime = default.CurrentTime()
+		tg.flags = 2
+		tg.receiver = 1
+		tg.Unlock()
+		Net.AddNetProperty(pid, Net.localClient, Net.reliableOnly)
+	except Exception, e :
+		LOG("KingOfTheHill: %s's %s marker raised %s" % (team.name, label, e))
+		if pid and MsgSys.PropertyExists(pid) :
+			Property.Delete(pid)
+		return 0
+	return pid
+
+
+def SetMarkerPosition(tg, c) :
+	# marker positions are relative to the game area's centre
+	m = Common.MapBase()
+	tg.position.x, tg.position.y, tg.position.z = c.x - m.x, sgp.HeightAt(c.x, c.z), c.z - m.z
+
+
+#
+# Bot orders, AI areas, kit and parachutes
+#
+
+def MakeMoveOrder(ownergm, tx, tz, commandergm) :
+	# a script MoveTo order, built like a commander's (ExpirationTime can't be written from script)
+	pid = 0
+	try :
+		pid = Property.Create(Common.folders.GameTickers, "Commander_Task_0", DI.T_COMMANDERTASK)
+		tk = Property.CAccess(pid)
+		tk.Lock()
+		try :
+			tk.Type = 0
+			tk.Data[0], tk.Data[1] = int(tx * 256), int(tz * 256)
+			tk.OwnerGMId = ownergm
+			tk.CommanderGMId = commandergm
+			tk.WayPointId = 0
+			tk.VehicleIcon = 0
+		finally :
+			tk.Unlock()
+		Net.AddNetProperty(pid, Net.localClient, Net.reliableOnly)
+	except Exception, e :
+		if pid and MsgSys.PropertyExists(pid) :
+			Property.Delete(pid)
+		raise Exception("%s; record %x deleted" % (e, pid))
+	return pid
+
+
+def MapReach(c) :
+	# how far a wake box near c must reach to cover the whole map
+	gs = Property.CAccess(Common.gamestatepid)
+	sc = Property.CAccess(gs.serverconfig)
+	m = Common.MapBase()
+	return gs.gamemap_gamearea_half_edge + sc.hardborder + max(abs(c.x - m.x), abs(c.z - m.z))
+
+
+def CreateCentredArea(name, c, size, reach) :
+	# GameUnitBotAI.CreateArea(name, a, b, c, d, x, y, z):
+	#  - (c, d): bots patrol from (x, z) to (x + 2c, z + 2d)
+	#  - (a, b): wake box centred on (x, z)
+	#  - MoveTo orders only reach (x, z) +/- (c, d)
+	return GameUnitBotAI.CreateArea(name, size + reach, size + reach, size, size, c.x - size, c.y, c.z - size)
+
+
+def BotGear(armour = None) :
+	# a rifle, armour and, with chance BOT_LAUNCHER_CHANCE, a launcher; shuttle pilots (given their armour) get no launcher
+	gear = [ random.choice(BOT_RIFLES), armour or random.choice(BOT_ARMOUR) ]
+	if not armour and random.random() < BOT_LAUNCHER_CHANCE :
+		gear.append(random.choice(BOT_LAUNCHERS))
+	return gear
+
+
+def RequestParachute(gmpid, soldierpid) :
+	# opens a bot's chute the way a player's game does; the bot must already be falling
+	chutes = [ pid for pid in MsgSys.GetPropertyList(Common.folders.Items) if Item.GetOwner(pid) == soldierpid and Item.GetType(pid)[0] == "parachute" ]
+	if not chutes :
+		LOG("KingOfTheHill: parachute: '%s' has no parachute item" % GamePlay.GetPlayerName(gmpid))
+		return
+	name = "Item Interact %d" % Net.noClient
+	iapids = [ pid for pid in MsgSys.GetPropertyList(Common.folders.Interact) if DI.getFCC(pid) == DI.T_ITEM_INTERACT and MsgSys.GetPropertyName(pid) == name ]
+	if not iapids :
+		LOG("KingOfTheHill: parachute: no '%s' property" % name)
+		return
+	try :
+		ia = Property.CAccess(iapids[0])
+		ia.Lock()
+		ia.item = chutes[0]
+		ia.UserID = soldierpid
+		ia.OwnerID = 0
+		ia.UserValue_0 = 0
+		ia.UserValueIdx = 0
+		ia.event = EVENT_USE_REQUEST
+		ia.event_trigger = ia.event_trigger + 1
+		ia.Unlock()
+	except Exception, e :
+		LOG("KingOfTheHill: parachute: request for '%s' raised %s" % (GamePlay.GetPlayerName(gmpid), e))
+
+
+#
+# Players and built things
+#
+
+def ChangeCash(gmpid, amount) :
+	# player only; a negative amount charges
+	Common.AddCash(gmpid, amount, False)
+
+
+def ColouredName(team) :
+	tm = Property.CAccess(team.pid)
+	return "^%X%s^?" % (tm.textcolour, team.name)
+
+
+def BuiltID(pid) :
+	# pending emplacements have a name, not an id
+	if isinstance(pid, str) :
+		return pid
+	return "%x" % pid

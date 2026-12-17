@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding='UTF-8'?>
+<xml>
+<!--ltwh="0 0 750 570" -->
+	<wnd class="wnd" name="mp.main" flags="modal"  baseScreen="800 600" ltwh="0 0 770 570" style="empty" visible="false" align="centerx|centery" childAlign="left">
+		
+		<!-- Main window -->
+		<wnd class="wnd" style="pierre_thin_frame" state="maxx" childAlign="left" align="parent|filly">
+			<!-- Server, Title, Mapname on top of the window -->
+			<wnd class="wnd" style="pierre_no_frame" ltwh="0 0 400 15" backColor="1 1 1 1" state="maxx">
+				<wnd class="text" name="mp.title" ltwh="0 0 600 40" align="left|centery|sizeTotext" fcc="pal2" foreColor="1 1 1 1"/>
+				<wnd class="text" name="mp.server" ltwh="0 0 600 40" align="centerx|centery|sizeTotext" fcc="pal2" foreColor="1 1 1 1"/>
+				<wnd class="text" name="mp.mapname" ltwh="0 0 600 40" align="right|centery|sizeTotext" fcc="pal2" foreColor="1 1 1 1"/>
+			</wnd>
+
+			<!-- Briefing, Team selection on top left -->
+			<wnd class="wnd" ltwh="0 20 351 300" state="maxx" align="left" style="empty">
+  				<wnd class="dlg" frame="\6\7\8\9\10\11\12\13" ltwh="0 0 350 165" backColor="1 1 1 1" fcc="pal1" align="parent|break">
+  					<wnd class="scrollview" name="mp.overview" state="max"
+  						ltwh="0 0 355 1500" _align="parent|left|break"
+  						childAlign="right" _textalign="break"
+  						fccBack="pal1" backColor="1 1 1 1"
+  						fcc="pal1" foreColor="1 1 .6 1"
+  						
+  						viewclass = "text"
+  						view.ltwh = "0 0 300 1500"
+  						view.fcc = "pal1"
+  						view.textAlign = "left|top|break"
+  						view.foreColor = "1 1 .6 1"
+  						view.isListBox = "true"
+   
+  						sliderAlwaysVisible="true"
+  						slider.ltwh="0 0 10 1500"
+  						slider.handleSize="8 19"
+  						slider.areaBackColor="1 1 1 1"
+  						slider.areaBackTile="28"
+  						slider.backColor="1 1 1 1"
+  						slider.hilite="true"
+  						slider.backTile="29"
+  						slider.fccBack="main"/>
+				</wnd>
+				
+				<!-- Team hint -->
+				<wnd class="text" name="mp.teamhint" align="parent|left|break|sizeTotext" fcc="pal2" textalign="left|centery" foreColor="1 1 1 1" text="~ButtonInfo"/>
+					
+				<!-- Team buttons -->
+				<wnd class="wnd" name="mp.teambuttons" ltwh="0 0 350 105" clientTop="10 5" align="parent|left|break" style="empty" xySpacing="5 5">
+					<wnd class="wnd" style="empty" ltwh="0 0 10 30" state="maxx" childAlign="left|top" xySpacing="15 0">	
+						<wnd class="radio" name="mp.team1radio" isRadio="true" align="parent|centery" style="options_radio"/>
+						<wnd class="text" name="mp.team1" ltwh="0 0 10 40" align="parent|fillx" state="maxy" fcc="font" textalign="left|centery" foreColor=".5 .5 1 1" clientTop="0 2"/>
+					</wnd>
+					
+					<wnd class="wnd" style="empty" ltwh="0 0 10 30" state="maxx" childAlign="left|top" xySpacing="15 0">	
+						<wnd class="radio" name="mp.team2radio" isRadio="true" align="parent|centery" style="options_radio"/>
+						<wnd class="text" name="mp.team2" ltwh="0 0 10 40" align="parent|fillx" state="maxy" fcc="font" textalign="left|centery" foreColor="1 .5 .5 1" clientTop="0 2"/>
+					</wnd>
+
+					<!-- third team, only shown in 3-team game modes (King Of The Hill) -->
+					<wnd class="wnd" name="mp.team3row" style="empty" ltwh="0 0 10 30" state="maxx" childAlign="left|top" xySpacing="15 0" visible="false">
+						<wnd class="radio" name="mp.team3radio" isRadio="true" align="parent|centery" style="options_radio"/>
+						<wnd class="text" name="mp.team3" ltwh="0 0 10 40" align="parent|fillx" state="maxy" fcc="font" textalign="left|centery" foreColor="1 1 1 1" clientTop="0 2"/>
+					</wnd>
+				</wnd>
+			</wnd> <!-- ~Briefing, Team selection on top left -->
+
+			<wnd class="wnd" ltwh="370 20 360 300" align="none">
+				<wnd class="mapview" name="mp.map" state="max"
+					frame="\6\7\8\9\10\11\12\13" fcc="pal1" tileMask="\"/>
+				<wnd class="button" name="mp.fullmapbutton" align="right|top|sizeTotext" clientTop="0 16" clientBottom="20 0"
+					fcc="font" textalign="left|centery" foreColor=".3 .3 .3 1" textHiliteColor=".6 .6 .6 1" text="~FullMapButton"/>
+			</wnd>
+
+			<wnd class="text" name="mp.timelimit" align="bottom|left|sizeTotext" _ltwh="0 0 40 20"
+			fcc="pal2" textalign="left|centery" foreColor="1 1 1 1" text=""/>
+
+			<wnd class="wnd" align="none" visible="true" style="empty" ltwh="0 320 750 30">
+				<!--<wnd class="wnd"  ltwh="0 0 750 30" align="left|top" childalign="left|centery" xyspacing="0 0">-->
+					<!-- Players choice -->
+					<wnd class="wnd" name="mp.gamebuttons" ltwh="0 0 300 29" align="left" childalign="left|centry">
+						<!--<wnd class="text" name="mp.autoteam" textalign="centerx|centery" align="none" ltwh="0 0 120 30" style="menu_textbutton" text="~AutoteamButton"/>-->
+						<wnd class="text" name="mp.play" textalign="centerx|centery" align="none" ltwh="0 0 120 30" style="menu_textbutton" text="~PlayButton"/>
+						<wnd class="text" name="mp.spectate" textalign="centerx|centery" align="none" ltwh="120 0 120 30" style="menu_textbutton" text="~SpectateButton"/>
+					</wnd>
+
+					<!-- Stuff that was formerly on bottom -->
+					<wnd class="text" name="mp.equip" textalign="centerx|centery" align="none" ltwh="240 0 120 30" style="menu_textbutton" text="~EquipSoldierButton"/>
+					<wnd class="text" name="mp.votescreen" textalign="centerx|centery" align="none" ltwh="380 0 120 30" style="menu_textbutton" text="~VoteScreenButton"/>
+					<wnd class="text" name="mp.showscores" textalign="centerx|centery" align="none" ltwh="500 0 120 30" style="menu_textbutton" text="~ShowScoresButton"/>
+					<wnd class="text" name="mp.disconnect" textalign="centerx|centery" align="none" ltwh="620 0 120 30" style="menu_textbutton" text="~DisconnectButton"/>
+				<!--</wnd>-->
+			</wnd>
+
+			<wnd class="text" name="mp.respawntimer" ltwh="320 500 300 20" align="right|bottom" visible="false"
+				fcc="font" textAlign="right|bottom|sizetotext" foreColor="1 1 1 1"/>
+				
+			<wnd class="text" name="mp.statusmessage" ltwh="0 0 420 560" align="bottom"
+				fcc="pal2" foreColor="1 1 1 1" text=""/>
+			
+			<!-- Chat stuff -->
+			<!-- Output window -->
+			<!--<wnd class="wnd" name="consoleOutputParent" state="maxx" align="parent" fccBack="main" ltwh="0 0 400 140" backTile="25" backColor="1 1 1 1" visible="true" childAlign="left|top">-->
+			<!--</wnd>-->
+			
+			
+			<wnd class="wnd" ltwh="0 360 730 300" visible="true" align="none">
+				<wnd class="text" name="consoleOutputTS" visible="true" ltwh="0 0 700 105" align="parent" 
+					foreColor="1.0 1.0 1.0 1.0"
+					fcc="cons"
+					text=""
+					textAlign="left|bottom|break|ignorefont"
+				/>
+					
+				<!-- wrapper window with background for input line -->
+				<wnd name="consoleInputParentTS" class="wnd" visible="true" enable="true"
+						backColor="0.0 0.5 0.0 1.0" foreColor="1.0 1.0 1.0 1.0"
+						backTile="5"
+						fccBack="pal1"
+						ltwh="0 0 500 25" align="parent" state="maxX" childAlign="left">
+
+					<!-- Prompt window -->
+					<wnd name="consolePromptTS" class="text" visible="true" enable="false"
+						align="parent|sizeToText|centery"
+						fcc="cons"
+						foreColor="1 1 1 1"
+						text=">"
+						textAlign="left|centery"
+					/>
+					
+					<!-- Actual text input line - fills available space to the right of prompt -->
+					<wnd name="consoleInputTS" class="textedit" visible="true" enable="true"
+						ltwh="0 0 10 22" align="parent|centery|fillx"				
+						foreColor="1 1 1 1"
+						fcc="cons"
+						flags="default|tabstop"
+						textAlign="left|centery|raw"
+						limitToWidth="true"
+					/>
+				</wnd>		
+			</wnd>			
+		</wnd>
+	</wnd>
+
+	<!-- generic popup window -->
+	<wnd class="dlg" name="mp.popup" parent="mp.main" flags="modal" ltwh="0 0 350 250" style="menu_popup">
+		<wnd class="wnd" align="parent|centerx" ltwh="0 0 320 10" style="menu_separator"/>
+		<wnd class="text" ltwh="0 0 300 150" name="mp.popup.text" text="" align="parent|centerx" textAlign="left|top|break"/>
+		<wnd class="wnd" align="parent|centerx" ltwh="0 0 320 10" style="menu_separator"/>
+		<wnd class="button" name="mp.popup.yes" text="~Yes" style="menu_textbutton" align="left|sizeToText|bottom"/>
+		<wnd class="button" name="mp.popup.ok" text="~OK" style="menu_textbutton" align="centerx|sizeToText|bottom"/>
+		<wnd class="button" name="mp.popup.no" text="~No" style="menu_textbutton" align="right|sizeToText|bottom"/>
+	</wnd>
+</xml>

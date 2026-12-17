@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<gamemap name="Fastlane" mapfile="siberia" maptitle="MapTitleSiberia"
+	gamearea_x="528756" gamearea_z="137072" gamearea_half_edge="250" desc_strid="MapDescFastlane" picfilename="Fastlane.jpg" sizecategory="extralarge">
+
+	<gamemode name="Conquest">
+		<spawngroup name="HQ -Blue-" team="1" base="1"/>
+		<spawngroup name="HQ -Red-" team="2" base="1"/>
+		<spawngroup name="CP -Alpha-" team="0"/>
+		<spawngroup name="CP -Bravo-" team="0"/>
+		<spawngroup name="CP -Charlie-" team="0"/>
+
+		<hierarchy team="1">
+		        <cphierarchy name="HQ -Blue-"/>
+		        <cphierarchy name="CP -Alpha-"/>
+		        <cphierarchy name="CP -Charlie-"/>
+		        <cphierarchy name="CP -Bravo-"/>
+		        <cphierarchy name="HQ -Red-"/>
+		</hierarchy>
+
+		<hierarchy team="2">
+		        <cphierarchy name="HQ -Red-"/>
+		        <cphierarchy name="CP -Bravo-"/>
+		        <cphierarchy name="CP -Charlie-"/>
+		        <cphierarchy name="CP -Alpha-"/>
+		        <cphierarchy name="HQ -Blue-"/>
+		</hierarchy>
+	</gamemode>
+
+	<gamemode name="Team Deathmatch">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+	
+	<gamemode name="Deathmatch">
+		<spawngroup name="main" team="0"/>
+		<spawngroup name="main" team="0"/>
+	</gamemode>
+
+	<gamemode name="Capture The Vehicle">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+
+
+	<gamemode name="Capture The Flag">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+	
+	<gamemode name="Extraction">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="CP -Charlie-" team="2"/>
+	</gamemode>
+
+	<gamemode name="Hostage Rescue">
+		<spawngroup name="HQ -Red-" team="1"/>
+		<spawngroup name="CP -Alpha-" team="2"/>
+		<spawngroup name="Hostage" team="3"/>
+	</gamemode>
+
+	<gamemode name="Bomb Run">
+		<spawngroup name="CP -Bravo-" team="1"/>
+		<spawngroup name="HQ -Blue-" team="2"/>
+	</gamemode>
+
+	<!-- King Of The Hill -->
+	<gamemode name="King Of The Hill">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+		<spawngroup name="CP -Bravo-" team="3"/>
+	</gamemode>
+
+	<spectatorspawngroup name="Spectator"/>
+
+</gamemap>

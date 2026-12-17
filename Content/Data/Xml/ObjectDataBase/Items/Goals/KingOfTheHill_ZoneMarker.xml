@@ -1,0 +1,10 @@
+<XML>
+	<!-- King Of The Hill Zone marker: map icon and compass flag only, nothing in the world -->
+	<Item
+		sType="goal"
+		sSubType="flagstaff"
+		fSphere="0.5"
+		bCollision="FALSE"
+	/>
+	<Radar sType="Flag"/>
+</XML>

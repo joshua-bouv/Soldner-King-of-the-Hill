@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+
+<PROPERTY Name="Accounting">
+	<T_ACCOUNTING
+		start="2800" 
+		kill="150" 
+		three_kills="300" 
+		teamkill="-300" 
+		team_injury_hitpoint="-5" 
+		selfkill="-150" 
+		comm_score="0"
+		heal_point="1" 
+		heal_full="10" 
+		heal_pickup_used="30" 
+		heal_revive="300" 
+		repair_point="0" 
+		repair_vehiclefull="0" 
+		repair_weaponfull="0" 
+		capture="750" 
+		hostage_rescued="750" 
+		hostage_killed="-750" 
+		conquest_neutral="150" 
+		conquest_capture="600" 
+		objective_secured="750" 
+		target_detroyed="750" 
+		task_completed="0"
+		commander_survived="300" 
+		round_won="3000" 
+		round_survived="600"
+	/>
+</PROPERTY>

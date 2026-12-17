@@ -1,0 +1,15 @@
+<XML>
+	<!-- King Of The Hill buildable ("!rcon build dugout_long" or the build menu) -->
+	<Item
+		sType="goal"
+		sSubType="item"
+		sMission="destroy"
+		sModel="dugout_01"
+		bCollision="TRUE"
+		iMaxHealth="1500"
+	/>
+	<!-- build price -->
+	<EconomicalData
+		iBasePrice="250"
+	/>
+</XML>

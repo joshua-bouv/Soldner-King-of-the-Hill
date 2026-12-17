@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xml>
+	<wnd
+		class			=	"text"
+		parent			=	"hud"
+		name			=	"hud_DInd"
+		visible			=	"true"
+		ltwh			=	"0 0 200 200"
+		align			=	"centerX|centerY"
+	/>
+	<wnd
+		class			=	"dlg"
+		name			=	"hud_LowerRight"
+		visible			=	"true"
+		parent			=	"hud"
+		ltwh			=	"0 0 146 66"
+		align			=	"right|bottom"
+		backColor		=	"0 0 0 0"
+		clientTop		=	"0 0"
+		xySpacing		=	"0 0"
+	>
+		<wnd
+			class		=	"text"
+			name		=	"HUD_Health"
+			visible		=	"true"
+			textAlign	=	"bottom|left"
+			ltwh		=	"0 0 146 33"
+			backColor	=	"1 1 1 1"
+			foreColor	=	"1 1 1 1"
+			fcc		=	"vhud"
+			fccBack		=	"vhud"
+			tileMask	=	"\"
+			backTile	=	"8"
+		/>
+		<wnd
+			class		=	"text"
+			name		=	"HUD_Armor"
+			visible		=	"true"
+			textAlign	=	"bottom|left"
+			ltwh		=	"0 35 146 33"
+			backColor	=	"1 1 1 1"
+			foreColor	=	"1 1 1 1"
+			fcc		=	"vhud"
+			fccBack		=	"vhud"
+			tileMask	=	"\"
+			backTile	=	"9"
+		/>
+	</wnd>
+	<wnd
+		class			=	"dlg"
+		name			=	"hud_LowerLeft"
+		visible			=	"true"
+		ltwh			=	"0 0 200 206"
+		align			=	"left|bottom"
+		fccBack			=	"pal1"
+		backColor		=	"0 0 0 0"
+		clientTop		=	"0 0"
+		xySpacing		=	"0 0"
+	>
+		<wnd
+			class		=	"dlg"
+			name		=	"HUD_MiscView"
+			visible		=	"true"
+			ltwh		=	"0 0 144 85"
+			fccBack		=	"pal1"
+			backColor	=	"0 0 0 0"
+			clientTop	=	"0 0"
+			xySpacing	=	"0 0"
+		>
+			<wnd
+				class		=	"text"
+				name		=	"HUD_Posture"
+				visible		=	"true"
+				ltwh		=	"0 0 72 85"
+				fcc		=	"mscv"
+				fccBack		=	"pal1"
+				foreColor	=	"1 1 1 1"
+				backColor	=	"0 0 0 0"
+				textAlign	=	"centerX|centerY"
+				align		=	"left|centerY"
+			/>
+			<wnd
+				class		=	"dlg"
+				name		=	"HUD_BuffView"
+				visible		=	"true"
+				ltwh		=	"0 0 72 85"
+				fccBack		=	"pal1"
+				backColor	=	"0 0 0 0"
+				align		=	"right|centerY"
+				clientTop	=	"0 0"
+				xySpacing	=	"0 0"
+			>
+				<wnd					
+					class		=	"text"
+					name		=	"HUD_BuffIcon"
+					visible		=	"true"
+					ltwh		=	"0 -30 72 85"
+					fcc		=	"mscv"
+					fccBack		=	"pal1"
+					foreColor	=	"1 1 1 1"
+					backColor	=	"0 0 0 0"
+					textAlign	=	"centerX|centerY"
+					align		=	"centerX|centerY"
+				/>
+				<wnd
+					class		=	"text"
+					name		=	"HUD_BuffTime"
+					visible		=	"true"
+					ltwh		=	"0 0 72 30"
+					fcc		=	"pal2"
+					fccBack		=	"pal1"
+					foreColor	=	"1 1 1 1"
+					backColor	=	"0 0 0 1"
+					textAlign	=	"centerX|centerY"
+					align		=	"centerX|bottom"
+				/>
+			</wnd>
+		</wnd>
+		<wnd
+			class			=	"text"
+			name			=	"HUD_Primary"
+			visible			=	"true"
+			textAlign		=	"centerY|right"
+			ltwh			=	"0 0 146 33"
+			backColor		=	"1 1 1 1"
+			foreColor		=	"1 1 1 1"
+			tileMask		=	"\"
+			fccBack			=	"vhud"
+			backTile		=	"6"
+		/>
+		<wnd
+			class			=	"text"
+			name			=	"HUD_Secondary"
+			visible			=	"true"
+			textAlign		=	"centerY|right"
+			ltwh			=	"0 0 146 33"
+			backColor		=	"1 1 1 1"
+			foreColor		=	"1 1 1 1"
+			tileMask		=	"\"
+			fccBack			=	"vhud"
+			backTile		=	"3"
+		/>
+		<wnd
+			class			=	"text"
+			name			=	"HUD_Weapon"
+			visible			=	"true"
+			textAlign		=	"centerX|centerY"
+			ltwh			=	"0 0 146 55"
+			backColor		=	"1 1 1 1"
+			foreColor		=	"1 1 1 1"
+			fcc			=	"weap"
+			fccBack			=	"vhud"
+			backTile		=	"1"
+			tileMask		=	"\"
+		/>
+	</wnd>
+	<wnd
+		class			=	"dlg"
+		name			=	"hud_center"
+		visible			=	"true"
+		ltwh			=	"0 0 550 125"
+		align			=	"centerX|bottom"
+		fccBack			=	"pal1"
+		backColor		=	"0 0 0 0"
+		clientTop		=	"0 0"
+		xySpacing		=	"0 0"
+	>
+		<wnd
+			class		=	"text"
+			name		=	"hud_Stats"
+			visible		=	"true"
+			ltwh		=	"0 0 200 125"
+			align		=	"centerX|centerY"
+			fcc		=	"pal1"
+			fccBack		=	"pal1"
+			textAlign	=	"left|top"
+			frameX		=	"\6\7\8\9\10\11\12\13"
+			foreColor	=	"1 1 1 1"
+			backColor	=	"0 0 0 0"
+		/>
+	</wnd>
+	<wnd
+		class			=	"wnd"
+		visible			=	"false"
+		name			=	"flagstatus"
+		ltwh			=	"30 280 57 51"
+		align			=	"None"
+		fccBack			=	"flag"
+		backColor		=	"1 1 1 1"
+		backTile		=	"0"
+	/>
+	<wnd
+		class			=	"wnd"
+		visible			=	"false"
+		name			=	"wnd.icon.vote"
+		ltwh			=	"30 340 57 51"
+		align			=	"None"
+		fccBack			=	"vote"
+		backColor		=	"1 1 1 1"
+		backTile		=	"0"
+	/>
+	<wnd
+		class			=	"text"
+		name			=	"teamcashrequests_pending"
+		ltwh			=	"10 320 70 51"
+		align			=	"right"
+		visible			=	"false"
+		fcc			=	"vote"
+		foreColor		=	"1 1 1 1"
+		tileMask		=	"\"
+		_backTile		=	"8"
+		_fccBack		=	"main"
+		_backColor		=	"1 1 1 0.78"
+	/>
+	<wnd
+		class			=	"wnd"
+		align			=	"right|bottom"
+		ltwh			=	"0 0 160 214"
+	>
+		<wnd
+			class		=	"wnd"
+			visible		=	"false"
+			name		=	"wnd.icon.goal"
+			ltwh		=	"0 0 60 44"
+			align		=	"top|centerx"
+			fccBack		=	"goal"
+			backColor	=	"1 1 1 1"
+			backTile	=	"2"
+		/>
+	</wnd>
+	<wnd
+		class			=	"wnd"
+		name			=	"hud.score"
+		visible			=	"true"
+		ltwh			=	"0 0 400 150"
+		state			=	"maxx"
+		align			=	"left|top"
+		xyspacing		=	"10 0"
+		clientTop		=	"5 0"
+		childAlign		=	"left|top"
+	>
+		<wnd
+			class		=	"text"
+			name		=	"hud.money"
+			visible		=	"true"
+			align		=	"parent|sizeTotext"
+			fcc		=	"caps"
+			textAlign	=	"left|top"
+			foreColor	=	"1 1 1 1"
+		/>
+		<wnd
+			class		=	"wnd"
+			name		=	"hud.teamscore"
+			style		=	"empty"
+			align		=	"parent|fillx"
+			state		=	"maxy"
+		>
+			<wnd
+				class		=	"text"
+				name		=	"hud.teamscoreDesc"
+				align		=	"parent|sizeToText"
+				fcc		=	"caps"
+				textAlign	=	"left|top"
+				foreColor	=	"1 1 1 1"
+			/>
+			<wnd
+				class		=	"text"
+				name		=	"hud.teamscore1"
+				ltwh		=	"0 0 85 30"
+				fcc		=	"caps"
+				textAlign	=	"left|top"
+				foreColor	=	"1 1 1 1"
+				/>
+			<wnd
+				class		=	"text"
+				name		=	"hud.teamscore2"
+				ltwh		=	"0 0 85 30"
+				fcc		=	"caps"
+				textAlign	=	"left|top"
+				foreColor	=	"1 1 1 1"
+			/>
+			<!-- third team, only filled in 3-team game modes (King Of The Hill) -->
+			<wnd
+				class		=	"text"
+				name		=	"hud.teamscore3"
+				ltwh		=	"0 0 85 30"
+				fcc		=	"caps"
+				textAlign	=	"left|top"
+				foreColor	=	"1 1 1 1"
+			/>
+		</wnd>
+	</wnd>
+	<!-- King Of The Hill Zone status, bottom centre; only shown in King Of The Hill -->
+	<wnd
+		class			=	"text"
+		name			=	"hud.kothstatus"
+		visible			=	"false"
+		ltwh			=	"0 0 500 110"
+		align			=	"centerX|bottom"
+		fcc			=	"caps"
+		textAlign		=	"centerX|bottom"
+		foreColor		=	"1 1 1 1"
+	/>
+</xml>

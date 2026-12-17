@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<gamemap name="Carpathian Mountains" mapfile="siberia" maptitle="MapTitleSiberia"
+	gamearea_x="24906" gamearea_z="48028" gamearea_half_edge="600" desc_strid="CarpathianMountains" picfilename="CarpathianMountains.jpg" sizecategory="extralarge">
+
+	<gamemode name="Conquest">
+		<spawngroup name="HQ -Blue-" team="1" base="1"/>
+		<spawngroup name="HQ -Red-" team="2" base="1"/>
+		<spawngroup name="CP -Charlie-" team="0"/>
+		<spawngroup name="CP -Alpha-" team="0"/>
+		<spawngroup name="CP -Echo-" team="0"/>
+		<spawngroup name="CP -Forest North-" team="0"/>
+		<spawngroup name="CP -Forest South-" team="0"/>
+		<spawngroup name="CP -Delta-" team="0"/>
+		
+		<hierarchy team="1">
+		        <cphierarchy name="HQ -Blue-"/>
+				<cphierarchy name="CP -Delta-" />
+		        <cphierarchy name="CP -Forest North-"/>
+		        <cphierarchy name="CP -Charlie-"/>
+		        <cphierarchy name="CP -Echo-"/>
+				<cphierarchy name="CP -Forest South-" />
+				<cphierarchy name="CP -Alpha-" />
+		        <cphierarchy name="HQ -Red-"/>
+		</hierarchy>
+
+		<hierarchy team="2">
+		        <cphierarchy name="HQ -Red-"/>
+				<cphierarchy name="CP -Alpha-" />
+		        <cphierarchy name="CP -Forest South-"/>
+		        <cphierarchy name="CP -Charlie-"/>
+		        <cphierarchy name="CP -Echo-"/>
+				<cphierarchy name="CP -Forest North-" />
+		        <cphierarchy name="CP -Delta-"/>
+				<cphierarchy name="HQ -Blue-"/>
+		</hierarchy>
+	</gamemode>
+	<gamemode name="Deathmatch">
+		<spawngroup name="main" team="0"/>
+	</gamemode>
+
+	
+	<gamemode name="Capture The Flag">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+
+	<!-- King Of The Hill -->
+	<gamemode name="King Of The Hill">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+		<spawngroup name="CP -Forest South-" team="3"/>
+	</gamemode>
+
+	
+	<spectatorspawngroup name="Spectator"/>
+
+</gamemap>

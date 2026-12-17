@@ -1,0 +1,30 @@
+<!--
+	Distances in 10m
+	Time in seconds
+-->
+<xml
+	fDisableDistance="1000.0"
+	fSightCheckDistance="40.0"
+	fEnableTimeAfterHit="500.0"
+
+	bDisplayAimTargetLines="false"
+	bDisplayMoveTargetLines="false"
+	bDisplayBotPropertyId="false"
+	bDisplayCommanderPropertyId="false"
+	bDisplaySimulationObjectPropertyId="false"
+	bDisplaySensors="false"
+	bDisplayMemory="false"
+	bDisplayCommunicationTeamIds="false"
+	bDisplayTask="false"
+	iDisplayInfoForBot="0"
+	bDisplaySMInfo="false"
+	bDisplayAreas="false"
+	bEnableBotAI="true"
+	bSoldierRunMode="false"
+>
+	<collisionItems
+		sType0="static"
+		sType1="terminal"
+		sType2="goal"
+	/>
+</xml>

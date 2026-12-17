@@ -1,0 +1,177 @@
+<xml>
+	<General
+		iMaxNumberedWaypoints="10"
+		sAirStrikeDesc="AirStrike"
+	/>
+	
+	<Emitter_Heat
+		sText="GTM.HeatEmitter"
+		sIcon=""
+		sColor="1.0 1.0 1.0 1.0"
+		sColor2="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+		fFadeOutDistance="0.0"
+		fMaxRenderDistance="0.0"
+		iMaxCount="0"
+	/>
+	<!-- King Of The Hill: kind 1 is the Zone marker -->
+	<Emitter_Radar
+		sText="GTM.KingOfTheHillZone"
+		sIcon="|task|%%0d%"
+		sColor="1.0 0.8 0.0 1.0"
+		sColor2="1.0 0.8 0.0 1.0"
+ 		fColorCycleTime="1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+		fFadeOutDistance="1500.0"
+		fMaxRenderDistance="3000.0"
+		iMaxCount="0"
+	/>
+	<Emitter_Laser
+		sText="GTM.LaserEmitter"
+		sIcon=""
+		sColor="1.0 1.0 0.0 1.0"
+		sColor2="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+		fFadeOutDistance="600.0"
+		fMaxRenderDistance="1500.0"
+		iMaxCount="0"
+	/>
+	<Waypoint_Caution
+		sText="GTM.CautionWaypoint"
+		sIcon="|task|%%0b%"
+		sColor="1.0 0.0 0.0 1.0"
+		sColor2="1.0 1.0 0.3 1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="1.0"
+		fFadeOutDistance="75.0"
+		fMaxRenderDistance="300.0"
+		iMaxCount="3"
+	/>
+	<Waypoint_C4
+		sText="GTM.C4Waypoint"
+		sIcon="|task|%%0c%"
+		sColor="0.8 0.8 1.0 1.0"
+		sColor2="0.5 0.5 1.0 1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="1.0"
+		fFadeOutDistance="75.0"
+		fMaxRenderDistance="150.0"
+		iMaxCount="3"
+	/>
+	<Waypoint_Airstrike
+		sText="GTM.AirstrikeWaypoint"
+		sIcon="|task|%%0a%"
+		sColor="1.0 0.0 0.0 1.0"
+		sColor2="1.0 0.9 0.4 1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="0.2"
+		fFadeOutDistance="100.0"
+		fMaxRenderDistance="300.0"
+		iMaxCount="1"
+	/>
+	<Waypoint_Numbered
+		sText="GTM.NumberedWaypoint"
+		sIcon="|task|%%0d%"
+		sColor="1.0 1.0 1.0 1.0"
+		sColor2="0.0 1.0 0.0 1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="1.0"
+		fFadeOutDistance="30.0"
+		fMaxRenderDistance="400.0"
+		iMaxCount="0"
+	/>
+	<Waypoint_Scout
+		sText="GTM.ScoutNeeded"
+		sIcon="|task|%%04%"
+		sColor="1.0 0.8 0.2 1.0"
+		sColor2="1.0 0.8 0.2 0.8"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="0.4"
+		fFadeOutDistance="30.0"
+		fMaxRenderDistance="400.0"
+		iMaxCount="3"
+	/>
+	<Waypoint_Sniper
+		sText="GTM.SnipedNeeded"
+		sIcon="|task|%%05%"
+		sColor="1.0 0.8 0.2 1.0"
+		sColor2="1.0 0.8 0.2 0.8"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="0.4"
+		fFadeOutDistance="30.0"
+		fMaxRenderDistance="400.0"
+		iMaxCount="3"
+	/>
+	<Waypoint_BombSpecialist
+		sText="GTM.BombSpecialistNeeded"
+		sIcon="|task|%%06%"
+		sColor="1.0 0.8 0.2 1.0"
+		sColor2="1.0 0.8 0.2 0.8"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="0.4"
+		fFadeOutDistance="30.0"
+		fMaxRenderDistance="400.0"
+		iMaxCount="3"
+	/>
+	<!-- King Of The Hill: kind 10 (was "Scuba needed") is the Hot Zone marker -->
+	<Waypoint_Scuba
+		sText="GTM.KingOfTheHillHotZone"
+		sIcon="|task|%%0a%"
+		sColor="1.0 0.3 0.0 1.0"
+		sColor2="1.0 0.3 0.0 1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="0.4"
+		fFadeOutDistance="1500.0"
+		fMaxRenderDistance="3000.0"
+		iMaxCount="3"
+	/>
+	<Waypoint_Medic
+		sText="GTM.MedicNeeded"
+		sIcon="|task|%%08%"
+		sColor="1.0 0.8 0.2 1.0"
+		sColor2="1.0 0.8 0.2 0.8"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="0.4"
+		fFadeOutDistance="30.0"
+		fMaxRenderDistance="400.0"
+		iMaxCount="3"
+	/>
+	<!-- King Of The Hill: kind 12 is the team's drill marker ("Drill"), made by the server on its drill
+	     (KingOfTheHill.py DRILL_MARKER_KIND); was "Engineer needed". -->
+	<!-- King Of The Hill: kind 12 (was "Engineer needed") is the drill marker -->
+	<Waypoint_Engineer
+		sText="GTM.KingOfTheHillDrill"
+		sIcon="|task|%%09%"
+		sColor="1.0 0.8 0.2 1.0"
+		sColor2="1.0 0.8 0.2 1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="1.0"
+		fFadeOutDistance="1500.0"
+		fMaxRenderDistance="3000.0"
+		iMaxCount="3"
+	/>
+	<Waypoint_SetByScout
+		sText="GTM.SetByScout"
+		sIcon="|task|%%0f%"
+		sColor="1.0 1.0 1.0 1.0"
+		sColor2="0.0 1.0 0.0 1.0"
+		sHiLiteColor="1.0 0.7 0.2 1.0"
+ 		fColorCycleTime="1.0"
+		fFadeOutDistance="30.0"
+		fMaxRenderDistance="400.0"
+		iMaxCount="0"
+	/>
+	<GameUnit
+		sText="GTM.GameUnitIsHere"
+		sIcon=""
+		sColor="1.0 0.0 0.0 1.0"
+		sColor2="1.0 1.0 0.3 1.0"
+		sHiLiteColor="1.0 1.0 1.0 1.0"
+ 		fColorCycleTime="0.4"
+		fFadeOutDistance="30.0"
+		fMaxRenderDistance="400.0"
+		iMaxCount="0"
+	/>
+</xml>

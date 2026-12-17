@@ -1,0 +1,15 @@
+<XML>
+	<!-- King Of The Hill buildable ("!rcon build watchtower" or the build menu) -->
+	<Item
+		sType="goal"
+		sSubType="item"
+		sMission="destroy"
+		sModel="watchtower"
+		bCollision="TRUE"
+		iMaxHealth="1000"
+	/>
+	<!-- build price -->
+	<EconomicalData
+		iBasePrice="400"
+	/>
+</XML>

@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<gamemodes>
+	<!-- "gamemode" and "options" tags are equal to those found at MapDescriptions/*.xml -->
+	<gamemode name="Conquest">
+		<options>
+			<opt name="timelimit" value="31"/>
+			<opt name="capturelimit" value="10000"/>
+			<opt name="flagstaff_neutral_time" value="8"/>
+			<opt name="flagstaff_capture_time" value="20"/>
+			<opt name="teampenalty_per_death" value="0"/>
+		</options>
+	</gamemode>
+	<gamemode name="Deathmatch">
+		<options>
+			<opt name="timelimit" value="20"/>
+			<opt name="fraglimit" value="20"/>
+		</options>
+	</gamemode>
+	<gamemode name="Capture The Flag">
+		<options>
+			<opt name="timelimit" value="30"/>
+			<opt name="capturelimit" value="10"/>
+		</options>
+	</gamemode>
+	<gamemode name="King Of The Hill">
+		<options>
+			<!-- points to win; a team scores one point per 30 s Zone tick -->
+			<opt name="capturelimit" value="100"/>
+			<!-- minutes: the longest possible game at one point per tick (99 + 99 + 100 ticks of 30 s) -->
+			<opt name="timelimit" value="149"/>
+		</options>
+	</gamemode>
+</gamemodes>

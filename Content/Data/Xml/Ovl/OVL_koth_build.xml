@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<!-- King Of The Hill build menu, opened with "]"; button labels and prices are set by kothbuildmenu.py -->
+	<wnd name="dlg.koth.build" parent="shell" class="wnd" style="empty" visible="false" align="centerx|centery" ltwh="0 0 280 676" childalign="centerx" xyspacing="0 0">
+
+		<!-- Title bar is a non-active tabbed window row with one element, as in the other dialogs -->
+		<wnd class="wnd" ltwh="0 0 280 40" state="maxx" visible="true" enabled="false" xyspacing="0 0" childalign="left">
+			<wnd class="radio" style="menu_tab1" checked="true" enabled="false" ltwh="0 0 200 40" text="Build"/>
+			<wnd class="wnd" style="menu_tab_fill"/>
+		</wnd>
+
+		<!-- One button per piece -->
+		<wnd class="wnd" style="menu_undertabframe" ltwh="0 0 280 596" state="maxx" backTile="16" clientTop="10 10" childalign="centerx|top" xyspacing="0 8">
+			<wnd class="button" name="dlg.koth.build.wall"     style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Wall"/>
+			<wnd class="button" name="dlg.koth.build.straight" style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Straight"/>
+			<wnd class="button" name="dlg.koth.build.round"    style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Round"/>
+			<wnd class="button" name="dlg.koth.build.corner"   style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Corner"/>
+			<wnd class="button" name="dlg.koth.build.tanktrap"      style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Concrete tank trap"/>
+			<wnd class="button" name="dlg.koth.build.hedgehog"      style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Steel hedgehog"/>
+			<wnd class="button" name="dlg.koth.build.dugout_long"   style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Dugout (long)"/>
+			<wnd class="button" name="dlg.koth.build.dugout_square" style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Dugout (square)"/>
+			<wnd class="button" name="dlg.koth.build.watchtower"    style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Watchtower"/>
+			<wnd class="button" name="dlg.koth.build.ramp"          style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Ramp"/>
+			<wnd class="button" name="dlg.koth.build.tow"      style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="TOW stand"/>
+			<wnd class="button" name="dlg.koth.build.stinger"  style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Stinger stand"/>
+			<wnd class="button" name="dlg.koth.build.drill"    style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Drill"/>
+			<wnd class="button" name="dlg.koth.build.startdrill" style="menu_textbutton" ltwh="0 0 220 30" align="centerx|break|parent" text="Start drill"/>
+		</wnd>
+
+		<!-- Bottom bar with Undo and Close -->
+		<wnd class="dlg" style="menu_bottombar" ltwh="0 0 280 40" state="maxx">
+			<wnd class="text" name="dlg.koth.build.undo"  style="menu_textbutton" text="Undo"  align="left|sizeToText"/>
+			<wnd class="text" name="dlg.koth.build.close" style="menu_textbutton" text="Close" align="right|sizeToText"/>
+		</wnd>
+	</wnd>
+</xml>

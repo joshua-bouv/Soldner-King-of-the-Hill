@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<gamemap name="K-Town" mapfile="siberia" maptitle="MapTitleSiberia"
+         gamearea_x="207281" gamearea_z="274669" gamearea_half_edge="200" desc_strid="MapDescK-Town" picfilename="KTown.jpg" sizecategory="large">
+
+	<gamemode name="Conquest">
+		<spawngroup name="HQ -Blue-" team="1" base="1"/>
+		<spawngroup name="HQ -Red-" team="2" base="1"/>
+		<spawngroup name="CP -Alpha-" team="0"/>
+		<spawngroup name="CP -Bravo-" team="0"/>
+		<spawngroup name="CP -Charlie-" team="0"/>
+	</gamemode>
+	
+	<gamemode name="Team Deathmatch">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+	
+	<gamemode name="Capture The Flag">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+	
+	<gamemode name="Deathmatch">
+		<spawngroup name="main" team="0"/>
+		<spawngroup name="main" team="0"/>
+	</gamemode>
+	
+	<gamemode name="Capture The Vehicle">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+	
+	<gamemode name="Extraction">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+	
+	<gamemode name="Bomb Run">
+		<spawngroup name="HQ -Blue-" team="2"/>
+		<spawngroup name="HQ -Red-" team="1"/>
+	</gamemode>
+	
+	<gamemode name="Hostage Rescue">
+		<spawngroup name="HQ -Red-" team="2"/>
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="Hostage" team="3"/>
+	</gamemode>
+
+	<!-- King Of The Hill -->
+	<gamemode name="King Of The Hill">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+		<spawngroup name="CP -Alpha-" team="3"/>
+	</gamemode>
+
+	<spectatorspawngroup name="Spectator"/>
+
+</gamemap>

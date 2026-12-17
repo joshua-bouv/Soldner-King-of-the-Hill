@@ -1,0 +1,15 @@
+<XML>
+	<!-- King Of The Hill buildable ("!rcon build hedgehog" or the build menu) -->
+	<Item
+		sType="goal"
+		sSubType="item"
+		sMission="destroy"
+		sModel="Panzersperre_Stahl"
+		bCollision="TRUE"
+		iMaxHealth="1500"
+	/>
+	<!-- build price -->
+	<EconomicalData
+		iBasePrice="100"
+	/>
+</XML>

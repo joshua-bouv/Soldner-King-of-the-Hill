@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<gamemap name="Winterspring" mapfile="siberia" maptitle="MapTitleSiberia"
+	gamearea_x="17620" gamearea_z="49280" gamearea_half_edge="600" desc_strid="Winterspring" picfilename="Winterspring.jpg" sizecategory="large">
+
+	<gamemode name="Conquest">
+		<spawngroup name="CP -Depot Blue-" team="1" base="1"/>
+		<spawngroup name="CP -Depot Red-" team="2" base="1"/>
+		<spawngroup name="CP -Church-" team="0"/>
+		<spawngroup name="CP -Elvallie-" team="0"/>
+		<spawngroup name="CP -Village-" team="0"/>
+		<spawngroup name="CP -Heliport-" team="0"/>
+		<spawngroup name="CP -Factory-" team="0"/>
+		<spawngroup name="CP -Airport-" team="0"/>
+		<spawngroup name="CP -Jump-" team="0"/>
+		
+		
+		<hierarchy team="1">
+		        <cphierarchy name="CP -Depot Blue-"/>
+			<cphierarchy name="CP -Jump-"/>
+		        <cphierarchy name="CP -Factory-"/>
+		        <cphierarchy name="CP -Village-"/>
+			<cphierarchy name="CP -Elvallie-" />
+			<cphierarchy name="CP -Church-" />
+		        <cphierarchy name="CP -Depot Red-"/>
+		</hierarchy>
+
+		<hierarchy team="2">
+		        <cphierarchy name="CP -Depot Red-"/>
+			<cphierarchy name="CP -Church-" />
+		        <cphierarchy name="CP -Elvallie-"/>
+		        <cphierarchy name="CP -Village-"/>
+		        <cphierarchy name="CP -Factory-"/>
+			<cphierarchy name="CP -Jump-" />
+			<cphierarchy name="CP -Depot Blue-"/>
+		</hierarchy>
+	</gamemode>
+	<gamemode name="Deathmatch">
+		<spawngroup name="CP -Elvallie-" team="0"/>
+	</gamemode>
+
+	
+	<gamemode name="Capture The Flag">
+		<spawngroup name="CP -Depot Blue-" team="1"/>
+		<spawngroup name="CP -Depot Red-" team="2"/>
+	</gamemode>
+
+	<!-- King Of The Hill -->
+	<gamemode name="King Of The Hill">
+		<spawngroup name="CP -Depot Blue-" team="1"/>
+		<spawngroup name="CP -Depot Red-" team="2"/>
+		<spawngroup name="CP -Heliport-" team="3"/>
+	</gamemode>
+
+	
+	<spectatorspawngroup name="Spectator"/>
+
+</gamemap>

@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<gamemap name="Armageddon" mapfile="siberia" maptitle="MapTitleSiberia"
+	gamearea_x="192905" gamearea_z="291162" gamearea_half_edge="500" desc_strid="Armageddon" picfilename="Armageddon.jpg" sizecategory="extralarge">
+
+	<gamemode name="Conquest">
+		<spawngroup name="HQ -BLUE-" team="1" base="1"/>
+		<spawngroup name="HQ -RED-" team="2" base="1"/>
+		<spawngroup name="Akra" team="1"/>
+		<spawngroup name="Gabae" team="2"/>
+		<spawngroup name="Abarshahr" team="0"/>
+		<spawngroup name="Samarkand" team="0"/>
+		<spawngroup name="Sirt" team="0"/>
+		<spawngroup name="Sofala" team="0"/>
+		<spawngroup name="Forest" team="0"/>
+		<spawngroup name="CP -Avalanche-" team="0"/>
+		<spawngroup name="CP -Barricade-" team="0"/>
+		<spawngroup name="CP -Riverside-" team="0"/>
+		<spawngroup name="CP -Harbour-" team="0"/>
+		<spawngroup name="CP -Adriano-" team="0"/>
+		<spawngroup name="CP -Dune-" team="0"/>
+	</gamemode>
+	
+	<gamemode name="Deathmatch" sizecategory="small">
+		<spawngroup name="main" team="0"/>
+	</gamemode>
+
+	<gamemode name="Capture The Flag">
+		<spawngroup name="HQ -BLUE-" team="1"/>
+		<spawngroup name="HQ -RED-" team="2"/>
+	</gamemode>
+	
+	<gamemode name="Capture The Vehicle">
+		<spawngroup name="HQ -BLUE-" team="1"/>
+		<spawngroup name="HQ -RED-" team="2"/>
+	</gamemode>
+
+	<gamemode name="Hostage Rescue">
+		<spawngroup name="Akra" team="1"/>
+		<spawngroup name="Gabae" team="2"/>
+		<spawngroup name="HOSTAGE" team="3"/>
+	</gamemode>
+
+	<!-- King Of The Hill -->
+	<gamemode name="King Of The Hill">
+		<spawngroup name="HQ -BLUE-" team="1"/>
+		<spawngroup name="HQ -RED-" team="2"/>
+		<spawngroup name="Abarshahr" team="3"/>
+	</gamemode>
+
+	<spectatorspawngroup name="Spectator"/>
+
+</gamemap>

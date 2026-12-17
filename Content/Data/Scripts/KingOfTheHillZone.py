@@ -1,0 +1,302 @@
+import math, random
+import GameUnitSoldier, sgp, ODB, Terminal
+import Common, Property
+
+
+#
+# King of the Hill settings and the Zone checks, shared by the server mode (GameModes/KingOfTheHill.py)
+# and the HUD (MileStone.py).
+#
+# Distances are in world units: one unit is 10 m, so 0.3 is 3 m and 50 is 500 m.
+#
+
+HOLD_TIME = 30000			# ms between Zone ticks; the leading team scores at each (31000 at most, see the HUD fields below)
+ZONE_CASH = 100				# paid at each Zone tick to everyone alive in the Zone
+HOT_ZONE_CASH = 200			# the same, in the Hot Zone
+MONEY_SOUND = "KingOfTheHill_Money"	# coin sound with the "+$" line for kill money (Xml/Sound/soundinfos.xml); "" for none
+ZONE_MONEY_SOUND = "KingOfTheHill_ZoneMoney"	# the quieter coin for Zone money; "" for none
+CASH_FILE = "$0/bin/Config/koth_cash.txt"	# players' cash by name, kept across restarts and maps (one line each: cash, a tab, the name)
+								# delete it with the server stopped to start everyone at start_amount again
+CASH_SAVE_INTERVAL = 30000		# ms between writes of CASH_FILE, when a player's cash has changed
+ZONE_RADIUS = 50.0			# units (500 m); a map's "radius" in MAPS overrides it
+HOT_ZONE_RADIUS = 10.0		# units (100 m); the Hot Zone wanders inside the Zone, and a player in it counts as 2
+ZONE_MARKER_ITEM = "KingOfTheHill_ZoneMarker"	# goal item marking the Zone on the map; "Flagstaff" shows Conquest's flag pole as well
+ZONE_RING_MARKERS = 12		# markers round the Zone's edge, drawing it on the map; 0 for none
+HOT_ZONE_RING_MARKERS = 8	# markers spread along the Hot Zone's edge; 0 for none
+HOT_ZONE_MOVE_TIME = 240000	# ms the Hot Zone takes to glide to its next spot (about 1.5 m/s on average); 0 keeps it in the middle
+
+# How often the server checks things, in ms: lower reacts sooner but costs more server time
+ZONE_SCAN_TIME = 250			# who's in the Zone; the Zone counts, the HUD fields and the bot director share it
+HOT_ZONE_MARKER_TIME = 1000		# moving the Hot Zone's map and commander markers
+DRILL_TICK_TIME = 500			# the drills and the toolkit trucks
+BOT_TICK_TIME = 500				# waiting, riding and patrolling bots, and the shuttles
+BOT_BALANCE_TIME = 1000			# bot counts against BOT_TEAM_SIZE
+CASH_CHECK_TIME = 1000			# new players' saved cash (CASH_FILE)
+BUILD_CHECK_TIME = 1000			# destroyed built pieces
+GOAL_CHECK_TIME = 1000			# the capture and time limits
+
+
+#
+# What players can build ("!rcon build <name>" or the "]" menu):
+#   name : (kind, item definition, distance ahead in units, rise depth in units)
+# Prices are in the item files. Pieces and structures are goal items that rise out of the ground over
+# BUILD_TIME, starting their own height down so the top shows straight away. Emplacements are the map's
+# weapon stands (vehicles) and appear after BUILD_TIME.
+#
+BUILDABLE = {
+	"wall" :			("piece", "KingOfTheHill_Sandbags_Wall", 0.3, 0.15),
+	"straight" :		("piece", "KingOfTheHill_Sandbags_Straight", 0.3, 0.075),
+	"round" :			("piece", "KingOfTheHill_Sandbags_Round", 0.3, 0.075),
+	"corner" :			("piece", "KingOfTheHill_Sandbags_Corner", 0.3, 0.09),
+	"tanktrap" :		("piece", "KingOfTheHill_TankTrap_Concrete", 0.3, 0.16),
+	"hedgehog" :		("piece", "KingOfTheHill_TankTrap_Steel", 0.3, 0.15),
+	"dugout_long" :		("structure", "KingOfTheHill_Dugout_Long", 0.6, 0.23),
+	"dugout_square" :	("structure", "KingOfTheHill_Dugout_Square", 0.5, 0.27),
+	"watchtower" :		("structure", "KingOfTheHill_Watchtower", 0.6, 1.5),
+	"ramp" :			("structure", "KingOfTheHill_Ramp", 0.7, 0.5),
+	"tow" :				("emplacement", "tow_stand", 0.5, 0.0),
+	"stinger" :			("emplacement", "stinger_stand", 0.5, 0.0),
+	"drill" :			("drill", "KingOfTheHill_Drill", 0.5, 0.2),
+}
+
+def BuildPrice(piece) :
+	# price from the item file, as the base game reads it; emplacement files are named "RB_" + the key
+	kind, definition, distance, depth = BUILDABLE[piece]
+	if kind == "emplacement" :
+		definition = "RB_" + definition
+	return Terminal.getItemPrice(ODB.OpenKey(definition))
+BUILD_LIMIT = { "piece" : 25, "structure" : 3, "emplacement" : 2, "drill" : 1 }	# of each kind a player can have standing at once;
+								# a drill is also one per team, and only inside the Zone
+BUILD_LADDERS = {				# a ladder put up with a structure, as the maps place the watchtower's:
+	"watchtower" : ("Ladder14", 0.3, -0.058, 180.0),	# item, x and z offset in the structure's frame (units), turn (degrees)
+}
+BUILD_TURN = 0.0				# degrees added to the soldier's heading to line the models up
+BUILD_DESTROYED_TIME = 10000	# ms a destroyed piece stays before it's deleted
+BUILD_UNDO_REFUND = 1.0			# share of the cost "!rcon undo" gives back; destroyed pieces can't be undone
+BUILD_TIME = 3000				# ms a piece takes to rise; emplacements appear after the same time
+BUILD_COOLDOWN = 2000			# ms after a build before the same player can build again
+
+# The drill: while it runs it pulls the Hot Zone towards it. It stores
+# tools, counted in seconds of drilling, which the toolkit trucks bring: a truck carries one load, empties it
+# into its team's drill when a player of that team drives it close, and is full again at its team's base.
+# A player starts it from the build menu at the drill; it runs until its tools are used up, then rests.
+DRILL_TRUCKS = ( "M977 HEMMT", "Fuchs TPz 1 A7" )	# the toolkit trucks, by their game name (sGameName)
+DRILL_TRUCK_LOAD = 100			# seconds of drilling one truck carries
+DRILL_MAX_RUN = 300				# seconds: the most tools a drill stores (3 truck loads), so the longest run
+DRILL_COOLDOWN = 180000			# ms a drill rests after a run ends
+DRILL_TOOL_RANGE = 1.5			# units (15 m): a truck this near its team's drill unloads, and a player this near starts it
+DRILL_PULL_SPEED = 0.6			# units a second (6 m/s) the Hot Zone moves towards running drills
+DRILL_BOT_SPREAD = 3.0			# units (30 m): bots attacking or defending a drill go to a spot this near it
+
+BOT_TEAM_SIZE = 11				# fighters per team: bots top each team up to this once a human has spawned; 0 for no bots.
+								# A team with a shuttle also gets its pilot as an extra player.
+BOT_ORDER_ARRIVED = 5.0			# units (50 m): Zone bots patrol by order, to random spots in the Zone; one this near its spot gets
+								# its next. They only move while a human is alive somewhere on the map.
+
+# The bot director picks each Zone bot's next spot. Every DIRECTOR_PLAN_TIME each team
+# is "ahead" (it leads the Zone), "behind" (another team leads and it can't catch up by stepping into the Hot Zone)
+# or "push", and its bots are split between jobs: hold (the Hot Zone), attack (an enemy soldier on foot in the
+# Zone) and contest (anywhere in the Zone).
+DIRECTOR_PLAN_TIME = 15000		# ms between team plans
+DIRECTOR_SHARES = {				# state -> share of the team's Zone bots that hold, attack and contest
+	"ahead" : (0.50, 0.25, 0.25),
+	"push" : (0.75, 0.25, 0.0),
+	"behind" : (0.25, 0.75, 0.0),	# behind: attackers only go for the leading team
+}
+DIRECTOR_HOT_NEAR = 10.0		# units (100 m): a bot this near the Hot Zone's edge goes in
+DIRECTOR_HOT_LEAD = 30000		# ms: holders head for where the Hot Zone will be this far ahead
+DIRECTOR_MIN_STEP = 10.0		# units (100 m): the shortest hold or contest walk, where there's room
+DIRECTOR_ATTACK_PER_TARGET = 2	# most attackers one team sends at one enemy
+DIRECTOR_RETARGET = 10.0		# units (100 m): an attacker is re-ordered when its target moves this far from its spot
+DIRECTOR_ORDER_TIMEOUT = 180000	# ms: a bot that hasn't arrived by then gets a new order
+								# They only move while a human is alive somewhere on the map.
+BOT_RESPAWN_TIME = 0			# ms before a dead bot comes back
+BOT_LEAVE_DELAY = 10000			# ms after a leaving bot's death before it's deleted; deleting it sooner crashed the engine
+BOT_BASE_RADIUS = 20.0			# units (200 m) round the middle of a team's spawn points that count as its base
+BOT_BASE_AREA_SIZE = 5.0		# units (50 m) each way: the area bots patrol while they wait at the base
+BOT_BASE_WAIT_DISTANCE = 3.0	# units (30 m) from the middle of the base, towards the Zone, where bots wait
+BOT_MOBILE_SPAWN_CHANCE = 0.5	# chance a shuttle team's bot uses that mobile spawn point instead of waiting at the base
+BOT_TRANSPORTS = ( "chinook", "uh60", "uh1d", "mi-17", "mi-38", "cougar", "ka-60", "ka-29", "dauphin", "osprey" )
+								# helicopters bots ride in: the vehicle's key contains one of these (lower case)
+BOT_CHUTE_FALL = 0.5			# units (5 m): a jumping bot opens its chute after falling this far; from lower, it just gets out
+BOT_CHUTE_TIMEOUT = 15000		# ms a jumping bot is watched for that fall before it's left to itself
+BOT_SEAT_TIME = 2000			# ms a bot boarding a helicopter has to get a seat; without one it goes back to waiting
+BOT_SHUTTLES = { 1 : "Chinook", 2 : "Mi-38" }	# team id -> its AI shuttle's helicopter, on maps with a helicopter terminal at its base
+BOT_SHUTTLE_HEADING = 180.0		# degrees: a bought helicopter faces this + its terminal's SpawnOrientation, and so does the shuttle
+BOT_SHUTTLE_DROP_SHARE = 1.0 / 3	# each trip drops the bots at a random spot in this share of the Zone nearest the pad
+BOT_SHUTTLE_DROP_NEAR = 10.0	# units (100 m): passengers jump this close to the drop spot, slower than
+BOT_SHUTTLE_DROP_SPEED = 0.5	# units a second (5 m/s), and at least
+BOT_SHUTTLE_DROP_HEIGHT = 3.0	# units (30 m) up, so jumpers aren't hit at speed
+BOT_SHUTTLE_FILL_TIME = 20000	# ms after the first passenger gets in before it takes off, if it isn't full first
+BOT_WAKE_TIME = 15000			# ms a human must have been about before a pilot takes an order; orders given while bots sleep get lost
+BOT_SHUTTLE_RESPAWN = 30000		# ms after a shuttle is lost or ended before a new one comes
+BOT_SHUTTLE_BOX_MARGIN = 20.0	# units (200 m) its pilot's order box reaches past the pad and the Zone's edge
+BOT_EQUIPMENT = "Minimal"		# the bots' basic kit (Soldier/CharacterTemplates.xml): knife and M1911; they also get a random rifle and armour, and maybe a launcher
+BOT_BASE_EQUIPMENT = "Empty"	# bots waiting at the base carry nothing, so a swapped-out soldier leaves no loot
+BOT_PILOT_ARMOUR = "BodyArmor"	# shuttle pilots wear heavy armour
+BOT_RIFLES = ( "G36", "M4A1", "M4Carbine", "SopModM4", "G3A3", "HK53", "AK47", "AK74", "AK74SU", "A-91", "Type95",
+	"Famas", "aug", "Galil", "L85A1", "FN_F2000", "AK5D" )		# item definitions (Weapons/Rifles): one each
+BOT_ARMOUR = ( "BodyArmorL", "BodyArmorM", "BodyArmor" )		# light, medium, heavy (Items): one each
+BOT_LAUNCHER_CHANCE = 0.2		# chance a fighting bot also gets one of these launchers (Weapons/Launchers), each time it spawns:
+BOT_LAUNCHERS = ( "INF_RPG7_Launcher", "INF_RPG18_Launcher", "INF_AT4CS_Launcher", "INF_Pzf3_Launcher", "INF_LAW80_Launcher" )
+								# RPG-7, RPG-18, AT4, Panzerfaust 3, LAW 80; unguided only, as bots never lock on
+BOT_TYPE = "KingOfTheHill"		# the bots' AI file (Bots/Bot_<BOT_TYPE>.xml): the game's "Soldier" without the slow patrol walk
+BOT_PILOT_TYPE = "KingOfTheHillPilot"	# the pilots' AI file: the same, but they don't attack from a vehicle, so they keep flying their orders
+
+#
+# Spawns are set in each map's XML, Content/Data/Xml/MapDescriptions/<map>.xml:
+#   <gamemode name="King Of The Hill"> <spawngroup name="..." team="1"/> ... </gamemode>
+#
+# Per-map Zone, keyed by the map's resource name:
+#   "zone" : (x, z) of the Zone centre; maps not listed use the middle of the game area
+#   "radius" : the Zone's radius in units; default ZONE_RADIUS
+#
+MAPS = {
+	# "Siberia_Example" : { "zone" : (199417.0, 293443.0) },
+	"Siberia_Armageddon" : { "zone" : (192804.0, 291132.0), "radius" : 72.0 },	# Armageddon
+	"Siberia_RiverDelta" : { "zone" : (188538.0, 295659.0), "radius" : 67.0 },	# River Delta
+	"Siberia_Conquest_CoastArea02" : { "zone" : (528750.0, 137052.0), "radius" : 58.0 },	# Fastlane
+	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0 },	# Carpathian Mountains
+	"siberia_baikal-sea" : { "zone" : (24259.0, 158575.0), "radius" : 52.0 },	# Baikal-Sea
+	"Siberia_Winterspring" : { "zone" : (17583.0, 49231.0), "radius" : 51.0 },	# Winterspring
+	"siberia_cyl_power" : { "zone" : (146376.0, 200616.0), "radius" : 36.0 },	# Power
+	"Siberia_bone_03" : { "zone" : (207268.0, 274631.0), "radius" : 64.0 },	# K-Town
+	"siberia_cyl_snow" : { "zone" : (32501.0, 49347.0), "radius" : 41.0 },	# Snow
+	"Siberia_Bonemountain" : { "zone" : (177023.0, 241645.0), "radius" : 25.0 },	# Bone Mountain
+	"Siberia_al-shedin" : { "zone" : (181836.0, 282819.0), "radius" : 30.0 },	# Al-Shedin
+}
+
+
+#
+# Commander marker kinds (T_TARGET type), not settings: each kind's label is fixed in TargetManager.xml
+#
+ZONE_MARKER_KIND = 1			# "Zone"
+HOT_ZONE_MARKER_KIND = 10		# "Hot Zone"; the HUD follows it once a drill has run
+DRILL_MARKER_KIND = 12			# Waypoint_Engineer, restyled as "Drill"
+
+
+#
+# The HUD gets the Zone state through two fields Server.py only uses at round end:
+#   each team's winner_loser = its count in the Zone (1 per player, 2 in the Hot Zone), 0 to 255
+#   the game state's winnerteam = leader team id * 32 + seconds into the tick + 1 (team 0 for no
+#   leader, and 0 before the first update), so HOLD_TIME must stay under 32 s
+# winner_loser is a signed byte, so it's read back modulo 256.
+#
+
+def ContributionToField(contribution) :
+	return min(contribution, 255)
+
+
+def ContributionFromField(value) :
+	return value % 256
+
+
+def PackLeaderState(leadertid, holdvalue) :
+	return leadertid * 32 + holdvalue
+
+
+def UnpackLeaderState(value) :
+	# (leader team id, hold value); team 0 for no leader
+	return value // 32, value % 32
+
+
+def GroundPoint(x, z) :
+	# a point just above the ground (0.3 units, 3 m)
+	return Common.Vector3(x, sgp.HeightAt(x, z) + 0.3, z)
+
+
+def ZoneCentre(mapname = "") :
+	# the Zone centre at ground height (per map, or the middle of the game area)
+	setup = MAPS.get(mapname, {})
+	if setup.has_key("zone") :
+		return GroundPoint(*setup["zone"])
+	return Common.MapBase()
+
+
+def ZoneRadius(mapname = "") :
+	# the Zone's radius (per map, or ZONE_RADIUS)
+	return MAPS.get(mapname, {}).get("radius", ZONE_RADIUS)
+
+
+def HotZoneCentre(zonecentre, zoneradius, roundstarttime, gametime) :
+	# Where the Hot Zone is: it starts in the middle and every HOT_ZONE_MOVE_TIME glides to a new random
+	# spot. The spots are seeded with the round start time, so the server and every client work out the
+	# same path without sending anything.
+	if not HOT_ZONE_MOVE_TIME :
+		return zonecentre
+
+	elapsed = max(0, gametime - roundstarttime)
+	leg = int(elapsed // HOT_ZONE_MOVE_TIME)
+	f = float(elapsed % HOT_ZONE_MOVE_TIME) / HOT_ZONE_MOVE_TIME
+
+	ax, az = HotZoneSpot(zonecentre, zoneradius, roundstarttime, leg)
+	bx, bz = HotZoneSpot(zonecentre, zoneradius, roundstarttime, leg + 1)
+	return GroundPoint(ax + (bx - ax) * f, az + (bz - az) * f)
+
+
+def HotZoneSpot(zonecentre, zoneradius, roundstarttime, n) :
+	# spot n of the path as (x, z); spot 0 is the middle. Every spot, and the line between two, keeps the
+	# whole Hot Zone inside the Zone.
+	if n == 0 :
+		return zonecentre.x, zonecentre.z
+
+	# a spot only changes every HOT_ZONE_MOVE_TIME, so keep the last few rather than seed a generator every tick
+	key = (zonecentre.x, zonecentre.z, zoneradius, roundstarttime, n)
+	if hotzonespots.has_key(key) :
+		return hotzonespots[key]
+
+	rnd = random.Random(long(roundstarttime) * 1000 + n)
+	r = (zoneradius - HOT_ZONE_RADIUS) * math.sqrt(rnd.random())	# sqrt: spread evenly over the area
+	a = 2.0 * math.pi * rnd.random()
+	if len(hotzonespots) >= 8 :
+		hotzonespots.clear()
+	spot = hotzonespots[key] = (zonecentre.x + r * math.sin(a), zonecentre.z + r * math.cos(a))
+	return spot
+
+hotzonespots = {}		# (centre x, centre z, radius, round start, n) -> spot n, for HotZoneSpot
+
+
+def RingPoint(centre, radius, i, count) :
+	# point i of count spread round a circle, at ground height
+	angle = math.radians(i * 360.0 / count)
+	return GroundPoint(centre.x + radius * math.sin(angle), centre.z + radius * math.cos(angle))
+
+
+def LivingSoldierPosition(gm) :
+	# a game main's living soldier's position, from its SGP object; None if it has none (test with "is None")
+	so = gm and gm.soldierunit and not gm.spectator and not GameUnitSoldier.IsDead(gm.soldierunit) and Property.CAccess(gm.soldierunit)
+	obj = so and so.SGPObjectPropertyID and Property.CAccess(so.SGPObjectPropertyID)
+	if not obj :
+		return None
+	return obj.Position
+
+
+def DrillStatusText(state, tools, ready) :
+	# a drill's state (0 idle, 1 running, 2 resting), seconds of tools and seconds until it's ready, as the
+	# HUD shows it
+	if state == 1 :
+		return "running, %s left" % Clock(tools)
+	if state == 2 :
+		if tools :
+			return "resting, ready in %s (%s)" % (Clock(ready), DrillLoads(tools))
+		return "resting, ready in %s" % Clock(ready)
+	if tools :
+		return "%s, ready to start" % DrillLoads(tools)
+	return "no tools"
+
+
+def Clock(seconds) :
+	# "2:45"
+	seconds = max(0, int(seconds))
+	return "%d:%02d" % (seconds // 60, seconds % 60)
+
+
+def DrillLoads(tools) :
+	# stored tools as truck loads, e.g. "2 of 3 loads"
+	return "%d of %d loads" % (int(tools / float(DRILL_TRUCK_LOAD) + 0.5), DRILL_MAX_RUN // DRILL_TRUCK_LOAD)
+
+
+def InZone(position, centre, radius) :
+	# whether a position is in the sphere
+	dx, dy, dz = position.x - centre.x, position.y - centre.y, position.z - centre.z
+	return dx * dx + dy * dy + dz * dz <= radius * radius
