@@ -1211,11 +1211,13 @@ class KingOfTheHill (TeamGameMode) :
 
 
 	def BotLeaves(self, gmpid, gametime) :
-		# deleting a bot straight after its death crashed the engine, so wait BOT_LEAVE_DELAY
+		# a living bot goes at once (its AI would tick on without a soldier and crash the engine);
+		# deleting one straight after its death crashed too, so a dead one waits BOT_LEAVE_DELAY
 		gm = Property.CAccess(gmpid)
 		sp = gm and gm.soldierunit
 		if sp and MsgSys.PropertyExists(sp) and not GameUnitSoldier.IsDead(sp) :
-			self.DespawnBot(gmpid, gametime)
+			self.RemoveBot(gmpid)
+			return
 		self.leaving[gmpid] = gametime
 
 
