@@ -165,6 +165,7 @@ class KingOfTheHill (TeamGameMode) :
 		self.basewait = {}			# bot game main -> when it started waiting at its base
 		self.shuttles = {}			# team id -> its shuttle's state
 		self.riders = {}			# bot game main -> the human's helicopter it's riding in
+		self.fulltransports = {}	# a human's transport with no free seat -> when
 		self.dropping = {}			# bot game main -> its jump from a helicopter
 		self.mobilespawned = {}		# mobile spawn vehicle -> bots spawned there
 		self.basepatrol = []
@@ -1211,8 +1212,7 @@ class KingOfTheHill (TeamGameMode) :
 
 
 	def BotLeaves(self, gmpid, gametime) :
-		# a living bot goes at once (its AI would tick on without a soldier and crash the engine);
-		# deleting one straight after its death crashed too, so a dead one waits BOT_LEAVE_DELAY
+		# a living bot goes now, a dead one after BOT_LEAVE_DELAY
 		gm = Property.CAccess(gmpid)
 		sp = gm and gm.soldierunit
 		if sp and MsgSys.PropertyExists(sp) and not GameUnitSoldier.IsDead(sp) :
@@ -1403,10 +1403,9 @@ class KingOfTheHill (TeamGameMode) :
 			# a team human landed at the base in a transport takes the waiting bots, one per check
 			for hgm, hsp in humans :
 				vpid = GameUnitSoldier.CurrentVehicle(hsp)
-				if vpid and GameUnitVehicle.GetDriver(vpid) == hgm and Util.IsTransport(vpid) and Util.OnGround(vpid) :
+				if vpid and GameUnitVehicle.GetDriver(vpid) == hgm and Util.IsTransport(vpid) and Util.OnGround(vpid) and not self.fulltransports.has_key(vpid) :
 					gmpid = waiting.pop(0)
-					if gmpid in self.basepatrol :
-						self.SwapToZoneGroup(gmpid, team, base, gametime)
+					if not self.SwapToZoneGroup(gmpid, team, base, gametime) :
 						break
 					del self.basewait[gmpid]
 					GameUnits.EnterUser(vpid, gmpid)
@@ -1428,9 +1427,10 @@ class KingOfTheHill (TeamGameMode) :
 			at = self.BaseWaitSpot(team, base)
 		self.DespawnBot(gmpid, gametime)
 		if self.SpawnBotSoldier(gmpid, at) :
-			return
+			return True
 		del self.basewait[gmpid]
 		self.BotComesBack(gmpid, team, gametime)
+		return False
 
 
 	def TellBase(self, team, msg) :
@@ -1972,8 +1972,7 @@ class KingOfTheHill (TeamGameMode) :
 		if not waiting :
 			return
 		gmpid = waiting[0]
-		if gmpid in self.basepatrol :
-			self.SwapToZoneGroup(gmpid, team, self.BaseCentre(team), gametime)
+		if not self.SwapToZoneGroup(gmpid, team, self.BaseCentre(team), gametime) :
 			return
 		del self.basewait[gmpid]
 		GameUnits.EnterUser(s["vehicle"], gmpid)
@@ -1990,6 +1989,9 @@ class KingOfTheHill (TeamGameMode) :
 
 	def RiderTick(self, gametime) :
 		# no seat -> back to waiting; pilot bailed out -> bail out too
+		for vpid in self.fulltransports.keys() :
+			if not MsgSys.PropertyExists(vpid) or not Util.OnGround(vpid) :
+				del self.fulltransports[vpid]
 		for gmpid, r in list(self.riders.items()) :
 			gm = Property.CAccess(gmpid)
 			sp = gm and gm.soldierunit
@@ -2001,6 +2003,7 @@ class KingOfTheHill (TeamGameMode) :
 				if not r.get("seated") and gametime - r["since"] >= BOT_SEAT_TIME :
 					del self.riders[gmpid]
 					self.basewait[gmpid] = r["waited"]
+					self.fulltransports[vpid] = gametime
 				elif r.get("seated") :
 					del self.riders[gmpid]
 				continue
