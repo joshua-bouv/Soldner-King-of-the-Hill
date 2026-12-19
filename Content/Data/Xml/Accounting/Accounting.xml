@@ -3,7 +3,7 @@
 <PROPERTY Name="Accounting">
 	<T_ACCOUNTING
 		start="2800" 
-		kill="150" 
+		kill="200" 
 		three_kills="300" 
 		teamkill="-300" 
 		team_injury_hitpoint="-5" 
