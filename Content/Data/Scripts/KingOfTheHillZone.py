@@ -110,7 +110,6 @@ DIRECTOR_ATTACK_PER_TARGET = 2	# most attackers one team sends at one enemy
 DIRECTOR_RETARGET = 10.0		# units (100 m): an attacker is re-ordered when its target moves this far from its spot
 DIRECTOR_ORDER_TIMEOUT = 180000	# ms: a bot that hasn't arrived by then gets a new order
 								# They only move while a human is alive somewhere on the map.
-BOT_RESPAWN_TIME = 0			# ms before a dead bot comes back
 BOT_LEAVE_DELAY = 10000			# ms after a leaving bot's death before it's deleted; deleting it sooner crashed the engine
 BOT_BASE_RADIUS = 20.0			# units (200 m) round the middle of a team's spawn points that count as its base
 BOT_BASE_AREA_SIZE = 5.0		# units (50 m) each way: the area bots patrol while they wait at the base
