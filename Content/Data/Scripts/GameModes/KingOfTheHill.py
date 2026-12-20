@@ -1538,6 +1538,8 @@ class KingOfTheHill (TeamGameMode) :
 				job = "drill"		# everyone else goes for an enemy's
 			elif job != "hold" and self.NearHotZone(pos) :
 				job = self.jobs[gmpid] = "hold"
+			elif job == "attack" and math.hypot(pos.x - self.zonecentre.x, pos.z - self.zonecentre.z) > self.zoneradius :
+				job = "hold"		# an attacker outside the Zone holds a spot in it until it gets there
 			why = None
 			if not p["spot"] :
 				why = "first order"
