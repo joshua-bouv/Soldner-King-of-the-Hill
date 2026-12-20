@@ -119,7 +119,8 @@ BOT_TRANSPORTS = ( "chinook", "uh60", "uh1d", "mi-17", "mi-38", "cougar", "ka-60
 								# helicopters bots ride in: the vehicle's key contains one of these (lower case)
 BOT_CHUTE_FALL = 0.5			# units (5 m): a jumping bot opens its chute after falling this far; from lower, it just gets out
 BOT_CHUTE_TIMEOUT = 15000		# ms a jumping bot is watched for that fall before it's left to itself
-BOT_SEAT_TIME = 2000			# ms a bot boarding a helicopter has to get a seat; without one it goes back to waiting
+BOT_BOARD_TIMEOUT = 60000		# ms a waiting bot has to walk to a helicopter and get in before it waits on
+BOT_WAIT_HOP_TIME = 30000		# ms, on average, a waiting bot stays at one spot round its base
 BOT_SHUTTLES = { 1 : "Chinook", 2 : "Mi-38" }	# team id -> its AI shuttle's helicopter, on maps with a helicopter terminal at its base
 BOT_SHUTTLE_HEADING = 180.0		# degrees: a bought helicopter faces this + its terminal's SpawnOrientation, and so does the shuttle
 BOT_SHUTTLE_DROP_SHARE = 1.0 / 3	# each trip drops the bots at a random spot in this share of the Zone nearest the pad
@@ -131,7 +132,6 @@ BOT_WAKE_TIME = 15000			# ms a human must have been about before a pilot takes a
 BOT_SHUTTLE_RESPAWN = 30000		# ms after a shuttle is lost or ended before a new one comes
 BOT_SHUTTLE_BOX_MARGIN = 20.0	# units (200 m) its pilot's order box reaches past the pad and the Zone's edge
 BOT_EQUIPMENT = "Minimal"		# the bots' basic kit (Soldier/CharacterTemplates.xml): knife and M1911; they also get a random rifle and armour, and maybe a launcher
-BOT_BASE_EQUIPMENT = "Empty"	# bots waiting at the base carry nothing, so a swapped-out soldier leaves no loot
 BOT_PILOT_ARMOUR = "BodyArmor"	# shuttle pilots wear heavy armour
 BOT_RIFLES = ( "G36", "M4A1", "M4Carbine", "SopModM4", "G3A3", "HK53", "AK47", "AK74", "AK74SU", "A-91", "Type95",
 	"Famas", "aug", "Galil", "L85A1", "FN_F2000", "AK5D" )		# item definitions (Weapons/Rifles): one each

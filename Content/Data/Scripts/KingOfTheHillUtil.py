@@ -197,6 +197,30 @@ def MakeMoveOrder(ownergm, tx, tz, commandergm) :
 	return pid
 
 
+def MakeEnterOrder(ownergm, vpid) :
+	# a script Enter order (type 1, data = the vehicle); its record stays until the bot is seated
+	pid = 0
+	try :
+		pid = Property.Create(Common.folders.GameTickers, "Commander_Task_0", DI.T_COMMANDERTASK)
+		tk = Property.CAccess(pid)
+		tk.Lock()
+		try :
+			tk.Type = 1
+			tk.Data[0], tk.Data[1] = vpid, 0
+			tk.OwnerGMId = ownergm
+			tk.CommanderGMId = ownergm
+			tk.WayPointId = 0
+			tk.VehicleIcon = 0
+		finally :
+			tk.Unlock()
+		Net.AddNetProperty(pid, Net.localClient, Net.reliableOnly)
+	except Exception, e :
+		if pid and MsgSys.PropertyExists(pid) :
+			Property.Delete(pid)
+		raise Exception("%s; record %x deleted" % (e, pid))
+	return pid
+
+
 def MapReach(c) :
 	# how far a wake box near c must reach to cover the whole map
 	gs = Property.CAccess(Common.gamestatepid)
