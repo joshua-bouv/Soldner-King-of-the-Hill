@@ -159,14 +159,14 @@ MAPS = {
 	# "Siberia_Example" : { "zone" : (199417.0, 293443.0) },
 	"Siberia_Armageddon" : { "zone" : (192804.0, 291132.0), "radius" : 72.0 },	# Armageddon
 	"Siberia_RiverDelta" : { "zone" : (188538.0, 295659.0), "radius" : 67.0 },	# River Delta
-	"Siberia_Conquest_CoastArea02" : { "zone" : (528750.0, 137052.0), "radius" : 58.0 },	# Fastlane
+	"Siberia_Conquest_CoastArea02" : { "zone" : (528730.0, 137056.0), "radius" : 39.0 },	# Fastlane
 	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0 },	# Carpathian Mountains
-	"siberia_baikal-sea" : { "zone" : (24259.0, 158575.0), "radius" : 52.0 },	# Baikal-Sea
+	"siberia_baikal-sea" : { "zone" : (24267.0, 158583.0), "radius" : 49.0 },	# Baikal-Sea
 	"Siberia_Winterspring" : { "zone" : (17583.0, 49231.0), "radius" : 51.0 },	# Winterspring
 	"siberia_cyl_power" : { "zone" : (146376.0, 200616.0), "radius" : 36.0 },	# Power
 	"Siberia_bone_03" : { "zone" : (207268.0, 274631.0), "radius" : 64.0 },	# K-Town
-	"siberia_cyl_snow" : { "zone" : (32501.0, 49347.0), "radius" : 41.0 },	# Snow
-	"Siberia_Bonemountain" : { "zone" : (177023.0, 241645.0), "radius" : 25.0 },	# Bone Mountain
+	"siberia_cyl_snow" : { "zone" : (32495.0, 49359.0), "radius" : 43.0 },	# Snow
+	"Siberia_Bonemountain" : { "zone" : (177030.0, 241645.0), "radius" : 24.0 },	# Bone Mountain
 	"Siberia_al-shedin" : { "zone" : (181836.0, 282819.0), "radius" : 30.0 },	# Al-Shedin
 }
 

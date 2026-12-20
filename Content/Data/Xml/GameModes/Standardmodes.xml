@@ -25,9 +25,9 @@
 	<gamemode name="King Of The Hill">
 		<options>
 			<!-- points to win; a team scores one point per 30 s Zone tick -->
-			<opt name="capturelimit" value="100"/>
-			<!-- minutes: the longest possible game at one point per tick (99 + 99 + 100 ticks of 30 s) -->
-			<opt name="timelimit" value="149"/>
+			<opt name="capturelimit" value="50"/>
+			<!-- minutes: the longest possible game at one point per tick (49 + 49 + 50 ticks of 30 s) -->
+			<opt name="timelimit" value="74"/>
 		</options>
 	</gamemode>
 </gamemodes>

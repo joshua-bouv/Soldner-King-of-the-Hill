@@ -7,7 +7,7 @@ Three teams fight over the Zone in the middle of the map.
 - Every 30 seconds the team with the most players in the Zone scores a point. A tie scores nobody.
 - Players in the wandering Hot Zone count double.
 - Everyone in the Zone earns $100 per tick ($200 in the Hot Zone). Cash carries over between rounds and maps.
-- First team to 100 points wins.
+- First team to 50 points wins.
 - Bots fill each team up to 11 fighters. They go for the Hot Zone, enemy players and drills. Some carry an anti-tank launcher or a Stinger, and about one per team is a sniper who sees further.
 - Blue and Red get AI helicopter shuttles that fly bots to the Zone.
 - Players can build sandbags, tank traps, dugouts, a watchtower, a ramp and TOW/Stinger stands.
@@ -18,7 +18,7 @@ Three teams fight over the Zone in the middle of the map.
 Download [`KingOfTheHill.pak`](KingOfTheHill.pak). The server and every player need it.
 
 1. Copy `KingOfTheHill.pak` into the `mods` folder next to `Bin` (create it if it's missing).
-2. Add `-uncertified -mods:KingOfTheHill.pak` to the client's and the server's command lines:
+2. Add `-uncertified -mods:KingOfTheHill.pak` to the client's and the server's command lines. To do so, create or copy a desktop shortcut, right-click it, choose **Properties** and add the parameters to **Target**, after the closing `"` of the `.exe` path:
 
 ```
 SoeldnerSecretWars.exe -user:Client -uncertified -mods:KingOfTheHill.pak
