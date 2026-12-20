@@ -4,7 +4,7 @@ import GamePlay, GameUnitSoldier, GameUnits, GameUnitVehicle, GameUnitBotAI
 from default import LOG
 from Common import Vector3, TupleToVector3
 import KingOfTheHillZone
-from KingOfTheHillZone import BOT_ARMOUR, BOT_CHUTE_FALL, BOT_LAUNCHERS, BOT_LAUNCHER_CHANCE, BOT_RIFLES, BOT_SNIPER_CHANCE, BOT_SNIPER_RIFLES, BOT_SNIPER_TYPE, BOT_STINGER, BOT_STINGER_CHANCE, BOT_TRANSPORTS, DIRECTOR_MIN_STEP, DRILL_TRUCKS, ZONE_MARKER_ITEM
+from KingOfTheHillZone import BOT_ARMOUR, BOT_CHUTE_FALL, BOT_LAUNCHERS, BOT_RIFLES, BOT_SNIPER_RIFLES, BOT_SNIPER_TYPE, BOT_STINGER, BOT_TRANSPORTS, DIRECTOR_MIN_STEP, DRILL_TRUCKS, ZONE_MARKER_ITEM
 
 
 #
@@ -241,15 +241,17 @@ def BotGear(armour = None) :
 	# a rifle, armour and at most one launcher: a Stinger with chance BOT_STINGER_CHANCE, else an
 	# anti-tank one with chance BOT_LAUNCHER_CHANCE; shuttle pilots (given their armour) get none.
 	# With chance BOT_SNIPER_CHANCE a fighting bot is a sniper instead: a sniper rifle, armour, no
-	# launcher (BotType gives its AI file)
-	if not armour and random.random() < BOT_SNIPER_CHANCE :
+	# launcher (BotType gives its AI file). The chances are read from KingOfTheHillZone each time, as
+	# LoadSettings can change them.
+	if not armour and random.random() < KingOfTheHillZone.BOT_SNIPER_CHANCE :
 		return [ random.choice(BOT_SNIPER_RIFLES), random.choice(BOT_ARMOUR) ]
 	gear = [ random.choice(BOT_RIFLES), armour or random.choice(BOT_ARMOUR) ]
 	if not armour :
 		r = random.random()
-		if r < BOT_STINGER_CHANCE :
+		chance = KingOfTheHillZone.BOT_STINGER_CHANCE
+		if r < chance :
 			gear.append(BOT_STINGER)
-		elif r < BOT_STINGER_CHANCE + BOT_LAUNCHER_CHANCE :
+		elif r < chance + KingOfTheHillZone.BOT_LAUNCHER_CHANCE :
 			gear.append(random.choice(BOT_LAUNCHERS))
 	return gear
 

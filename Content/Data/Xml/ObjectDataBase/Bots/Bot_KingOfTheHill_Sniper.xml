@@ -132,11 +132,7 @@
 			sTargetMask0="+all"
 			sSituationMask0="!UnderFire|+all"
 		/>
-		<Mask9
-			sBehaviourName="Patrol"
-			sTargetMask0="+all"
-			SSituationMask0="+all"
-		/>
+		<!-- No Patrol rule: a bot with no order stands still until the script gives it one.    -->
 	</Behaviour>
 
 </XML>

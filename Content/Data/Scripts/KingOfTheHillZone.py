@@ -80,6 +80,7 @@ BUILD_COOLDOWN = 2000			# ms after a build before the same player can build agai
 # tools, counted in seconds of drilling, which the toolkit trucks bring: a truck carries one load, empties it
 # into its team's drill when a player of that team drives it close, and is full again at its team's base.
 # A player starts it from the build menu at the drill; it runs until its tools are used up, then rests.
+DRILL_ENABLED = 1				# 0: the server refuses drill builds (the build menu still shows the button)
 DRILL_TRUCKS = ( "M977 HEMMT", "Fuchs TPz 1 A7" )	# the toolkit trucks, by their game name (sGameName)
 DRILL_TRUCK_LOAD = 100			# seconds of drilling one truck carries
 DRILL_MAX_RUN = 300				# seconds: the most tools a drill stores (3 truck loads), so the longest run
@@ -108,7 +109,9 @@ DIRECTOR_HOT_LEAD = 30000		# ms: holders head for where the Hot Zone will be thi
 DIRECTOR_MIN_STEP = 10.0		# units (100 m): the shortest hold or contest walk, where there's room
 DIRECTOR_ATTACK_PER_TARGET = 2	# most attackers one team sends at one enemy
 DIRECTOR_RETARGET = 10.0		# units (100 m): an attacker is re-ordered when its target moves this far from its spot
-DIRECTOR_ORDER_TIMEOUT = 180000	# ms: a bot that hasn't arrived by then gets a new order
+DIRECTOR_ORDER_TIMEOUT = 600000	# ms: a bot that hasn't arrived and never moved gets a new order by then
+DIRECTOR_STUCK_TIME = 30000		# ms: a bot that moved since its order but hasn't moved DIRECTOR_MOVED for this long gets a new one
+DIRECTOR_MOVED = 0.5			# units (5 m) a bot must go to count as moving
 								# They only move while a human is alive somewhere on the map.
 BOT_LEAVE_DELAY = 10000			# ms after a leaving bot's death before it's deleted; deleting it sooner crashed the engine
 BOT_BASE_RADIUS = 20.0			# units (200 m) round the middle of a team's spawn points that count as its base
@@ -120,7 +123,16 @@ BOT_TRANSPORTS = ( "chinook", "uh60", "uh1d", "mi-17", "mi-38", "cougar", "ka-60
 BOT_CHUTE_FALL = 0.5			# units (5 m): a jumping bot opens its chute after falling this far; from lower, it just gets out
 BOT_CHUTE_TIMEOUT = 15000		# ms a jumping bot is watched for that fall before it's left to itself
 BOT_BOARD_TIMEOUT = 60000		# ms a waiting bot has to walk to a helicopter and get in before it waits on
-BOT_WAIT_HOP_TIME = 30000		# ms, on average, a waiting bot stays at one spot round its base
+BOT_WAIT_HOP_MIN = 1.4			# units (14 m): shortest hop of a bot strolling round its base while it waits
+BOT_WAIT_HOP_MAX = 1.9			# units (19 m): longest hop
+BOT_WAIT_REHOP = 0.9			# units (9 m): its next hop goes out this near its spot
+BOT_WAIT_REORDER = 10000		# ms with no new hop before one is sent anyway
+BOT_BOARD_ENTER_RANGE = 1.8		# units (18 m) from a helicopter's centre a bot walking to it gets its Enter order
+BOT_BOARD_ENTERING = 3			# bots at most with an Enter order for one helicopter at once
+BOT_BOARD_SIDE = 1.0			# units (10 m) to the side of a helicopter's centre where bots walk before they get in
+BOT_PAD_WAIT_SIDE = 1.8			# units (18 m) beside its shuttle on its pad: the middle of the area a shuttle team's bots wait in
+BOT_PAD_WAIT_SIZE = 0.8			# units (8 m) each way round that middle
+BOT_BOARD_CALL_RANGE = 1.9		# units (19 m): a shuttle whose team waits beside its pad only calls bots this near their spot beside it
 BOT_SHUTTLES = { 1 : "Chinook", 2 : "Mi-38" }	# team id -> its AI shuttle's helicopter, on maps with a helicopter terminal at its base
 BOT_SHUTTLE_HEADING = 180.0		# degrees: a bought helicopter faces this + its terminal's SpawnOrientation, and so does the shuttle
 BOT_SHUTTLE_DROP_SHARE = 1.0 / 3	# each trip drops the bots at a random spot in this share of the Zone nearest the pad
@@ -128,6 +140,7 @@ BOT_SHUTTLE_DROP_NEAR = 10.0	# units (100 m): passengers jump this close to the 
 BOT_SHUTTLE_DROP_SPEED = 0.5	# units a second (5 m/s), and at least
 BOT_SHUTTLE_DROP_HEIGHT = 3.0	# units (30 m) up, so jumpers aren't hit at speed
 BOT_SHUTTLE_FILL_TIME = 20000	# ms after the first passenger gets in before it takes off, if it isn't full first
+BOT_SHUTTLE_WAIT_TIME = 20000	# ms after the fill time it waits at most for bots still walking to it
 BOT_WAKE_TIME = 15000			# ms a human must have been about before a pilot takes an order; orders given while bots sleep get lost
 BOT_SHUTTLE_RESPAWN = 30000		# ms after a shuttle is lost or ended before a new one comes
 BOT_SHUTTLE_BOX_MARGIN = 20.0	# units (200 m) its pilot's order box reaches past the pad and the Zone's edge
@@ -147,6 +160,55 @@ BOT_SNIPER_RIFLES = ( "SVD", "PSG1", "SSG3000", "SV98", "walther_2000" )	# a sni
 BOT_TYPE = "KingOfTheHill"		# the bots' AI file (Bots/Bot_<BOT_TYPE>.xml): the game's "Soldier" without the slow patrol walk
 BOT_PILOT_TYPE = "KingOfTheHillPilot"	# the pilots' AI file: the same, but they don't attack from a vehicle, so they keep flying their orders
 
+# Settings a server owner can change in SETTINGS_FILE (section [KingOfTheHill]), read by the server at each
+# round start; a missing file, key or bad value leaves the value above.
+SETTINGS_FILE = "$0/bin/Config/kingofthehill.ini"
+SETTINGS = (					# key, the setting it changes, its type, lowest and highest value (None: no limit)
+	( "bot_team_size", "BOT_TEAM_SIZE", int, 0, None ),
+	( "zone_cash", "ZONE_CASH", int, 0, None ),
+	( "hot_zone_cash", "HOT_ZONE_CASH", int, 0, None ),
+	( "bot_launcher_chance", "BOT_LAUNCHER_CHANCE", float, 0.0, 1.0 ),
+	( "bot_stinger_chance", "BOT_STINGER_CHANCE", float, 0.0, 1.0 ),
+	( "bot_sniper_chance", "BOT_SNIPER_CHANCE", float, 0.0, 1.0 ),
+	( "drill", "DRILL_ENABLED", int, 0, 1 ),
+)
+SETTINGS_DEFAULTS = {}			# the values above, kept by the first LoadSettings
+
+def LoadSettings() :
+	# sets the SETTINGS from SETTINGS_FILE, each back to its default where the file, its key or a good value
+	# is missing; returns lines for the log
+	import os, ConfigParser, default
+	values = globals()
+	if not SETTINGS_DEFAULTS :
+		for key, name, kind, low, high in SETTINGS :
+			SETTINGS_DEFAULTS[name] = values[name]
+	lines = []
+	found = {}
+	path = default.CreatePathName(SETTINGS_FILE)
+	if os.path.exists(path) :
+		parser = ConfigParser.RawConfigParser()
+		try :
+			parser.read(path)
+			if parser.has_section("KingOfTheHill") :
+				found = dict(parser.items("KingOfTheHill"))
+			else :
+				lines.append("%s has no [KingOfTheHill] section" % SETTINGS_FILE)
+		except ConfigParser.Error, e :
+			lines.append("can't read %s: %s" % (SETTINGS_FILE, str(e).replace("\n", " ")))
+	for key, name, kind, low, high in SETTINGS :
+		value = SETTINGS_DEFAULTS[name]
+		if found.has_key(key) :
+			try :
+				v = kind(found[key].strip())
+				if v < low or (high is not None and v > high) :
+					raise ValueError
+				value = v
+			except ValueError :
+				lines.append("%s = %s in %s is not valid; using %s" % (key, found[key], SETTINGS_FILE, value))
+		values[name] = value
+	lines.append("settings: " + ", ".join([ "%s %s" % (key, values[name]) for key, name, kind, low, high in SETTINGS ]))
+	return lines
+
 #
 # Spawns are set in each map's XML, Content/Data/Xml/MapDescriptions/<map>.xml:
 #   <gamemode name="King Of The Hill"> <spawngroup name="..." team="1"/> ... </gamemode>
@@ -154,12 +216,14 @@ BOT_PILOT_TYPE = "KingOfTheHillPilot"	# the pilots' AI file: the same, but they 
 # Per-map Zone, keyed by the map's resource name:
 #   "zone" : (x, z) of the Zone centre; maps not listed use the middle of the game area
 #   "radius" : the Zone's radius in units; default ZONE_RADIUS
+#   "drop" : { team id : compass bearing } the side of the Zone a team's shuttle drops on (0 north, 90 east);
+#            a team not listed drops on the side nearest its pad
 #
 MAPS = {
 	# "Siberia_Example" : { "zone" : (199417.0, 293443.0) },
 	"Siberia_Armageddon" : { "zone" : (192804.0, 291132.0), "radius" : 72.0 },	# Armageddon
 	"Siberia_RiverDelta" : { "zone" : (188538.0, 295659.0), "radius" : 67.0 },	# River Delta
-	"Siberia_Conquest_CoastArea02" : { "zone" : (528732.0, 137056.0), "radius" : 42.0 },	# Fastlane
+	"Siberia_Conquest_CoastArea02" : { "zone" : (528732.0, 137056.0), "radius" : 42.0, "drop" : { 2 : 45.0 } },	# Fastlane
 	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0 },	# Carpathian Mountains
 	"siberia_baikal-sea" : { "zone" : (24267.0, 158583.0), "radius" : 49.0 },	# Baikal-Sea
 	"Siberia_Winterspring" : { "zone" : (17583.0, 49231.0), "radius" : 51.0 },	# Winterspring
@@ -220,6 +284,11 @@ def ZoneCentre(mapname = "") :
 def ZoneRadius(mapname = "") :
 	# the Zone's radius (per map, or ZONE_RADIUS)
 	return MAPS.get(mapname, {}).get("radius", ZONE_RADIUS)
+
+
+def ShuttleDropBearing(mapname, tid) :
+	# the compass bearing of the side of the Zone the team's shuttle drops on, or None for the side nearest its pad
+	return MAPS.get(mapname, {}).get("drop", {}).get(tid)
 
 
 def HotZoneCentre(zonecentre, zoneradius, roundstarttime, gametime) :

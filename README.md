@@ -43,6 +43,28 @@ SoeldnerSecretWarsServer.exe -uncertified -mods:KingOfTheHill.pak
 
 Players' cash is saved in `Bin\Config\koth_cash.txt` on the server. To reset everyone's cash, delete that file while the server is stopped.
 
+## Server settings
+
+To change these, copy [`kingofthehill.ini`](kingofthehill.ini) into the server's `Bin\Config` folder and edit it. It holds the defaults. Only the server needs it. Leave out any line to keep its default. Changes apply from the next round.
+
+```ini
+[KingOfTheHill]
+bot_team_size = 11
+zone_cash = 100
+hot_zone_cash = 200
+bot_launcher_chance = 0.2
+bot_stinger_chance = 0.0833
+bot_sniper_chance = 0.09
+drill = 1
+```
+
+- `bot_team_size`: fighters per team that bots fill up to; 0 for no bots. More bots means more load on the server.
+- `zone_cash`, `hot_zone_cash`: money per Zone tick for each player in the Zone or Hot Zone.
+- `bot_launcher_chance`, `bot_stinger_chance`, `bot_sniper_chance`: chance (0 to 1) that a bot spawns with an anti-tank launcher, a Stinger, or as a sniper.
+- `drill`: 0 turns drills off.
+
+Points to win are the capture limit, 50 by default. The web admin can change it, but it goes back to 50 when the server restarts.
+
 ## Controls
 
 - `]` opens the build menu. **Start drill** starts your team's drill when you're within 15 m of it. **Undo** removes your last piece and refunds it.
