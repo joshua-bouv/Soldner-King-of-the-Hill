@@ -159,7 +159,7 @@ MAPS = {
 	# "Siberia_Example" : { "zone" : (199417.0, 293443.0) },
 	"Siberia_Armageddon" : { "zone" : (192804.0, 291132.0), "radius" : 72.0 },	# Armageddon
 	"Siberia_RiverDelta" : { "zone" : (188538.0, 295659.0), "radius" : 67.0 },	# River Delta
-	"Siberia_Conquest_CoastArea02" : { "zone" : (528730.0, 137056.0), "radius" : 39.0 },	# Fastlane
+	"Siberia_Conquest_CoastArea02" : { "zone" : (528732.0, 137056.0), "radius" : 42.0 },	# Fastlane
 	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0 },	# Carpathian Mountains
 	"siberia_baikal-sea" : { "zone" : (24267.0, 158583.0), "radius" : 49.0 },	# Baikal-Sea
 	"Siberia_Winterspring" : { "zone" : (17583.0, 49231.0), "radius" : 51.0 },	# Winterspring
