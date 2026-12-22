@@ -173,16 +173,16 @@ def SetMarkerPosition(tg, c) :
 # Bot orders, AI areas, kit and parachutes
 #
 
-def MakeMoveOrder(ownergm, tx, tz, commandergm) :
-	# a script MoveTo order, built like a commander's (ExpirationTime can't be written from script)
+def MakeOrder(kind, d0, d1, ownergm, commandergm) :
+	# a script order of the engine's type kind with its two data values, built like a commander's (ExpirationTime can't be written from script)
 	pid = 0
 	try :
 		pid = Property.Create(Common.folders.GameTickers, "Commander_Task_0", DI.T_COMMANDERTASK)
 		tk = Property.CAccess(pid)
 		tk.Lock()
 		try :
-			tk.Type = 0
-			tk.Data[0], tk.Data[1] = int(tx * 256), int(tz * 256)
+			tk.Type = kind
+			tk.Data[0], tk.Data[1] = d0, d1
 			tk.OwnerGMId = ownergm
 			tk.CommanderGMId = commandergm
 			tk.WayPointId = 0
@@ -197,28 +197,14 @@ def MakeMoveOrder(ownergm, tx, tz, commandergm) :
 	return pid
 
 
+def MakeMoveOrder(ownergm, tx, tz, commandergm) :
+	# a script MoveTo order (type 0, data = the spot in 1/256 units)
+	return MakeOrder(0, int(tx * 256), int(tz * 256), ownergm, commandergm)
+
+
 def MakeEnterOrder(ownergm, vpid) :
 	# a script Enter order (type 1, data = the vehicle); its record stays until the bot is seated
-	pid = 0
-	try :
-		pid = Property.Create(Common.folders.GameTickers, "Commander_Task_0", DI.T_COMMANDERTASK)
-		tk = Property.CAccess(pid)
-		tk.Lock()
-		try :
-			tk.Type = 1
-			tk.Data[0], tk.Data[1] = vpid, 0
-			tk.OwnerGMId = ownergm
-			tk.CommanderGMId = ownergm
-			tk.WayPointId = 0
-			tk.VehicleIcon = 0
-		finally :
-			tk.Unlock()
-		Net.AddNetProperty(pid, Net.localClient, Net.reliableOnly)
-	except Exception, e :
-		if pid and MsgSys.PropertyExists(pid) :
-			Property.Delete(pid)
-		raise Exception("%s; record %x deleted" % (e, pid))
-	return pid
+	return MakeOrder(1, vpid, 0, ownergm, ownergm)
 
 
 def MapReach(c) :

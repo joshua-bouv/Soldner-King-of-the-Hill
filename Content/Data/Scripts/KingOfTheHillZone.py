@@ -91,7 +91,7 @@ DRILL_BOT_SPREAD = 3.0			# units (30 m): bots attacking or defending a drill go 
 
 BOT_TEAM_SIZE = 11				# fighters per team: bots top each team up to this once a human has spawned; 0 for no bots.
 								# A team with a shuttle also gets its pilot as an extra player.
-BOT_ORDER_ARRIVED = 5.0			# units (50 m): Zone bots patrol by order, to random spots in the Zone; one this near its spot gets
+BOT_ORDER_ARRIVED = 5.0			# units (50 m): Zone bots go by order to the spots the bot director picks; one this near its spot gets
 								# its next. They only move while a human is alive somewhere on the map.
 
 # The bot director picks each Zone bot's next spot. Every DIRECTOR_PLAN_TIME each team
@@ -107,16 +107,15 @@ DIRECTOR_SHARES = {				# state -> share of the team's Zone bots that hold, attac
 DIRECTOR_HOT_NEAR = 10.0		# units (100 m): a bot this near the Hot Zone's edge goes in
 DIRECTOR_HOT_LEAD = 30000		# ms: holders head for where the Hot Zone will be this far ahead
 DIRECTOR_MIN_STEP = 10.0		# units (100 m): the shortest hold or contest walk, where there's room
+DIRECTOR_HOLD_STAY = ( 30000, 45000 )	# ms, shortest and longest: a holder that has arrived inside the Hot Zone stays this long
+								# before its next spot, or until it is out of the Hot Zone
 DIRECTOR_ATTACK_PER_TARGET = 2	# most attackers one team sends at one enemy
+DIRECTOR_ATTACK_REACH = 20.0	# units (200 m): an attacker only takes a target this near; with none it holds
 DIRECTOR_RETARGET = 10.0		# units (100 m): an attacker is re-ordered when its target moves this far from its spot
-DIRECTOR_ORDER_TIMEOUT = 600000	# ms: a bot that hasn't arrived and never moved gets a new order by then
-DIRECTOR_STUCK_TIME = 30000		# ms: a bot that moved since its order but hasn't moved DIRECTOR_MOVED for this long gets a new one
-DIRECTOR_MOVED = 0.5			# units (5 m) a bot must go to count as moving
-								# They only move while a human is alive somewhere on the map.
+DIRECTOR_MAX_LEG = 20.0			# units (200 m): the longest director order; a further spot is reached in legs this long
+DIRECTOR_ORDER_TIMEOUT = 600000	# ms: a bot that hasn't arrived gets a new order by then
 BOT_LEAVE_DELAY = 10000			# ms after a leaving bot's death before it's deleted; deleting it sooner crashed the engine
 BOT_BASE_RADIUS = 20.0			# units (200 m) round the middle of a team's spawn points that count as its base
-BOT_BASE_AREA_SIZE = 5.0		# units (50 m) each way: the area bots patrol while they wait at the base
-BOT_BASE_WAIT_DISTANCE = 3.0	# units (30 m) from the middle of the base, towards the Zone, where bots wait
 BOT_MOBILE_SPAWN_CHANCE = 0.5	# chance a shuttle team's bot uses that mobile spawn point instead of waiting at the base
 BOT_TRANSPORTS = ( "chinook", "uh60", "uh1d", "mi-17", "mi-38", "cougar", "ka-60", "ka-29", "dauphin", "osprey" )
 								# helicopters bots ride in: the vehicle's key contains one of these (lower case)
@@ -127,23 +126,39 @@ BOT_WAIT_HOP_MIN = 1.4			# units (14 m): shortest hop of a bot strolling round i
 BOT_WAIT_HOP_MAX = 1.9			# units (19 m): longest hop
 BOT_WAIT_REHOP = 0.9			# units (9 m): its next hop goes out this near its spot
 BOT_WAIT_REORDER = 10000		# ms with no new hop before one is sent anyway
+BOT_WAIT_ROUTE = 2.0			# units (20 m): a waiting bot this far from the middle of its area, outside it, gets a normal MoveTo there
+BOT_WAIT_ROUTE_TIMEOUT = 60000	# ms such a bot gets to reach its area before it's sent again
 BOT_BOARD_ENTER_RANGE = 1.8		# units (18 m) from a helicopter's centre a bot walking to it gets its Enter order
 BOT_BOARD_ENTERING = 3			# bots at most with an Enter order for one helicopter at once
 BOT_BOARD_SIDE = 1.0			# units (10 m) to the side of a helicopter's centre where bots walk before they get in
+BOT_BOARD_REWALK = 5000			# ms after its walk order a called bot still outside BOT_BOARD_ENTER_RANGE gets that order again
 BOT_PAD_WAIT_SIDE = 1.8			# units (18 m) beside its shuttle on its pad: the middle of the area a shuttle team's bots wait in
 BOT_PAD_WAIT_SIZE = 0.8			# units (8 m) each way round that middle
+BOT_PAD_POINT = 0.4				# units (4 m): a shuttle this near its pad's own spot stands on it; one back from a trip lands short of it
 BOT_BOARD_CALL_RANGE = 1.9		# units (19 m): a shuttle whose team waits beside its pad only calls bots this near their spot beside it
+BOT_SQUAD_SEATS = { "Chinook" : 15, "Mi-38" : 11 }	# passenger seats per shuttle helicopter, until its own are counted on its pad
+BOT_SQUAD_SPARE = 1				# a waiting squad is full at its shuttle's passenger seats less this
+BOT_WALK_SQUAD = 7				# bots in a squad that walks in
 BOT_SHUTTLES = { 1 : "Chinook", 2 : "Mi-38" }	# team id -> its AI shuttle's helicopter, on maps with a helicopter terminal at its base
 BOT_SHUTTLE_HEADING = 180.0		# degrees: a bought helicopter faces this + its terminal's SpawnOrientation, and so does the shuttle
-BOT_SHUTTLE_DROP_SHARE = 1.0 / 3	# each trip drops the bots at a random spot in this share of the Zone nearest the pad
+BOT_SHUTTLE_DROP_HOT = 10.0		# units (100 m): each trip's drop spot is this far from where the Hot Zone's middle will be when the
+								# shuttle gets there, on the team's own side of it
+BOT_SHUTTLE_DROP_SPREAD = 3.0	# units (30 m): the drop spot is moved up to this far at random
+BOT_SHUTTLE_SPEED = 1.3			# units a second (13 m/s): a shuttle's average speed from its pad to its drop
 BOT_SHUTTLE_DROP_NEAR = 10.0	# units (100 m): passengers jump this close to the drop spot, slower than
 BOT_SHUTTLE_DROP_SPEED = 0.5	# units a second (5 m/s), and at least
 BOT_SHUTTLE_DROP_HEIGHT = 3.0	# units (30 m) up, so jumpers aren't hit at speed
 BOT_SHUTTLE_FILL_TIME = 20000	# ms after the first passenger gets in before it takes off, if it isn't full first
 BOT_SHUTTLE_WAIT_TIME = 20000	# ms after the fill time it waits at most for bots still walking to it
-BOT_WAKE_TIME = 15000			# ms a human must have been about before a pilot takes an order; orders given while bots sleep get lost
+BOT_WAKE_TIME = 15000			# ms a human must have been about before any bot is given an order; orders given while bots sleep get lost
 BOT_SHUTTLE_RESPAWN = 30000		# ms after a shuttle is lost or ended before a new one comes
-BOT_SHUTTLE_BOX_MARGIN = 20.0	# units (200 m) its pilot's order box reaches past the pad and the Zone's edge
+BOT_SHUTTLE_BOX_MARGIN = 20.0	# units (200 m) the pilot's order box and the squads' reach past the pad, the base and the Zone's edge
+BOT_SHUTTLE_CLIMB_LIMIT = 5.0	# units (50 m): a flight is blocked where the ground rises more than this within
+BOT_SHUTTLE_CLIMB_DISTANCE = 10.0	# units (100 m) ahead of any point on it
+BOT_SHUTTLE_PATH_STEP = 1.0		# units (10 m) between the ground heights checked along a flight
+BOT_SHUTTLE_CORRIDOR = 2.0		# units (20 m): the same check on lines this far to each side
+BOT_SHUTTLE_ROUTE_TRIES = 20		# drop spots tried in its usual part of the Zone, then as many anywhere in it
+BOT_SHUTTLE_VIA_NEAR = 5.0		# units (50 m): a shuttle this near its waypoint is sent on to its spot
 BOT_EQUIPMENT = "Minimal"		# the bots' basic kit (Soldier/CharacterTemplates.xml): knife and M1911; they also get a random rifle and armour, and maybe a launcher
 BOT_PILOT_ARMOUR = "BodyArmor"	# shuttle pilots wear heavy armour
 BOT_RIFLES = ( "G36", "M4A1", "M4Carbine", "SopModM4", "G3A3", "HK53", "AK47", "AK74", "AK74SU", "A-91", "Type95",
@@ -218,20 +233,25 @@ def LoadSettings() :
 #   "radius" : the Zone's radius in units; default ZONE_RADIUS
 #   "drop" : { team id : compass bearing } the side of the Zone a team's shuttle drops on (0 north, 90 east);
 #            a team not listed drops on the side nearest its pad
+#   "flight" : { team id : (x, z) } a waypoint the team's shuttle always flies by, to and from the Zone
+#   "walkin" : { team id : [ (x, z), ... ] } points a bot of the team walking in from its base goes by first
+#   "botspawn" : { team id : [ (x, z), ... ] } open ground where the team's bots are made at its base
+#   "padside" : { team id : (first, later) } compass bearings of the side of its shuttle the team's bots wait on:
+#            first on the pad's own spot, later back from a trip
 #
 MAPS = {
 	# "Siberia_Example" : { "zone" : (199417.0, 293443.0) },
-	"Siberia_Armageddon" : { "zone" : (192804.0, 291132.0), "radius" : 72.0 },	# Armageddon
-	"Siberia_RiverDelta" : { "zone" : (188538.0, 295659.0), "radius" : 67.0 },	# River Delta
-	"Siberia_Conquest_CoastArea02" : { "zone" : (528732.0, 137056.0), "radius" : 42.0, "drop" : { 2 : 45.0 } },	# Fastlane
-	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0 },	# Carpathian Mountains
-	"siberia_baikal-sea" : { "zone" : (24267.0, 158583.0), "radius" : 49.0 },	# Baikal-Sea
-	"Siberia_Winterspring" : { "zone" : (17583.0, 49231.0), "radius" : 51.0 },	# Winterspring
-	"siberia_cyl_power" : { "zone" : (146376.0, 200616.0), "radius" : 36.0 },	# Power
-	"Siberia_bone_03" : { "zone" : (207268.0, 274631.0), "radius" : 64.0 },	# K-Town
-	"siberia_cyl_snow" : { "zone" : (32495.0, 49359.0), "radius" : 43.0 },	# Snow
-	"Siberia_Bonemountain" : { "zone" : (177030.0, 241645.0), "radius" : 24.0 },	# Bone Mountain
-	"Siberia_al-shedin" : { "zone" : (181836.0, 282819.0), "radius" : 30.0 },	# Al-Shedin
+	"Siberia_Armageddon" : { "zone" : (192804.0, 291132.0), "radius" : 72.0, "botspawn" : { 3 : [ (193037.1, 291200.1), (193039.1, 291191.6), (193035.1, 291192.6) ] } },	# Armageddon
+	"Siberia_RiverDelta" : { "zone" : (188538.0, 295659.0), "radius" : 67.0, "padside" : { 1 : (10.0, 15.0) } },	# River Delta
+	"Siberia_Conquest_CoastArea02" : { "zone" : (528732.0, 137056.0), "radius" : 42.0, "drop" : { 2 : 45.0 }, "walkin" : { 3 : [ (528724.0, 137027.0) ] }, "padside" : { 2 : (100.0, 80.0) } },	# Fastlane
+	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0, "padside" : { 2 : (10.0, 355.0) } },	# Carpathian Mountains
+	"siberia_baikal-sea" : { "zone" : (24267.0, 158583.0), "radius" : 49.0, "botspawn" : { 3 : [ (24363.4, 158580.8), (24363.9, 158578.3), (24360.4, 158581.8) ] } },	# Baikal-Sea
+	"Siberia_Winterspring" : { "zone" : (17583.0, 49231.0), "radius" : 51.0, "botspawn" : { 3 : [ (17640.2, 49317.1), (17642.2, 49318.6), (17653.7, 49309.6) ] }, "padside" : { 1 : (145.0, 125.0), 2 : (280.0, 355.0) } },	# Winterspring
+	"siberia_cyl_power" : { "zone" : (146376.0, 200616.0), "radius" : 36.0, "botspawn" : { 3 : [ (146305.5, 200638.3), (146307.5, 200636.8), (146306.0, 200630.8) ] }, "padside" : { 2 : (280.0, 225.0) } },	# Power
+	"Siberia_bone_03" : { "zone" : (207268.0, 274631.0), "radius" : 64.0, "botspawn" : { 3 : [ (207261.5, 274707.3), (207261.0, 274709.8), (207267.5, 274711.8) ] }, "padside" : { 1 : (190.0, 225.0), 2 : (100.0, 150.0) } },	# K-Town
+	"siberia_cyl_snow" : { "zone" : (32495.0, 49359.0), "radius" : 43.0, "botspawn" : { 3 : [ (32434.6, 49386.1), (32432.1, 49390.1), (32430.1, 49377.1) ] } },	# Snow
+	"Siberia_Bonemountain" : { "zone" : (177030.0, 241645.0), "radius" : 24.0, "walkin" : { 3 : [ (177012.0, 241652.0), (177016.0, 241648.0) ] }, "botspawn" : { 3 : [ (176951.5, 241626.2), (176949.5, 241619.7), (176947.0, 241618.7) ] }, "padside" : { 1 : (10.0, 285.0), 2 : (190.0, 285.0) } },	# Bone Mountain
+	"Siberia_al-shedin" : { "zone" : (181836.0, 282819.0), "radius" : 30.0, "flight" : { 1 : (181858.0, 282811.0) }, "padside" : { 1 : (145.0, 80.0), 2 : (145.0, 20.0) } },	# Al-Shedin
 }
 
 
@@ -239,7 +259,7 @@ MAPS = {
 # Commander marker kinds (T_TARGET type), not settings: each kind's label is fixed in TargetManager.xml
 #
 ZONE_MARKER_KIND = 1			# "Zone"
-HOT_ZONE_MARKER_KIND = 10		# "Hot Zone"; the HUD follows it once a drill has run
+HOT_ZONE_MARKER_KIND = 10		# "Hot Zone"; the HUD takes the Hot Zone from its team's marker when it has one
 DRILL_MARKER_KIND = 12			# Waypoint_Engineer, restyled as "Drill"
 
 
@@ -286,9 +306,30 @@ def ZoneRadius(mapname = "") :
 	return MAPS.get(mapname, {}).get("radius", ZONE_RADIUS)
 
 
+def BotSpawnSpots(mapname, tid) :
+	# open-ground spots where the team's bots are made at its base on this map, or []
+	return MAPS.get(mapname, {}).get("botspawn", {}).get(tid, [])
+
+
+def WalkInPoints(mapname, tid) :
+	# the points a bot of the team walking in from its base goes by on this map, in order
+	return MAPS.get(mapname, {}).get("walkin", {}).get(tid, [])
+
+
+def ShuttleWaypoint(mapname, tid) :
+	# (x, z) the team's shuttle flies by to and from the Zone on this map, or None
+	return MAPS.get(mapname, {}).get("flight", {}).get(tid)
+
+
 def ShuttleDropBearing(mapname, tid) :
 	# the compass bearing of the side of the Zone the team's shuttle drops on, or None for the side nearest its pad
 	return MAPS.get(mapname, {}).get("drop", {}).get(tid)
+
+
+def PadSide(mapname, tid) :
+	# (first, later): the bearings of the side of its shuttle the team's bots wait on, or None for the side
+	# nearer its base
+	return MAPS.get(mapname, {}).get("padside", {}).get(tid)
 
 
 def HotZoneCentre(zonecentre, zoneradius, roundstarttime, gametime) :
