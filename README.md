@@ -30,6 +30,7 @@ SoeldnerSecretWarsServer.exe -uncertified -mods:KingOfTheHill.pak
 | Map | `gamemap` |
 |---|---|
 | Al-Shedin | `Siberia_al-shedin` |
+| Allpass | `Siberia_allpass` |
 | Bone Mountain | `Siberia_Bonemountain` |
 | Carpathian Mountains | `Siberia_CarpathianMountains` |
 | Fastlane | `Siberia_Conquest_CoastArea02` |
@@ -38,6 +39,8 @@ SoeldnerSecretWarsServer.exe -uncertified -mods:KingOfTheHill.pak
 | River Delta | `Siberia_RiverDelta` |
 | Snow | `siberia_cyl_snow` |
 | Winterspring | `Siberia_Winterspring` |
+
+Allpass is by team HARDCORE (hCORE_mitsai and hCORE_MM), included with their permission.
 
 Players' cash is saved in `Bin\Config\koth_cash.txt` on the server. To reset everyone's cash, delete that file while the server is stopped.
 

@@ -264,6 +264,8 @@ def LoadSettings() :
 #            a team not listed drops on the side nearest its pad
 #   "flight" : { team id : (x, z) } a waypoint the team's shuttle always flies by, to and from the Zone
 #   "walkin" : { team id : [ (x, z), ... ] } points a bot of the team walking in from its base goes by first
+#   "spawn" : { team id : (heading in degrees, [ (x, z), ... ]) } the team's own spawn points, for players and bots,
+#            for a map with no spawn group in a good place
 #   "botspawn" : { team id : [ (x, z), ... ] } open ground where the team's bots are made at its base
 #   "padside" : { team id : (first, later) } compass bearings of the side of its shuttle the team's bots wait on:
 #            first on the pad's own spot, later back from a trip
@@ -279,6 +281,7 @@ MAPS = {
 	"siberia_cyl_snow" : { "zone" : (32495.0, 49359.0), "radius" : 43.0, "botspawn" : { 3 : [ (32434.6, 49386.1), (32432.1, 49390.1), (32430.1, 49377.1) ] }, "padside" : { 2 : (50.0, 125.0) } },	# Snow
 	"Siberia_Bonemountain" : { "zone" : (177030.0, 241645.0), "radius" : 24.0, "walkin" : { 3 : [ (177012.0, 241652.0), (177016.0, 241648.0) ] }, "botspawn" : { 3 : [ (176951.5, 241626.2), (176949.5, 241619.7), (176947.0, 241618.7) ] }, "padside" : { 1 : (10.0, 285.0), 2 : (190.0, 285.0) } },	# Bone Mountain
 	"Siberia_al-shedin" : { "zone" : (181836.0, 282819.0), "radius" : 30.0, "flight" : { 1 : (181858.0, 282811.0) }, "padside" : { 1 : (145.0, 80.0), 2 : (145.0, 20.0) } },	# Al-Shedin
+	"Siberia_allpass" : { "zone" : (11248.0, 11552.0), "radius" : 40.0, "spawn" : { 3 : (180.0, [ (11240.0, 11460.0), (11243.0, 11462.0), (11246.0, 11461.0), (11250.0, 11461.0), (11253.0, 11462.0), (11256.0, 11460.0) ]) }, "walkin" : { 3 : [ (11248.0, 11480.0), (11248.0, 11515.0) ] } },	# Allpass
 }
 
 
@@ -331,6 +334,12 @@ def ZoneCentre(mapname = "") :
 def ZoneRadius(mapname = "") :
 	# the Zone's radius (per map, or ZONE_RADIUS)
 	return MAPS.get(mapname, {}).get("radius", ZONE_RADIUS)
+
+
+def TeamSpawnPoints(mapname, tid) :
+	# the team's own spawn points on this map (MAPS "spawn") as (position, heading in degrees), or []
+	heading, spots = MAPS.get(mapname, {}).get("spawn", {}).get(tid, (0.0, []))
+	return [ (GroundPoint(x, z), heading) for x, z in spots ]
 
 
 def BotSpawnSpots(mapname, tid) :

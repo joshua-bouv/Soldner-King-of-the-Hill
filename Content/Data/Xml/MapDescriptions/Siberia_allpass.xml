@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!--
+<gamemap name="Allpass" mapfile="siberia" maptitle="MapTitleSiberia" gamearea_x="11232" gamearea_z="11500" gamearea_half_edge="200" desc_strid="MapDescAllpass" picfilename="allpass.jpg" sizecategory="medium">
+-->
+<gamemap name="Allpass" mapfile="siberia" maptitle="MapTitleSiberia" gamearea_x="11248" gamearea_z="11456" gamearea_half_edge="208" desc_strid="MapDescAllpass" picfilename="allpass.jpg" sizecategory="medium">
+	<gamemode name="Conquest">
+		<spawngroup name="hqB" team="1" base="1"/>
+		<spawngroup name="hqR" team="2" base="1"/>
+		<spawngroup name="City" team="0"/>
+		<spawngroup name="PortB" team="0"/>
+		<spawngroup name="PortR" team="0"/>
+		<hierarchy team="1">
+			<cphierarchy name="hqB"/>
+			<cphierarchy name="City"/>
+			<cphierarchy name="PortB"/>
+			<cphierarchy name="PortR"/>
+			<cphierarchy name="hqR"/>
+		</hierarchy>
+		<hierarchy team="2">
+			<cphierarchy name="hqR"/>
+			<cphierarchy name="City"/>
+			<cphierarchy name="PortR"/>
+			<cphierarchy name="PortB"/>
+			<cphierarchy name="hqB"/>
+		</hierarchy>
+	</gamemode>
+	<gamemode name="Team Deathmatch">
+		<spawngroup name="hqB" team="1"/>
+		<spawngroup name="hqR" team="2"/>
+	</gamemode>
+	<gamemode name="Capture The Flag">
+		<spawngroup name="hqB" team="1"/>
+		<spawngroup name="hqR" team="2"/>
+	</gamemode>
+	<gamemode name="Capture The Vehicle">
+		<spawngroup name="hqB" team="1"/>
+		<spawngroup name="hqR" team="2"/>
+	</gamemode>
+	<gamemode name="Hostage Rescue">
+		<spawngroup name="hqB" team="1"/>
+		<spawngroup name="hqR" team="2"/>
+		<spawngroup name="Hostage" team="3"/>
+	</gamemode>
+<!--
+	<gamemode name="Bomb Run">
+		<spawngroup name="hqB" team="1"/>
+		<spawngroup name="hqR" team="2"/>
+	</gamemode>
+-->
+<!--
+	<gamemode name="Extraction">
+		<spawngroup name="hqB" team="1"/>
+		<spawngroup name="hqR" team="2"/>
+	</gamemode>
+-->
+	<gamemode name="Deathmatch">
+<!--
+		<spawngroup name="hqB" team="0"/>
+		<spawngroup name="hqR" team="0"/>
+-->
+		<spawngroup name="dm0" team="0"/>
+	</gamemode>
+	<gamemode name="King Of The Hill">
+		<spawngroup name="hqB" team="1"/>
+		<spawngroup name="hqR" team="2"/>
+	</gamemode>
+	<spectatorspawngroup name="Spectator"/>
+</gamemap>

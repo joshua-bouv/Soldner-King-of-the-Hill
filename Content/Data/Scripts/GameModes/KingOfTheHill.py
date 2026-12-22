@@ -190,9 +190,12 @@ class KingOfTheHill (TeamGameMode) :
 
 		self.mapname = gamemap.resourcename
 
-		# spawn groups from the map XML's King Of The Hill block
+		# spawn groups from the map XML's King Of The Hill block, or the map's own spawn points in MAPS
 		for team in self.teams :
 			spawngroups = gamemap.GetSpawnGroups(self.modename, team.tid)
+			points = KingOfTheHillZone.TeamSpawnPoints(self.mapname, team.tid)
+			if points :
+				spawngroups = { "MAPS" : [ MapLoader.SpawnPoint(pos, heading) for pos, heading in points ] }
 			if spawngroups :
 				self.mapspawns[team.tid] = spawngroups
 				LOG("KingOfTheHill: team %d spawns at the map's %s" % (team.tid, ", ".join([ "'%s' (%d points)" % (name, len(points)) for name, points in spawngroups.items() ])))
