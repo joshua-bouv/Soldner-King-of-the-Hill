@@ -30,8 +30,6 @@ SoeldnerSecretWarsServer.exe -uncertified -mods:KingOfTheHill.pak
 | Map | `gamemap` |
 |---|---|
 | Al-Shedin | `Siberia_al-shedin` |
-| Armageddon | `Siberia_Armageddon` |
-| Baikal-Sea | `siberia_baikal-sea` |
 | Bone Mountain | `Siberia_Bonemountain` |
 | Carpathian Mountains | `Siberia_CarpathianMountains` |
 | Fastlane | `Siberia_Conquest_CoastArea02` |
