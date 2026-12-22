@@ -1,6 +1,6 @@
 import math, random
 import GameUnitSoldier, sgp, ODB, Terminal
-import Common, Property
+import Common, Property, default
 
 
 #
@@ -59,12 +59,41 @@ BUILDABLE = {
 	"drill" :			("drill", "KingOfTheHill_Drill", 0.5, 0.2),
 }
 
-def BuildPrice(piece) :
-	# price from the item file, as the base game reads it; emplacement files are named "RB_" + the key
+BUILD_SIDE = { "tow" : 0.2, "stinger" : 0.2 }	# units to the right, for pieces the soldier would hide
+LOOK_TURN = math.radians(45.0)	# how far a soldier's aim turns before the body follows
+
+def BuildFile(piece) :
+	# the piece's item file; emplacement files are named "RB_" + the key
 	kind, definition, distance, depth = BUILDABLE[piece]
 	if kind == "emplacement" :
 		definition = "RB_" + definition
-	return Terminal.getItemPrice(ODB.OpenKey(definition))
+	return ODB.OpenKey(definition)
+
+def BuildPrice(piece) :
+	# price from the item file, as the base game reads it
+	return Terminal.getItemPrice(BuildFile(piece))
+
+def BuildModel(piece) :
+	# the name of the piece's 3D model, from its item file
+	key = BuildFile(piece)
+	return ODB.QueryValue(ODB.OpenSubKey(key, "Item") or ODB.OpenSubKey(key, "Vehicle"), "sModel")
+
+def BuildSpot(soldierpid, piece) :
+	# where a soldier's piece goes and the direction it faces, the way the soldier looks: x, z, fx, fz, or None
+	so = Property.CAccess(soldierpid)
+	obj = so and so.SGPObjectPropertyID and Property.CAccess(so.SGPObjectPropertyID)
+	ctl = so and so.SoldierCtrlID and Property.CAccess(so.SoldierCtrlID)
+	if not obj or not ctl :
+		return None
+	look = ctl.iRotY * 7.0 / 32767.0 + ctl.iTargetX / 127.0 * LOOK_TURN
+	fx, fz = math.sin(look), -math.cos(look)
+	ahead, side = BUILDABLE[piece][2], BUILD_SIDE.get(piece, 0.0)
+	return obj.Position.x + fx * ahead - fz * side, obj.Position.z + fz * ahead + fx * side, fx, fz
+
+def BuildRotation(fx, fz) :
+	# heading in degrees and rotation of a piece facing (fx, fz)
+	heading = math.degrees(math.atan2(fx, fz)) + BUILD_TURN
+	return heading, default.Euler2Quaternion(heading, 0, 0)
 BUILD_LIMIT = { "piece" : 25, "structure" : 3, "emplacement" : 2, "drill" : 1 }	# of each kind a player can have standing at once;
 								# a drill is also one per team, and only inside the Zone
 BUILD_LADDERS = {				# a ladder put up with a structure, as the maps place the watchtower's:

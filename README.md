@@ -65,7 +65,8 @@ Points to win are the capture limit, 50 by default. The web admin can change it,
 
 ## Controls
 
-- `]` opens the build menu. **Start drill** starts your team's drill when you're within 15 m of it. **Undo** removes your last piece and refunds it.
+- `]` opens the build menu. Pick a piece to see it see-through where you look, then press **U** to buy it or **Esc** to cancel.
+- In the build menu, **Start drill** starts your team's drill when you're within 15 m of it. **Undo** removes your last piece and refunds it.
 - In a helicopter, `]` drops the bots riding with you. Land a transport at your base to pick bots up.
 
 ## Changes outside King Of The Hill

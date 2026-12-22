@@ -119,6 +119,7 @@ class WindowCollection :
 		# King Of The Hill build menu; looked up here, as it may have failed to load
 		try :
 			o2ds.I2DWindow( "dlg.koth.build" ).Hide()
+			menusystem.kothbuildmenu.preview.Stop()
 		except :
 			pass
 
@@ -661,6 +662,7 @@ def GameTick(gametime) :
 
 	allwindows.HandleScoreWindow()
 	allwindows.HandleKingOfTheHill(gametime)
+	menusystem.kothbuildmenu.preview.Tick(gs.gamestate == GamePlay.gamestateRunning)
 
 
 	if gs.gamestate == GamePlay.gamestateStandby :

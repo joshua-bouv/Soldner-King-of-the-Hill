@@ -9,7 +9,7 @@ import KingOfTheHillUtil as Util
 from KingOfTheHillZone import (HOLD_TIME, MONEY_SOUND, ZONE_MONEY_SOUND, CASH_FILE, CASH_SAVE_INTERVAL,
 	ZONE_RADIUS, HOT_ZONE_RADIUS, ZONE_MARKER_ITEM, ZONE_RING_MARKERS, HOT_ZONE_RING_MARKERS, HOT_ZONE_MOVE_TIME,
 	ZONE_SCAN_TIME, HOT_ZONE_MARKER_TIME, DRILL_TICK_TIME, BOT_TICK_TIME, BOT_BALANCE_TIME, CASH_CHECK_TIME, BUILD_CHECK_TIME, GOAL_CHECK_TIME,
-	BUILDABLE, BUILD_LIMIT, BUILD_LADDERS, BUILD_TURN, BUILD_DESTROYED_TIME, BUILD_UNDO_REFUND, BUILD_TIME, BUILD_COOLDOWN,
+	BUILDABLE, BUILD_LIMIT, BUILD_LADDERS, BUILD_DESTROYED_TIME, BUILD_UNDO_REFUND, BUILD_TIME, BUILD_COOLDOWN,
 	DRILL_TRUCK_LOAD, DRILL_MAX_RUN, DRILL_COOLDOWN, DRILL_TOOL_RANGE, DRILL_PULL_SPEED, DRILL_BOT_SPREAD,
 	BOT_ORDER_ARRIVED,
 	DIRECTOR_PLAN_TIME, DIRECTOR_SHARES, DIRECTOR_HOT_NEAR, DIRECTOR_HOT_LEAD, DIRECTOR_HOLD_STAY, DIRECTOR_ATTACK_PER_TARGET, DIRECTOR_ATTACK_REACH,
@@ -711,23 +711,11 @@ class KingOfTheHill (TeamGameMode) :
 			Common.SendMessage(gmpid, "Not enough cash: a %s costs $%d" % (piece, cost))
 			return
 
-		pos = Util.SoldierPosition(soldierpid)
-		if not pos :
+		spot = KingOfTheHillZone.BuildSpot(soldierpid, piece)
+		if not spot :
 			LOG("KingOfTheHill: build: no position found for soldier %x" % soldierpid)
 			return
-
-		# which way the soldier faces
-		try :
-			fx, fy, fz = GameUnitSoldier.GetForwardDirection(soldierpid)
-		except Exception, e :
-			LOG("KingOfTheHill: build: GetForwardDirection raised %s" % e)
-			fx, fy, fz = 0.0, 0.0, 1.0
-		d = math.hypot(fx, fz)
-		if d < 0.001 :
-			fx, fz, d = 0.0, 1.0, 1.0
-		fx, fz = fx / d, fz / d
-
-		x, z = pos.x + fx * distance, pos.z + fz * distance
+		x, z, fx, fz = spot
 		y = sgp.HeightAt(x, z)
 		team = self.tpid2team.get(gm.team)
 		if kind == "drill" :
@@ -737,8 +725,7 @@ class KingOfTheHill (TeamGameMode) :
 			if math.hypot(x - self.zonecentre.x, z - self.zonecentre.z) > self.zoneradius :
 				Common.SendMessage(gmpid, "A drill must stand inside the Zone")
 				return
-		heading = math.degrees(math.atan2(fx, fz)) + BUILD_TURN
-		qx, qy, qz, qw = default.Euler2Quaternion(heading, 0, 0)
+		heading, (qx, qy, qz, qw) = KingOfTheHillZone.BuildRotation(fx, fz)
 
 		self.buildcount += 1
 		name = "KingOfTheHill Build %d" % self.buildcount
@@ -771,8 +758,8 @@ class KingOfTheHill (TeamGameMode) :
 		self.builtowner[pid] = gmpid
 		self.builtpiece[pid] = piece
 		self.builtorder.append(pid)
-		LOG("KingOfTheHill: %s built %s %s for $%d at (%f,%f,%f), heading %f; soldier at (%f,%f,%f) facing (%f,%f,%f)" %
-			(GamePlay.GetPlayerName(gmpid), piece, Util.BuiltID(pid), cost, x, y, z, heading, pos.x, pos.y, pos.z, fx, fy, fz))
+		LOG("KingOfTheHill: %s built %s %s for $%d at (%f,%f,%f), heading %f" %
+			(GamePlay.GetPlayerName(gmpid), piece, Util.BuiltID(pid), cost, x, y, z, heading))
 
 
 	def MoveRisingItems(self, gametime) :

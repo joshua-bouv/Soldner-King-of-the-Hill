@@ -44,12 +44,16 @@ def ToggleHandler( key, state ):
         \param state if true, key is down, else key up event
     """
     try:
-        # King Of The Hill: "]" opens the build menu, or in a vehicle drops the bots riding with you.
+        # King Of The Hill: "]" opens the build menu, or in a vehicle drops the bots riding with you,
+        # or cancels a build preview.
         # Escape disables the menu, so it's enabled when shown.
         if key == "dlg.configure.scenario" and IsKingOfTheHill():
             if state:
                 if InVehicle():
                     console.Exec( "!rcon drop" )
+                    return
+                if menusystem.kothbuildmenu.preview.pid:
+                    menusystem.kothbuildmenu.preview.Stop()
                     return
                 wnd = o2ds.I2DWindow( "dlg.koth.build" )
                 if wnd.Visible():
