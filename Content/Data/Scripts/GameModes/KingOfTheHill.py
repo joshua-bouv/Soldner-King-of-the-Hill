@@ -6,7 +6,7 @@ import ScenarioManager
 import GameUnitBotAI
 import KingOfTheHillZone
 import KingOfTheHillUtil as Util
-from KingOfTheHillZone import (HOLD_TIME, MONEY_SOUND, ZONE_MONEY_SOUND, CASH_FILE, CASH_SAVE_INTERVAL,
+from KingOfTheHillZone import (HOLD_TIME, DROP_CASH, DROP_SURVIVE_CASH, DROP_SURVIVE_TIME, DROP_HOT_TIMES, DROP_LOAD_TIME, MONEY_SOUND, ZONE_MONEY_SOUND, CASH_FILE, CASH_SAVE_INTERVAL,
 	ZONE_RADIUS, HOT_ZONE_RADIUS, ZONE_MARKER_ITEM, ZONE_RING_MARKERS, HOT_ZONE_RING_MARKERS, HOT_ZONE_MOVE_TIME,
 	ZONE_SCAN_TIME, HOT_ZONE_MARKER_TIME, DRILL_TICK_TIME, BOT_TICK_TIME, BOT_BALANCE_TIME, CASH_CHECK_TIME, BUILD_CHECK_TIME, GOAL_CHECK_TIME,
 	BUILDABLE, BUILD_LIMIT, BUILD_LADDERS, BUILD_DESTROYED_TIME, BUILD_UNDO_REFUND, BUILD_TIME, BUILD_COOLDOWN,
@@ -15,10 +15,10 @@ from KingOfTheHillZone import (HOLD_TIME, MONEY_SOUND, ZONE_MONEY_SOUND, CASH_FI
 	DIRECTOR_PLAN_TIME, DIRECTOR_SHARES, DIRECTOR_HOT_NEAR, DIRECTOR_HOT_LEAD, DIRECTOR_HOLD_STAY, DIRECTOR_ATTACK_PER_TARGET, DIRECTOR_ATTACK_REACH,
 	DIRECTOR_RETARGET, DIRECTOR_ORDER_TIMEOUT, DIRECTOR_MAX_LEG,
 	BOT_LEAVE_DELAY, BOT_BASE_RADIUS, BOT_MOBILE_SPAWN_CHANCE,
-	BOT_CHUTE_FALL, BOT_CHUTE_TIMEOUT, BOT_BOARD_TIMEOUT, BOT_WAIT_HOP_MIN, BOT_WAIT_HOP_MAX, BOT_WAIT_REHOP, BOT_WAIT_REORDER, BOT_WAIT_ROUTE, BOT_WAIT_ROUTE_TIMEOUT, BOT_BOARD_ENTER_RANGE, BOT_BOARD_ENTERING, BOT_BOARD_SIDE, BOT_BOARD_REWALK, BOT_SHUTTLES, BOT_SHUTTLE_HEADING, BOT_SHUTTLE_DROP_HOT, BOT_SHUTTLE_DROP_SPREAD, BOT_SHUTTLE_SPEED, BOT_SHUTTLE_DROP_NEAR,
-	BOT_SHUTTLE_DROP_SPEED, BOT_SHUTTLE_DROP_HEIGHT, BOT_SHUTTLE_FILL_TIME, BOT_SHUTTLE_WAIT_TIME, BOT_WAKE_TIME, BOT_SHUTTLE_RESPAWN, BOT_SHUTTLE_BOX_MARGIN,
+	BOT_CHUTE_FALL, BOT_CHUTE_TIMEOUT, BOT_BOARD_TIMEOUT, BOT_BOARD_CLEAR, BOT_WAIT_HOP_MIN, BOT_WAIT_HOP_MAX, BOT_WAIT_REHOP, BOT_WAIT_REORDER, BOT_WAIT_ROUTE, BOT_WAIT_ROUTE_TIMEOUT, BOT_BOARD_ENTER_RANGE, BOT_BOARD_ENTERING, BOT_BOARD_SIDE, BOT_BOARD_REWALK, BOT_BOARD_FAR, BOT_BOARD_FAR_REWALK, BOT_BOARD_FAR_STEP, BOT_BOARD_FAR_TIMEOUT, BOT_SHUTTLES, BOT_SHUTTLE_HEADING, BOT_SHUTTLE_DROP_HOT, BOT_SHUTTLE_DROP_SPREAD, BOT_SHUTTLE_SPEED, BOT_SHUTTLE_DROP_NEAR,
+	BOT_SHUTTLE_DROP_SPEED, BOT_SHUTTLE_DROP_HEIGHT, BOT_SHUTTLE_FILL_TIME, BOT_SHUTTLE_WAIT_TIME, BOT_WAKE_TIME, BOT_SHUTTLE_RESPAWN, BOT_SHUTTLE_PLAYER_RESPAWN, BOT_SHUTTLE_BOX_MARGIN,
 	BOT_SHUTTLE_CLIMB_LIMIT, BOT_SHUTTLE_CLIMB_DISTANCE, BOT_SHUTTLE_PATH_STEP, BOT_SHUTTLE_CORRIDOR, BOT_SHUTTLE_ROUTE_TRIES, BOT_SHUTTLE_VIA_NEAR,
-	BOT_EQUIPMENT, BOT_PILOT_ARMOUR, BOT_PILOT_TYPE,
+	BOT_EQUIPMENT, BOT_PILOT_ARMOUR, BOT_PILOT_TYPE, BOT_STINGER, BOT_STINGER_LOCK,
 	ZONE_MARKER_KIND, HOT_ZONE_MARKER_KIND, DRILL_MARKER_KIND)
 from BaseGameMode import *
 
@@ -160,12 +160,17 @@ class KingOfTheHill (TeamGameMode) :
 		self.botscreated = False	# made once a human has spawned
 		self.botteam = {}			# bot game main -> team id
 		self.botslot = {}			# bot game main -> spawn slot
+		self.botnames = {}			# (team id, bot slot or "shuttle") -> its name for the whole round
 		self.basewait = {}			# bot game main -> when it started waiting at its base
 		self.boarding = {}			# waiting bot game main -> its walk to a helicopter: vehicle, order record, pilot, since
+		self.calledoff = {}			# helicopter -> when a bot on its way into it was last called off
 		self.waitspots = {}			# waiting bot game main -> (spot x, z, when it was sent there, sent by a route)
 		self.shuttles = {}			# team id -> its shuttle's state
 		self.riders = {}			# bot game main -> the human's helicopter it's riding in
 		self.dropping = {}			# bot game main -> its jump from a helicopter
+		self.passengers = {}		# game main riding with a human transport pilot -> vehicle, soldier, pilot, got in outside the Zone
+		self.stingerbots = {}		# bot game main carrying a Stinger -> [the Stinger once found, the aircraft it is locked on]
+		self.drops = []				# loads dropped in the Zone, until they are paid (PilotPayTick)
 		self.mobilespawned = {}		# mobile spawn vehicle -> bots spawned there
 		self.leaving = {}			# bot game main -> when it left for good
 		self.slotstats = {}			# (team id, bot slot) -> (score, kills, deaths) not yet given to a bot
@@ -471,8 +476,8 @@ class KingOfTheHill (TeamGameMode) :
 		if self.roundstarttime is None :
 			gs = Property.CAccess(Common.gamestatepid)
 			self.roundstarttime = gs.gamestarttime
-			# the HUD finds the Zone by this map name, so they must match
-			LOG("KingOfTheHill: map '%s', game state map '%s'" % (self.mapname, gs.gamemap_mapresource))
+			# the HUD finds the Zone by the map's display name, so for a map in MAPS these must match
+			LOG("KingOfTheHill: map '%s', game state map '%s', the HUD finds '%s'" % (self.mapname, gs.gamemap_mapresource, KingOfTheHillZone.MapFromName(gs.gamemap_mapname)))
 
 		if not self.hotfree and self.RunningDrills() :
 			self.hotfree = True
@@ -1126,9 +1131,17 @@ class KingOfTheHill (TeamGameMode) :
 				self.AddTeamBot(team, i)
 
 
+	def BotName(self, team, slot) :
+		# the name of the bot in that slot
+		key = (team.tid, slot)
+		if not self.botnames.has_key(key) :
+			self.botnames[key] = Util.BotName(team.tid, self.botnames.values())
+		return self.botnames[key]
+
+
 	def AddTeamBot(self, team, i, place = None) :
 		# adds a bot in spawn slot i at place (x, y, z, heading, waits at the base), or where StartPlace puts it; 0 if it can't be made
-		name = "%s Bot %d" % (team.name.replace("Team ", ""), i + 1)
+		name = self.BotName(team, i)
 		sx, sy, sz, sheading, atbase = place or self.StartPlace(team)
 		squad = self.SquadGroup(team, atbase and "pad" or "walk")
 		if not squad :
@@ -1146,6 +1159,8 @@ class KingOfTheHill (TeamGameMode) :
 		self.bots[gmpid] = group
 		self.botteam[gmpid] = team.tid
 		self.botslot[gmpid] = i
+		if BOT_STINGER in gear :
+			self.stingerbots[gmpid] = [0, 0]
 		self.TakeSlotStats(gmpid)
 		LOG("KingOfTheHill: bot '%s' %x for team %d at (%f,%f,%f) in group '%s', carrying %s" % (name, gmpid, team.tid, sx, sy, sz, group, ", ".join(gear)))
 		if atbase :
@@ -1262,7 +1277,7 @@ class KingOfTheHill (TeamGameMode) :
 		except Exception, e :
 			LOG("KingOfTheHill: removing bot %x raised %s" % (gmpid, e))
 		self.CancelBoarding(gmpid)
-		for d in (self.bots, self.botteam, self.botslot, self.basewait, self.waitspots, self.riders, self.dropping, self.leaving, self.patrol, self.jobs, self.botsquad) :
+		for d in (self.bots, self.botteam, self.botslot, self.basewait, self.waitspots, self.riders, self.dropping, self.leaving, self.patrol, self.jobs, self.botsquad, self.stingerbots) :
 			d.pop(gmpid, None)
 
 
@@ -1305,6 +1320,8 @@ class KingOfTheHill (TeamGameMode) :
 			self.lastasleep = gametime		# bots sleep while no human has a soldier; shuttles and patrols re-order after it
 		self.BaseWaitTick(gametime)
 		self.RiderTick(gametime)
+		self.PilotPayTick(gametime)
+		self.StingerTick()
 		self.ShuttleTick(gametime)
 		self.PatrolTick(gametime)
 
@@ -1522,7 +1539,8 @@ class KingOfTheHill (TeamGameMode) :
 			except Exception, e :
 				LOG("KingOfTheHill: bot %x order to helicopter %x raised %s" % (gmpid, vpid, e))
 				return False
-		self.boarding[gmpid] = { "vehicle" : vpid, "order" : 0, "pilot" : pilot, "since" : gametime, "walk" : gametime }
+		self.boarding[gmpid] = { "vehicle" : vpid, "order" : 0, "pilot" : pilot, "since" : gametime, "walk" : gametime, "from" : best[0],
+			"limit" : best[0] >= BOT_BOARD_FAR and BOT_BOARD_FAR_TIMEOUT or BOT_BOARD_TIMEOUT }
 		q = self.squads.get((team.tid, "pad"))
 		if q and q["id"] == self.botsquad.get(gmpid) and not q["closed"] :
 			q["closed"] = True
@@ -1572,8 +1590,9 @@ class KingOfTheHill (TeamGameMode) :
 
 	def BoardingTick(self, gametime) :
 		# a walking bot that got in rides; one beside its helicopter gets its Enter order; one still short of
-		# it BOT_BOARD_REWALK after its walk order gets that order again; one that takes too long, or whose
-		# helicopter took off or went, waits on
+		# it BOT_BOARD_REWALK after its walk order gets that order again (from BOT_BOARD_FAR off, after
+		# BOT_BOARD_FAR_REWALK without getting nearer); one that takes too long, or whose helicopter took off
+		# or went, waits on
 		for gmpid, b in list(self.boarding.items()) :
 			gm = Property.CAccess(gmpid)
 			sp = gm and gm.soldierunit
@@ -1607,13 +1626,16 @@ class KingOfTheHill (TeamGameMode) :
 					short = 0.0
 					if entering < BOT_BOARD_ENTERING :
 						self.SendEnterOrder(gmpid, b)
-			if not MsgSys.PropertyExists(vpid) or not Util.OnGround(vpid) or gametime - b["since"] >= BOT_BOARD_TIMEOUT :
+			if not MsgSys.PropertyExists(vpid) or not Util.OnGround(vpid) or gametime - b["since"] >= b["limit"] :
 				LOG("KingOfTheHill: bot '%s' %x stops walking to helicopter %x (%s); it waits on" % (GamePlay.GetPlayerName(gmpid), gmpid, vpid,
 					not MsgSys.PropertyExists(vpid) and "it's gone" or not Util.OnGround(vpid) and "it took off" or "too long"))
 				self.CancelBoarding(gmpid)
+			elif short >= BOT_BOARD_FAR and (gametime - b["walk"] < BOT_BOARD_FAR_REWALK or b["from"] - short >= BOT_BOARD_FAR_STEP) :
+				if b["from"] - short >= BOT_BOARD_FAR_STEP :
+					b["walk"], b["from"] = gametime, short		# on its way
 			elif short and gametime - b["walk"] >= BOT_BOARD_REWALK :
 				# still outside BOT_BOARD_ENTER_RANGE: its walk order again, to a new spot beside the helicopter
-				b["walk"] = gametime
+				b["walk"], b["from"] = gametime, short
 				spot = self.BoardingSpot(vpid, p)
 				if spot :
 					try :
@@ -1624,11 +1646,36 @@ class KingOfTheHill (TeamGameMode) :
 
 
 	def CancelBoarding(self, gmpid) :
-		# ends a bot's walk to a helicopter: its Enter order record goes, and it gets a new spot at the next WaitTick
+		# ends a bot's walk to a helicopter: its Enter order goes, and it gets a new spot at the next WaitTick
 		b = self.boarding.pop(gmpid, None)
-		if b and b["order"] and MsgSys.PropertyExists(b["order"]) :
-			Property.Delete(b["order"])
+		if b and b["order"] :
+			if MsgSys.PropertyExists(b["order"]) :
+				Property.Delete(b["order"])
+			gm = Property.CAccess(gmpid)
+			sp = gm and gm.soldierunit
+			if sp and MsgSys.PropertyExists(sp) and MsgSys.PropertyExists(b["vehicle"]) and not GameUnitSoldier.IsDead(sp) and not GameUnitSoldier.CurrentVehicle(sp) :
+				try :
+					Util.MakeLeaveOrder(gmpid, b["vehicle"])
+				except Exception, e :
+					LOG("KingOfTheHill: bot %x Leave order raised %s" % (gmpid, e))
+				self.calledoff[b["vehicle"]] = default.CurrentTime()
 		self.waitspots.pop(gmpid, None)
+
+
+	def ClearBoarders(self, vpid, gametime) :
+		# calls off the bots on their way to vpid; True once it can be deleted, BOT_BOARD_CLEAR after the last
+		called = [ g for g, b in self.boarding.items() if b["vehicle"] == vpid ]
+		if called :
+			if self.BotsAwake(gametime) :
+				LOG("KingOfTheHill: %d bots on their way to helicopter %x are called off" % (len(called), vpid))
+				for gmpid in called :
+					self.CancelBoarding(gmpid)
+			return False
+		if self.calledoff.has_key(vpid) :
+			if default.CurrentTime() - self.calledoff[vpid] < BOT_BOARD_CLEAR :
+				return False
+			del self.calledoff[vpid]
+		return True
 
 
 	def TellBase(self, team, msg) :
@@ -1999,7 +2046,8 @@ class KingOfTheHill (TeamGameMode) :
 			s = self.shuttles.get(team.tid)
 			if not self.ShuttleWanted(team) :
 				if s and s["stage"] == "ended" :
-					s["since"] = gametime		# BOT_SHUTTLE_RESPAWN counts from here
+					s["since"] = gametime		# its wait counts from here
+					s["wait"] = self.HumanTransportPilot(team) and BOT_SHUTTLE_PLAYER_RESPAWN or BOT_SHUTTLE_RESPAWN
 				elif s :
 					self.EndingShuttleStep(team, s, gametime)
 				continue
@@ -2009,7 +2057,7 @@ class KingOfTheHill (TeamGameMode) :
 				if s["stage"] == "pad" :
 					s["full"] = False
 				LOG("KingOfTheHill: %s wants its shuttle again: its shuttle %x carries on" % (team.name, s["vehicle"]))
-			if s is None or (s["stage"] in ("lost", "ended") and gametime - s["since"] >= BOT_SHUTTLE_RESPAWN) :
+			if s is None or (s["stage"] in ("lost", "ended") and gametime - s["since"] >= s.get("wait", BOT_SHUTTLE_RESPAWN)) :
 				self.NewShuttle(team, s, gametime)
 			elif s["stage"] not in ("lost", "ended") :
 				self.ShuttleStep(team, s, gametime)
@@ -2017,6 +2065,8 @@ class KingOfTheHill (TeamGameMode) :
 
 	def NewShuttle(self, team, old, gametime) :
 		# a new shuttle on its pad, with its pilot beside it
+		if old and old["vehicle"] and MsgSys.PropertyExists(old["vehicle"]) and not self.ClearBoarders(old["vehicle"], gametime) :
+			return
 		heli, x, z, heading = self.ShuttlePad(team)
 		if old and old["vehicle"] and MsgSys.PropertyExists(old["vehicle"]) :
 			GameUnits.EjectUsers(old["vehicle"])
@@ -2045,7 +2095,7 @@ class KingOfTheHill (TeamGameMode) :
 		if pilot and Property.CAccess(pilot) :
 			self.BotLeaves(pilot, gametime)
 		try :
-			pilot = Common.AddBot("Soldier", "%s Pilot" % team.name.replace("Team ", ""), bx, sgp.HeightAt(bx, bz), bz, group, team.tid, heading, "", "bloss-nich-nackich", BOT_EQUIPMENT, BOT_PILOT_TYPE, Util.BotGear(BOT_PILOT_ARMOUR))
+			pilot = Common.AddBot("Soldier", self.BotName(team, "shuttle"), bx, sgp.HeightAt(bx, bz), bz, group, team.tid, heading, "", "bloss-nich-nackich", BOT_EQUIPMENT, BOT_PILOT_TYPE, Util.BotGear(BOT_PILOT_ARMOUR))
 		except Exception, e :
 			LOG("KingOfTheHill: %s's shuttle pilot raised %s" % (team.name, e))
 			pilot = 0
@@ -2088,6 +2138,8 @@ class KingOfTheHill (TeamGameMode) :
 	def EndShuttle(self, team, s, gametime) :
 		# removes the helicopter and its pilot together, as the game removes vehicles
 		vpid, pilot = s["vehicle"], s["pilot"]
+		if vpid and MsgSys.PropertyExists(vpid) and not self.ClearBoarders(vpid, gametime) :
+			return
 		name = pilot and GamePlay.GetPlayerName(pilot) or ""
 		if vpid and MsgSys.PropertyExists(vpid) :
 			GameUnits.EjectUsers(vpid)
@@ -2332,15 +2384,128 @@ class KingOfTheHill (TeamGameMode) :
 			gm = Property.CAccess(gmpid)
 			sp = gm and gm.soldierunit
 			vpid = r["vehicle"]
-			if not sp or GameUnitSoldier.IsDead(sp) or not MsgSys.PropertyExists(vpid) :
+			if not sp or GameUnitSoldier.IsDead(sp) :
 				del self.riders[gmpid]
 				continue
-			if GameUnitSoldier.CurrentVehicle(sp) != vpid :
+			if not MsgSys.PropertyExists(vpid) or GameUnitSoldier.CurrentVehicle(sp) != vpid :
 				del self.riders[gmpid]
+				self.WaitAgain(gmpid, sp, gametime)
 				continue
 			if GameUnitVehicle.GetDriver(vpid) != r["pilot"] :
 				LOG("KingOfTheHill: the pilot left helicopter %x: its bots bail out" % vpid)
 				self.DropBots([ g for g, rr in self.riders.items() if rr["vehicle"] == vpid and rr.get("seated") ], gametime)
+
+
+	def StingerTick(self) :
+		# locks each bot holding its Stinger on to the nearest aircraft an enemy player flies within BOT_STINGER_LOCK
+		aircraft = []
+		for gmpid, gm in self.Humans(None, True) :
+			vpid = GameUnitSoldier.CurrentVehicle(gm.soldierunit)
+			if vpid and DI.getFCC(vpid) == DI.T_FLYER and GameUnitVehicle.GetDriver(vpid) == gmpid :
+				pos = Util.UnitPosition(gm.soldierunit)
+				if pos is not None :
+					aircraft.append((vpid, gm.team, pos))
+		for gmpid, s in self.stingerbots.items() :
+			if not aircraft and not s[1] :
+				continue
+			gm = Property.CAccess(gmpid)
+			sp = gm and gm.soldierunit
+			if not sp or not MsgSys.PropertyExists(sp) or GameUnitSoldier.IsDead(sp) :
+				continue
+			pos = Util.SoldierPosition(sp)
+			near = pos is not None and [ (math.hypot(h[2].x - pos.x, h[2].z - pos.z), h[0]) for h in aircraft if h[1] != gm.team ] or []
+			near = [ n for n in near if n[0] <= BOT_STINGER_LOCK ]
+			if not near and not s[1] :
+				continue
+			if not s[0] :
+				s[0] = Util.StingerOf(sp)
+			if not s[0] or not MsgSys.PropertyExists(s[0]) :
+				s[0] = s[1] = 0
+				continue
+			target = 0
+			if near and Property.CAccess(s[0]).UserID == sp :
+				target = min(near)[1]
+			if target or s[1] :
+				Util.LockStinger(s[0], target)
+			if target and target != s[1] :
+				LOG("KingOfTheHill: bot '%s' %x locks its Stinger on aircraft %x, %d m away" % (GamePlay.GetPlayerName(gmpid), gmpid, target, min(near)[0] * 10))
+			s[1] = target
+
+
+	def PilotPayTick(self, gametime) :
+		# pays human transport pilots for the players and bots they drop in the Zone (DROP_CASH), and for those
+		# still alive DROP_SURVIVE_TIME later (DROP_SURVIVE_CASH), DROP_HOT_TIMES as much in the Hot Zone
+		flights = {}
+		for team in self.teams :
+			for gmpid, gm in self.Humans(team, True) :
+				vpid = GameUnitSoldier.CurrentVehicle(gm.soldierunit)
+				if vpid and GameUnitVehicle.GetDriver(vpid) == gmpid and Util.IsTransport(vpid) :
+					flights[vpid] = (gmpid, gm.team)
+					self.passengers.pop(gmpid, None)
+		if flights :
+			for gmpid in MsgSys.GetPropertyList(Common.folders.GameTickers) :
+				if DI.getFCC(gmpid) != DI.T_GAMEMAIN : continue
+				gm = Property.CAccess(gmpid)
+				pos = KingOfTheHillZone.LivingSoldierPosition(gm)
+				if pos is None : continue
+				vpid = GameUnitSoldier.CurrentVehicle(gm.soldierunit)
+				if not flights.has_key(vpid) or flights[vpid][0] == gmpid or flights[vpid][1] != gm.team : continue
+				p = self.passengers.get(gmpid)
+				if p and p["vehicle"] == vpid and p["soldier"] == gm.soldierunit :
+					p["pilot"] = flights[vpid][0]
+				else :
+					outside = not KingOfTheHillZone.InZone(pos, self.zonecentre, self.zoneradius)
+					self.passengers[gmpid] = { "vehicle" : vpid, "soldier" : gm.soldierunit, "pilot" : flights[vpid][0], "outside" : outside }
+
+		for gmpid, p in list(self.passengers.items()) :
+			pos = self.SoldierAlive(gmpid, p["soldier"])
+			if pos is not None and GameUnitSoldier.CurrentVehicle(p["soldier"]) == p["vehicle"] :
+				continue
+			del self.passengers[gmpid]
+			if pos is None or not p["outside"] or not KingOfTheHillZone.InZone(pos, self.zonecentre, self.zoneradius) :
+				continue
+			loads = [ load for load in self.drops if load["pilot"] == p["pilot"] and not load["paid"] ]
+			if not loads :
+				loads = [ { "pilot" : p["pilot"], "paid" : False, "dropped" : 0, "hot" : 0, "cash" : 0, "alive" : 0, "bonus" : 0, "waiting" : [] } ]
+				self.drops.extend(loads)
+			hot = KingOfTheHillZone.InZone(pos, self.hotzonecentre, HOT_ZONE_RADIUS)
+			times = hot and DROP_HOT_TIMES or 1
+			loads[0]["last"] = gametime
+			loads[0]["dropped"] += 1
+			loads[0]["hot"] += hot and 1 or 0
+			loads[0]["cash"] += DROP_CASH * times
+			loads[0]["waiting"].append((gmpid, p["soldier"], gametime, DROP_SURVIVE_CASH * times))
+
+		for load in list(self.drops) :
+			if not load["paid"] and gametime - load["last"] >= DROP_LOAD_TIME :
+				load["paid"] = True
+				where = load["hot"] == load["dropped"] and "Hot Zone" or load["hot"] and "Zone (%d in the Hot Zone)" % load["hot"] or "Zone"
+				self.PayPilot(load["pilot"], load["cash"], "for dropping %d in the %s" % (load["dropped"], where))
+			for w in list(load["waiting"]) :
+				if gametime - w[2] >= DROP_SURVIVE_TIME :
+					load["waiting"].remove(w)
+					if self.SoldierAlive(w[0], w[1]) is not None :
+						load["alive"] += 1
+						load["bonus"] += w[3]
+			if load["paid"] and not load["waiting"] :
+				self.drops.remove(load)
+				self.PayPilot(load["pilot"], load["bonus"], "as %d of %d you dropped survived" % (load["alive"], load["dropped"]))
+
+
+	def SoldierAlive(self, gmpid, soldierpid) :
+		# the position of a game main's soldier if it is still that one and alive, else None
+		gm = MsgSys.PropertyExists(gmpid) and Property.CAccess(gmpid)
+		if not gm or gm.soldierunit != soldierpid or not MsgSys.PropertyExists(soldierpid) :
+			return None
+		return KingOfTheHillZone.LivingSoldierPosition(gm)
+
+
+	def PayPilot(self, gmpid, amount, why) :
+		# the pilot only, not the team account
+		if amount > 0 and gmpid in self.cid2gm.values() :
+			Util.ChangeCash(gmpid, amount)
+			self.MoneyNotice(gmpid, amount, why)
+			LOG("KingOfTheHill: pilot '%s' gets $%d %s" % (GamePlay.GetPlayerName(gmpid), amount, why))
 
 
 	def PilotDrop(self, gmpid) :
@@ -2379,19 +2544,31 @@ class KingOfTheHill (TeamGameMode) :
 					hx, hy, hz = GameUnits.GetExitPosition(d["vehicle"])
 				except Exception :
 					hx, hy, hz = 0.0, 0.0, 0.0
-				height = hy - sgp.HeightAt(hx, hz)
-				GameUnitSoldier.Eject(sp)
-				if height > BOT_CHUTE_FALL :
+				if hy - sgp.HeightAt(hx, hz) > BOT_CHUTE_FALL :
 					d["stage"], d["y"], d["at"] = "falling", hy, gametime
 				else :
 					del self.dropping[gmpid]
+					self.WaitAgain(gmpid, sp, gametime)
+				GameUnitSoldier.Eject(sp)
 			elif d["stage"] == "falling" :
 				pos = Util.SoldierPosition(sp)
 				if pos and d["y"] - pos.y >= BOT_CHUTE_FALL :
 					del self.dropping[gmpid]
 					Util.RequestParachute(gmpid, sp)
+					self.WaitAgain(gmpid, sp, gametime)
 				elif gametime - d["at"] > BOT_CHUTE_TIMEOUT :
 					del self.dropping[gmpid]
+					self.WaitAgain(gmpid, sp, gametime)
+
+
+	def WaitAgain(self, gmpid, sp, gametime) :
+		# a bot out of its helicopter at its own base waits for the next one; anywhere else it is a Zone bot
+		team = self.TeamByID(self.botteam.get(gmpid))
+		base = team and self.BaseCentre(team)
+		pos = Util.UnitPosition(sp)
+		if base and pos and math.hypot(pos.x - base.x, pos.z - base.z) <= BOT_BASE_RADIUS :
+			self.basewait[gmpid] = gametime
+			LOG("KingOfTheHill: bot '%s' %x got out at its base; it waits for a helicopter again" % (GamePlay.GetPlayerName(gmpid), gmpid))
 
 
 	#

@@ -1,8 +1,9 @@
-import math, random
+import math, random, struct
 import sgp, Net, MsgSys, Item, default, DI, Property, Common
 import GamePlay, GameUnitSoldier, GameUnits, GameUnitVehicle, GameUnitBotAI
 from default import LOG
 from Common import Vector3, TupleToVector3
+import KingOfTheHillNames
 import KingOfTheHillZone
 from KingOfTheHillZone import BOT_ARMOUR, BOT_CHUTE_FALL, BOT_LAUNCHERS, BOT_RIFLES, BOT_SNIPER_RIFLES, BOT_SNIPER_TYPE, BOT_STINGER, BOT_TRANSPORTS, DIRECTOR_MIN_STEP, DRILL_TRUCKS, ZONE_MARKER_ITEM
 
@@ -82,7 +83,7 @@ def OnGround(vpid) :
 #
 
 def IsTransport(vpid) :
-	# goes by the vehicle's name, e.g. "Chinook"
+	# a transport helicopter or plane; goes by the vehicle's name, e.g. "Chinook"
 	try :
 		if DI.getFCC(vpid) != DI.T_FLYER :
 			return False
@@ -207,6 +208,11 @@ def MakeEnterOrder(ownergm, vpid) :
 	return MakeOrder(1, vpid, 0, ownergm, ownergm)
 
 
+def MakeLeaveOrder(ownergm, vpid) :
+	# a script Leave order (type 2, data = the vehicle)
+	return MakeOrder(2, vpid, 0, ownergm, ownergm)
+
+
 def MapReach(c) :
 	# how far a wake box near c must reach to cover the whole map
 	gs = Property.CAccess(Common.gamestatepid)
@@ -223,14 +229,23 @@ def CreateCentredArea(name, c, size, reach) :
 	return GameUnitBotAI.CreateArea(name, size + reach, size + reach, size, size, c.x - size, c.y, c.z - size)
 
 
+def BotName(tid, taken) :
+	# a name for a bot of that team, e.g. "bot_Ivan Petrenko", not one of the taken ones; with an unused
+	# first name while there are any left
+	used = [ n.split(" ")[0] for n in taken ]
+	names = [ ("bot_" + first, family) for firsts, families in KingOfTheHillNames.NAMES[tid] for first in firsts for family in families ]
+	names = [ n for n in names if n[0] not in used ] or names
+	return random.choice([ "%s %s" % n for n in names if "%s %s" % n not in taken ] or [ "%s %s" % names[0] ])
+
+
 def BotGear(armour = None) :
 	# a rifle, armour and at most one launcher: a Stinger with chance BOT_STINGER_CHANCE, else an
 	# anti-tank one with chance BOT_LAUNCHER_CHANCE; shuttle pilots (given their armour) get none.
-	# With chance BOT_SNIPER_CHANCE a fighting bot is a sniper instead: a sniper rifle, armour, no
-	# launcher (BotType gives its AI file). The chances are read from KingOfTheHillZone each time, as
+	# With chance BOT_SNIPER_CHANCE a fighting bot is a sniper instead: a sniper rifle, armour and
+	# a Stinger (BotType gives its AI file). The chances are read from KingOfTheHillZone each time, as
 	# LoadSettings can change them.
 	if not armour and random.random() < KingOfTheHillZone.BOT_SNIPER_CHANCE :
-		return [ random.choice(BOT_SNIPER_RIFLES), random.choice(BOT_ARMOUR) ]
+		return [ random.choice(BOT_SNIPER_RIFLES), random.choice(BOT_ARMOUR), BOT_STINGER ]
 	gear = [ random.choice(BOT_RIFLES), armour or random.choice(BOT_ARMOUR) ]
 	if not armour :
 		r = random.random()
@@ -243,10 +258,33 @@ def BotGear(armour = None) :
 
 
 def BotType(gear) :
-	# the AI file for a bot with this BotGear kit: snipers see further
-	if gear and gear[0] in BOT_SNIPER_RIFLES :
+	# the AI file for a bot with this BotGear kit: snipers and Stinger bots see further
+	if gear and (gear[0] in BOT_SNIPER_RIFLES or BOT_STINGER in gear) :
 		return BOT_SNIPER_TYPE
 	return KingOfTheHillZone.BOT_TYPE
+
+
+def StingerOf(soldierpid) :
+	# the Stinger a bot carries, or 0
+	for pid in MsgSys.GetPropertyList(Common.folders.Items) :
+		if Item.GetOwner(pid) == soldierpid and str(MsgSys.GetPropertyName(pid)).find(BOT_STINGER) >= 0 :
+			return pid
+	return 0
+
+
+def LockStinger(itempid, target) :
+	# points a launcher at its target, 0 for none
+	bits = struct.unpack("<f", struct.pack("<L", target))[0]
+	it = Property.CAccess(itempid)
+	it.Lock()
+	try :
+		v = it.UserVector_0
+		v.x, v.y, v.z = bits, bits, 0.0
+		it.UserVector_0 = v
+		it.Event = 13
+		it.EventTrigger = (it.EventTrigger + 1) & 0xff
+	finally :
+		it.Unlock()
 
 
 def RequestParachute(gmpid, soldierpid) :

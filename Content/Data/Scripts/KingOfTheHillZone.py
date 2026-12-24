@@ -13,6 +13,11 @@ import Common, Property, default
 HOLD_TIME = 30000			# ms between Zone ticks; the leading team scores at each (31000 at most, see the HUD fields below)
 ZONE_CASH = 100				# paid at each Zone tick to everyone alive in the Zone
 HOT_ZONE_CASH = 200			# the same, in the Hot Zone
+DROP_CASH = 50				# paid to a human transport pilot for each teammate who gets out alive in the Zone, having got in outside it
+DROP_SURVIVE_CASH = 50		# paid to that pilot too for each of them still alive DROP_SURVIVE_TIME (ms) later
+DROP_SURVIVE_TIME = 30000
+DROP_HOT_TIMES = 2			# both are paid this many times for one who gets out in the Hot Zone
+DROP_LOAD_TIME = 3000		# drops less than this many ms apart are one load, paid with one message
 MONEY_SOUND = "KingOfTheHill_Money"	# coin sound with the "+$" line for kill money (Xml/Sound/soundinfos.xml); "" for none
 ZONE_MONEY_SOUND = "KingOfTheHill_ZoneMoney"	# the quieter coin for Zone money; "" for none
 CASH_FILE = "$0/bin/Config/koth_cash.txt"	# players' cash by name, kept across restarts and maps (one line each: cash, a tab, the name)
@@ -146,8 +151,8 @@ DIRECTOR_ORDER_TIMEOUT = 600000	# ms: a bot that hasn't arrived gets a new order
 BOT_LEAVE_DELAY = 10000			# ms after a leaving bot's death before it's deleted; deleting it sooner crashed the engine
 BOT_BASE_RADIUS = 20.0			# units (200 m) round the middle of a team's spawn points that count as its base
 BOT_MOBILE_SPAWN_CHANCE = 0.5	# chance a shuttle team's bot uses that mobile spawn point instead of waiting at the base
-BOT_TRANSPORTS = ( "chinook", "uh60", "uh1d", "mi-17", "mi-38", "cougar", "ka-60", "ka-29", "dauphin", "osprey" )
-								# helicopters bots ride in: the vehicle's key contains one of these (lower case)
+BOT_TRANSPORTS = ( "chinook", "uh60", "uh1d", "mi-17", "mi-38", "cougar", "ka-60", "ka-29", "dauphin", "osprey", "c130", "an-72", "y-7h" )
+								# helicopters and transport planes bots ride in: the vehicle's key contains one of these (lower case)
 BOT_CHUTE_FALL = 0.5			# units (5 m): a jumping bot opens its chute after falling this far; from lower, it just gets out
 BOT_CHUTE_TIMEOUT = 15000		# ms a jumping bot is watched for that fall before it's left to itself
 BOT_BOARD_TIMEOUT = 60000		# ms a waiting bot has to walk to a helicopter and get in before it waits on
@@ -160,7 +165,12 @@ BOT_WAIT_ROUTE_TIMEOUT = 60000	# ms such a bot gets to reach its area before it'
 BOT_BOARD_ENTER_RANGE = 1.8		# units (18 m) from a helicopter's centre a bot walking to it gets its Enter order
 BOT_BOARD_ENTERING = 3			# bots at most with an Enter order for one helicopter at once
 BOT_BOARD_SIDE = 1.0			# units (10 m) to the side of a helicopter's centre where bots walk before they get in
+BOT_BOARD_CLEAR = 1000			# ms after the last bot on its way into a helicopter was called off before that helicopter is deleted
 BOT_BOARD_REWALK = 5000			# ms after its walk order a called bot still outside BOT_BOARD_ENTER_RANGE gets that order again
+BOT_BOARD_FAR = 3.0				# units (30 m): a bot this far from a helicopter's centre only gets its walk order again if it
+BOT_BOARD_FAR_REWALK = 30000	# hasn't got BOT_BOARD_FAR_STEP nearer in this many ms
+BOT_BOARD_FAR_STEP = 2.0		# units (20 m)
+BOT_BOARD_FAR_TIMEOUT = 150000	# BOT_BOARD_TIMEOUT for a bot called from that far
 BOT_PAD_WAIT_SIDE = 1.8			# units (18 m) beside its shuttle on its pad: the middle of the area a shuttle team's bots wait in
 BOT_PAD_WAIT_SIZE = 0.8			# units (8 m) each way round that middle
 BOT_PAD_POINT = 0.4				# units (4 m): a shuttle this near its pad's own spot stands on it; one back from a trip lands short of it
@@ -181,6 +191,7 @@ BOT_SHUTTLE_FILL_TIME = 20000	# ms after the first passenger gets in before it t
 BOT_SHUTTLE_WAIT_TIME = 20000	# ms after the fill time it waits at most for bots still walking to it
 BOT_WAKE_TIME = 15000			# ms a human must have been about before any bot is given an order; orders given while bots sleep get lost
 BOT_SHUTTLE_RESPAWN = 30000		# ms after a shuttle is lost or ended before a new one comes
+BOT_SHUTTLE_PLAYER_RESPAWN = 60000	# the same after a player of the team stops flying a transport
 BOT_SHUTTLE_BOX_MARGIN = 20.0	# units (200 m) the pilot's order box and the squads' reach past the pad, the base and the Zone's edge
 BOT_SHUTTLE_CLIMB_LIMIT = 5.0	# units (50 m): a flight is blocked where the ground rises more than this within
 BOT_SHUTTLE_CLIMB_DISTANCE = 10.0	# units (100 m) ahead of any point on it
@@ -198,9 +209,10 @@ BOT_LAUNCHERS = ( "INF_RPG7_Launcher", "INF_RPG18_Launcher", "INF_AT4CS_Launcher
 								# RPG-7, RPG-18, AT4, Panzerfaust 3, LAW 80; unguided only, as bots never lock on
 BOT_STINGER_CHANCE = 1.0 / 12	# chance a fighting bot gets a Stinger instead (never both), each time it spawns
 BOT_STINGER = "INF_Stinger_Launcher"	# its rocket file carries the payload's damage, or bots never fire it
+BOT_STINGER_LOCK = 30.0			# units (300 m): how near an aircraft flown by an enemy player must be for a bot holding a Stinger to lock on to it
 BOT_SNIPER_CHANCE = 0.09		# chance a fighting bot is a sniper for that life (about 1 per team of 11), each time it spawns
-BOT_SNIPER_TYPE = "KingOfTheHill_Sniper"	# the snipers' AI file (Bots/Bot_<type>.xml): Bot_KingOfTheHill.xml that sees further
-BOT_SNIPER_RIFLES = ( "SVD", "PSG1", "SSG3000", "SV98", "walther_2000" )	# a sniper gets one of these instead of a BOT_RIFLES one, and no launcher
+BOT_SNIPER_TYPE = "KingOfTheHill_Sniper"	# the snipers' and Stinger bots' AI file (Bots/Bot_<type>.xml): Bot_KingOfTheHill.xml that sees further
+BOT_SNIPER_RIFLES = ( "SVD", "PSG1", "SSG3000", "SV98", "walther_2000" )	# a sniper gets one of these instead of a BOT_RIFLES one, and a BOT_STINGER
 BOT_TYPE = "KingOfTheHill"		# the bots' AI file (Bots/Bot_<BOT_TYPE>.xml): the game's "Soldier" without the slow patrol walk
 BOT_PILOT_TYPE = "KingOfTheHillPilot"	# the pilots' AI file: the same, but they don't attack from a vehicle, so they keep flying their orders
 
@@ -269,19 +281,20 @@ def LoadSettings() :
 #   "botspawn" : { team id : [ (x, z), ... ] } open ground where the team's bots are made at its base
 #   "padside" : { team id : (first, later) } compass bearings of the side of its shuttle the team's bots wait on:
 #            first on the pad's own spot, later back from a trip
+#   "name" : the map's display name, from its XML
 #
 MAPS = {
-	# "Siberia_Example" : { "zone" : (199417.0, 293443.0) },
-	"Siberia_RiverDelta" : { "zone" : (188538.0, 295659.0), "radius" : 67.0, "padside" : { 1 : (10.0, 15.0) } },	# River Delta
-	"Siberia_Conquest_CoastArea02" : { "zone" : (528732.0, 137056.0), "radius" : 42.0, "drop" : { 2 : 45.0 }, "walkin" : { 3 : [ (528724.0, 137027.0) ] }, "padside" : { 2 : (100.0, 80.0) } },	# Fastlane
-	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0, "padside" : { 2 : (10.0, 355.0) } },	# Carpathian Mountains
-	"Siberia_Winterspring" : { "zone" : (17583.0, 49231.0), "radius" : 51.0, "flight" : { 2 : (17696.0, 49228.0) }, "botspawn" : { 3 : [ (17640.2, 49317.1), (17642.2, 49318.6), (17653.7, 49309.6) ] }, "padside" : { 1 : (145.0, 125.0), 2 : (280.0, 355.0) } },	# Winterspring
-	"siberia_cyl_power" : { "zone" : (146376.0, 200616.0), "radius" : 36.0, "botspawn" : { 3 : [ (146305.5, 200638.3), (146307.5, 200636.8), (146306.0, 200630.8) ] }, "padside" : { 2 : (280.0, 225.0) } },	# Power
-	"Siberia_bone_03" : { "zone" : (207268.0, 274631.0), "radius" : 64.0, "flight" : { 1 : (207303.4, 274691.0) }, "botspawn" : { 3 : [ (207261.5, 274707.3), (207261.0, 274709.8), (207256.5, 274708.3) ] }, "padside" : { 1 : (190.0, 225.0), 2 : (100.0, 150.0) } },	# K-Town
-	"siberia_cyl_snow" : { "zone" : (32495.0, 49359.0), "radius" : 43.0, "botspawn" : { 3 : [ (32434.6, 49386.1), (32432.1, 49390.1), (32430.1, 49377.1) ] }, "padside" : { 2 : (50.0, 125.0) } },	# Snow
-	"Siberia_Bonemountain" : { "zone" : (177030.0, 241645.0), "radius" : 24.0, "walkin" : { 3 : [ (177012.0, 241652.0), (177016.0, 241648.0) ] }, "botspawn" : { 3 : [ (176951.5, 241626.2), (176949.5, 241619.7), (176947.0, 241618.7) ] }, "padside" : { 1 : (10.0, 285.0), 2 : (190.0, 285.0) } },	# Bone Mountain
-	"Siberia_al-shedin" : { "zone" : (181836.0, 282819.0), "radius" : 30.0, "flight" : { 1 : (181858.0, 282811.0) }, "padside" : { 1 : (145.0, 80.0), 2 : (145.0, 20.0) } },	# Al-Shedin
-	"Siberia_allpass" : { "zone" : (11248.0, 11552.0), "radius" : 40.0, "spawn" : { 3 : (180.0, [ (11240.0, 11460.0), (11243.0, 11462.0), (11246.0, 11461.0), (11250.0, 11461.0), (11253.0, 11462.0), (11256.0, 11460.0) ]) }, "walkin" : { 3 : [ (11248.0, 11480.0), (11248.0, 11515.0) ] } },	# Allpass
+	# "Siberia_Example" : { "zone" : (199417.0, 293443.0), "name" : "Example" },
+	"Siberia_RiverDelta" : { "zone" : (188538.0, 295659.0), "radius" : 67.0, "padside" : { 1 : (10.0, 15.0) }, "name" : "River Delta" },	# River Delta
+	"Siberia_Conquest_CoastArea02" : { "zone" : (528732.0, 137056.0), "radius" : 42.0, "drop" : { 2 : 45.0 }, "walkin" : { 3 : [ (528724.0, 137027.0) ] }, "padside" : { 2 : (100.0, 80.0) }, "name" : "Fastlane" },	# Fastlane
+	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0, "padside" : { 2 : (10.0, 355.0) }, "name" : "Carpathian Mountains" },	# Carpathian Mountains
+	"Siberia_Winterspring" : { "zone" : (17583.0, 49231.0), "radius" : 51.0, "flight" : { 2 : (17696.0, 49228.0) }, "botspawn" : { 3 : [ (17640.2, 49317.1), (17642.2, 49318.6), (17653.7, 49309.6) ] }, "padside" : { 1 : (145.0, 125.0), 2 : (280.0, 355.0) }, "name" : "Winterspring" },	# Winterspring
+	"siberia_cyl_power" : { "zone" : (146376.0, 200616.0), "radius" : 36.0, "botspawn" : { 3 : [ (146305.5, 200638.3), (146307.5, 200636.8), (146306.0, 200630.8) ] }, "padside" : { 2 : (280.0, 225.0) }, "name" : "Power" },	# Power
+	"Siberia_bone_03" : { "zone" : (207268.0, 274631.0), "radius" : 64.0, "flight" : { 1 : (207303.4, 274691.0) }, "botspawn" : { 3 : [ (207261.5, 274707.3), (207261.0, 274709.8), (207256.5, 274708.3) ] }, "padside" : { 1 : (190.0, 225.0), 2 : (100.0, 150.0) }, "name" : "K-Town" },	# K-Town
+	"siberia_cyl_snow" : { "zone" : (32495.0, 49359.0), "radius" : 43.0, "botspawn" : { 3 : [ (32434.6, 49386.1), (32432.1, 49390.1), (32430.1, 49377.1) ] }, "padside" : { 2 : (50.0, 125.0) }, "name" : "Snow" },	# Snow
+	"Siberia_Bonemountain" : { "zone" : (177030.0, 241645.0), "radius" : 24.0, "walkin" : { 3 : [ (177012.0, 241652.0), (177016.0, 241648.0) ] }, "botspawn" : { 3 : [ (176951.5, 241626.2), (176949.5, 241619.7), (176947.0, 241618.7) ] }, "padside" : { 1 : (10.0, 285.0), 2 : (190.0, 285.0) }, "name" : "Bone Mountain" },	# Bone Mountain
+	"Siberia_al-shedin" : { "zone" : (181836.0, 282819.0), "radius" : 30.0, "flight" : { 1 : (181858.0, 282811.0) }, "padside" : { 1 : (145.0, 80.0), 2 : (145.0, 20.0) }, "name" : "Al-Shedin" },	# Al-Shedin
+	"Siberia_allpass" : { "zone" : (11248.0, 11552.0), "radius" : 40.0, "spawn" : { 3 : (180.0, [ (11240.0, 11460.0), (11243.0, 11462.0), (11246.0, 11461.0), (11250.0, 11461.0), (11253.0, 11462.0), (11256.0, 11460.0) ]) }, "walkin" : { 3 : [ (11248.0, 11480.0), (11248.0, 11515.0) ] }, "name" : "Allpass" },	# Allpass
 }
 
 
@@ -321,6 +334,14 @@ def UnpackLeaderState(value) :
 def GroundPoint(x, z) :
 	# a point just above the ground (0.3 units, 3 m)
 	return Common.Vector3(x, sgp.HeightAt(x, z) + 0.3, z)
+
+
+def MapFromName(name) :
+	# the resource name of the map with this display name, or "" if it isn't in MAPS
+	for mapname, setup in MAPS.items() :
+		if setup.get("name") == name :
+			return mapname
+	return ""
 
 
 def ZoneCentre(mapname = "") :
