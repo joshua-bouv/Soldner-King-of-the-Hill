@@ -20,9 +20,10 @@ from KingOfTheHillZone import (HOLD_TIME, DROP_CASH, DROP_SURVIVE_CASH, DROP_SUR
 	BOT_SHUTTLE_CLIMB_LIMIT, BOT_SHUTTLE_CLIMB_DISTANCE, BOT_SHUTTLE_PATH_STEP, BOT_SHUTTLE_CORRIDOR, BOT_SHUTTLE_ROUTE_TRIES, BOT_SHUTTLE_VIA_NEAR,
 	BOT_EQUIPMENT, BOT_PILOT_ARMOUR, BOT_PILOT_TYPE, BOT_STINGER, BOT_STINGER_LOCK,
 	BOT_GUNSHIPS, BOT_GUNSHIP_FIRST, BOT_GUNSHIP_AGAIN, BOT_GUNSHIP_STAY, BOT_GUNSHIP_LIFE, BOT_GUNSHIP_TAKEOFF, BOT_GUNSHIP_STUCK, BOT_GUNSHIP_PASS, BOT_GUNSHIP_NEAR, BOT_GUNSHIP_ORDER_TIME, BOT_GUNSHIP_AWAY, BOT_GUNSHIP_CLEAR, BOT_GUNSHIP_AHEAD, BOT_GUNSHIP_SPEED,
-	BOT_GUNSHIP_GUNS, BOT_GUNSHIP_RANGE, BOT_GUNSHIP_LOOK_TIME, BOT_GUNSHIP_FIRE_TIME, BOT_GUNSHIP_TARGET_TIME, BOT_GUNSHIP_LEAD,
+	BOT_GUNSHIP_GUNS, BOT_GUNSHIP_RANGE, BOT_GUNSHIP_LOOK_TIME, BOT_GUNSHIP_FIRE_TIME, BOT_GUNSHIP_TARGET_TIME, BOT_GUNSHIP_SCATTER, BOT_GUNSHIP_LEAD, BOT_GUN_HURTS,
+	BOT_STINGER_AGAIN, BOT_PAD_CLEAR, BOT_PAD_HOLD, BOT_PAD_ABANDONED, BOT_PAD_PLAYER,
 	BOT_CARS, BOT_CAR_MAPS, BOT_CAR_FIRST, BOT_CAR_AGAIN, BOT_CAR_NEXT, BOT_CAR_PAST, BOT_CAR_THERE, BOT_CAR_AWAY, BOT_CAR_ORDER_AGAIN, BOT_CAR_STUCK, BOT_CAR_WAIT, BOT_CAR_UNSEEN,
-	BOT_CAR_GUNS, BOT_CAR_RANGE, BOT_CAR_BLIND,
+	BOT_CAR_GUNS, BOT_CAR_RANGE, BOT_CAR_LEAD, BOT_CAR_BLIND,
 	ZONE_MARKER_KIND, HOT_ZONE_MARKER_KIND, DRILL_MARKER_KIND)
 from KingOfTheHillRoads import CAR_ROUTES
 from BaseGameMode import *
@@ -134,6 +135,7 @@ class KingOfTheHill (TeamGameMode) :
 		self.lastbotbalance = 0
 		self.shuttlegroups = {}		# team id -> shuttle pilot's group, or None
 		self.teamareas = {}			# team id -> the area its squads are on, or None
+		self.padblocked = {}		# team id -> since when a vehicle has kept its shuttle off its pad
 		self.padwait = {}			# team id -> (x, z) middle of the area its bots wait in beside its shuttle's pad
 		self.shuttlepads = {}		# team id -> shuttle pad (x, z, heading), or None
 		self.lastbotreturn = 0
@@ -180,7 +182,7 @@ class KingOfTheHill (TeamGameMode) :
 		self.riders = {}			# bot game main -> the human's helicopter it's riding in
 		self.dropping = {}			# bot game main -> its jump from a helicopter
 		self.passengers = {}		# game main riding with a human transport pilot -> vehicle, soldier, pilot, got in outside the Zone
-		self.stingerbots = {}		# bot game main carrying a Stinger -> [the Stinger once found, the aircraft it is locked on]
+		self.stingerbots = {}		# bot game main carrying a Stinger -> [the Stinger once found, the aircraft it is locked on, its spare missiles held back, when it gets one of them, its last missile]
 		self.drops = []				# loads dropped in the Zone, until they are paid (PilotPayTick)
 		self.mobilespawned = {}		# mobile spawn vehicle -> bots spawned there
 		self.leaving = {}			# bot game main -> when it left for good
@@ -1172,7 +1174,7 @@ class KingOfTheHill (TeamGameMode) :
 		self.botteam[gmpid] = team.tid
 		self.botslot[gmpid] = i
 		if BOT_STINGER in gear :
-			self.stingerbots[gmpid] = [0, 0]
+			self.stingerbots[gmpid] = [0, 0, 0, 0, 0]
 		self.TakeSlotStats(gmpid)
 		LOG("KingOfTheHill: bot '%s' %x for team %d at (%f,%f,%f) in group '%s', carrying %s" % (name, gmpid, team.tid, sx, sy, sz, group, ", ".join(gear)))
 		if atbase :
@@ -1335,7 +1337,7 @@ class KingOfTheHill (TeamGameMode) :
 		self.BaseWaitTick(gametime)
 		self.RiderTick(gametime)
 		self.PilotPayTick(gametime)
-		self.StingerTick()
+		self.StingerTick(gametime)
 		self.ShuttleTick(gametime)
 		self.GunshipTick(gametime)
 		self.CarTick(gametime)
@@ -2083,6 +2085,8 @@ class KingOfTheHill (TeamGameMode) :
 		# a new shuttle on its pad, with its pilot beside it
 		if old and old["vehicle"] and MsgSys.PropertyExists(old["vehicle"]) and not self.ClearBoarders(old["vehicle"], gametime) :
 			return
+		if not self.PadFree(team, old and old["vehicle"], gametime) :
+			return
 		heli, x, z, heading = self.ShuttlePad(team)
 		if old and old["vehicle"] and MsgSys.PropertyExists(old["vehicle"]) :
 			GameUnits.EjectUsers(old["vehicle"])
@@ -2284,6 +2288,8 @@ class KingOfTheHill (TeamGameMode) :
 			# landed once it has come down at its pad and stands still
 			if not s.get("via") and height < BOT_CHUTE_FALL and math.hypot(hx - px, hz - pz) <= 2.0 :
 				s["down"] = True
+			if not s.get("via") and not s.get("down") and self.HoldShuttle(team, s, hx, hz, px, pz, gametime) :
+				return
 			if s.get("via") :
 				if math.hypot(hx - s["via"][0], hz - s["via"][1]) <= BOT_SHUTTLE_VIA_NEAR :
 					if self.ShuttleOrder(team, s, px, pz, "its pad, from its waypoint", gametime) :
@@ -2297,6 +2303,58 @@ class KingOfTheHill (TeamGameMode) :
 				s["trips"] += 1
 			elif self.OrderLostToSleep(s, gametime) :
 				self.ShuttleOrder(team, s, px, pz, "its pad, again after the bots slept", gametime)
+
+
+	def PadVehicles(self, team, but = 0) :
+		# the vehicles on or beside the team's pad, except one
+		heli, x, z, heading = self.ShuttlePad(team)
+		owners = {}
+		for it in Item.GetItemsInSphere(x, sgp.HeightAt(x, z), z, BOT_PAD_CLEAR, "seat") :
+			vpid = Item.GetOwner(it)
+			if vpid and vpid != but and MsgSys.PropertyExists(vpid) and DI.getFCC(vpid) in (DI.T_FLYER, DI.T_VEHICLE) :
+				owners[vpid] = True
+		return owners.keys()
+
+
+	def PadFree(self, team, but, gametime) :
+		# whether the team's shuttle can land or be made. A vehicle left on the pad is removed in the end (BOT_PAD_ABANDONED)
+		there = self.PadVehicles(team, but)
+		if not there :
+			self.padblocked.pop(team.tid, None)
+			return True
+		if not self.padblocked.has_key(team.tid) :
+			self.padblocked[team.tid] = gametime
+			LOG("KingOfTheHill: %s's shuttle waits: %s on its pad" % (team.name, ", ".join([ "%s %x" % (GameUnitVehicle.GetGameName(v), v) for v in there ])))
+		if gametime - self.padblocked[team.tid] >= BOT_PAD_ABANDONED :
+			heli, x, z, heading = self.ShuttlePad(team)
+			if not self.HumansNear(None, Vector3(x, 0.0, z), BOT_PAD_PLAYER) :
+				for vpid in there :
+					if not Util.Aboard(vpid) :
+						LOG("KingOfTheHill: %s %x left on %s's shuttle pad is removed" % (GameUnitVehicle.GetGameName(vpid), vpid, team.name))
+						Property.Delete(vpid)
+		return False
+
+
+	def HoldShuttle(self, team, s, hx, hz, px, pz, gametime) :
+		# True while a shuttle coming home keeps off its pad because a vehicle is on it: it flies to and fro between
+		# two spots BOT_PAD_HOLD from the pad, on the side it comes from, and turns before it slows down to land
+		if math.hypot(hx - px, hz - pz) > BOT_PAD_HOLD and not s.get("hold") :
+			return False
+		if self.PadFree(team, s["vehicle"], gametime) :
+			if s.get("hold") and self.ShuttleOrder(team, s, px, pz, "its pad, now free", gametime) :
+				s["hold"] = None
+				LOG("KingOfTheHill: %s's shuttle %x lands: its pad is free" % (team.name, s["vehicle"]))
+			return False
+		h = s.get("hold")
+		if not h :
+			a = math.atan2(s["drop"][0] - px, s["drop"][1] - pz)
+			h = s["hold"] = [ (px + BOT_PAD_HOLD * math.sin(b), pz + BOT_PAD_HOLD * math.cos(b)) for b in (a - 0.7, a + 0.7) ]
+		elif math.hypot(hx - h[0][0], hz - h[0][1]) <= BOT_SHUTTLE_VIA_NEAR :
+			h.reverse()
+		elif not self.OrderLostToSleep(s, gametime) :
+			return True
+		self.ShuttleOrder(team, s, h[0][0], h[0][1], "a spot to wait at", gametime)
+		return True
 
 
 	def RouteClear(self, points) :
@@ -2416,7 +2474,7 @@ class KingOfTheHill (TeamGameMode) :
 		heli, x, z, heading = self.ShuttlePad(team)
 		if math.hypot(s["prev"][1] - x, s["prev"][2] - z) < BOT_GUNSHIP_AWAY :
 			return False
-		return not Item.GetItemsInSphere(x, sgp.HeightAt(x, z), z, 3.0, "seat")
+		return not self.PadVehicles(team)
 
 
 	def NewGunship(self, team, gametime) :
@@ -2595,7 +2653,7 @@ class KingOfTheHill (TeamGameMode) :
 
 	def GunshipAim(self, s, pos) :
 		# (up, left) in radians for its gun at a soldier at pos; None if they are out of its reach or behind a hill
-		name, gun, tilt, side, highest, lowest = BOT_GUNSHIP_GUNS[BOT_GUNSHIPS[s["team"].tid]]
+		name, gun, tilt, side, highest, lowest, power = BOT_GUNSHIP_GUNS[BOT_GUNSHIPS[s["team"].tid]]
 		r = Property.CAccess(s["vehicle"])
 		o = Property.CAccess(r.SGPObjectPropertyID)
 		p, q, v = o.Position, o.Rotation, r.Velocity
@@ -2613,17 +2671,30 @@ class KingOfTheHill (TeamGameMode) :
 		return up, left
 
 
-	def GunTarget(self, s, gametime, aim, reach, skip = {}) :
-		# the soldier the script's gun on s (the helicopter or the car) shoots at: the one it has while aim(s, position)
-		# allows, for BOT_GUNSHIP_TARGET_TIME, else the nearest enemy on foot within reach it can and hasn't tried, else
-		# the one it tried longest ago; skip: soldiers it leaves alone until a time
-		sp = s["enemy"]
-		if sp and MsgSys.PropertyExists(sp) and not GameUnitSoldier.IsDead(sp) and not GameUnitSoldier.CurrentVehicle(sp) :
-			pos = Util.SoldierPosition(sp)
-			if pos is not None and aim(s, pos) :
-				if gametime - s["enemy since"] < BOT_GUNSHIP_TARGET_TIME :
-					return sp
-				s["tried"][sp] = gametime
+	def GunTargetPosition(self, tp) :
+		# where a target of the script's guns is: a soldier on foot or a vehicle a player drives, else None
+		if not tp or not MsgSys.PropertyExists(tp) :
+			return None
+		if DI.getFCC(tp) == DI.T_SOLDIER :
+			if GameUnitSoldier.IsDead(tp) or GameUnitSoldier.CurrentVehicle(tp) :
+				return None
+			return Util.SoldierPosition(tp)
+		if GameUnitVehicle.IsDestroyed(tp) or GameUnitVehicle.GetDriver(tp) not in self.cid2gm.values() :
+			return None
+		return Util.VehiclePosition(tp)
+
+
+	def GunTarget(self, s, gametime, aim, reach, power, skip = {}) :
+		# what the script's gun on s (the helicopter or the car) shoots at: the target it has while aim(s, position)
+		# allows, for s["hold"] ms, else the nearest within reach it hasn't tried, else the one it tried longest ago.
+		# Targets are enemies on foot, and vehicles enemy players drive that a gun of that power hurts.
+		# skip: targets it leaves alone until a time
+		tp = s["enemy"]
+		pos = self.GunTargetPosition(tp)
+		if pos is not None and aim(s, pos) :
+			if gametime - s["enemy since"] < s.get("hold", BOT_GUNSHIP_TARGET_TIME) :
+				return tp
+			s["tried"][tp] = gametime
 		near, r = [], Property.CAccess(s["vehicle"])
 		for gmpid in MsgSys.GetPropertyList(Common.folders.GameTickers) :
 			if DI.getFCC(gmpid) != DI.T_GAMEMAIN : continue
@@ -2634,10 +2705,17 @@ class KingOfTheHill (TeamGameMode) :
 			d = math.hypot(pos.x - r.Position.x, pos.z - r.Position.z)
 			if d <= reach and skip.get(gm.soldierunit, 0) <= gametime :
 				near.append((s["tried"].get(gm.soldierunit, 0), d, gm.soldierunit, Vector3(pos.x, pos.y, pos.z)))
+		for gmpid, gm in self.Humans(None, True) :
+			vpid = GameUnitSoldier.CurrentVehicle(gm.soldierunit)
+			if not vpid or gm.team == s["team"].pid or GameUnitVehicle.GetDriver(vpid) != gmpid or skip.get(vpid, 0) > gametime : continue
+			pos = self.GunTargetPosition(vpid)
+			d = pos is not None and math.hypot(pos.x - r.Position.x, pos.z - r.Position.z)
+			if pos is not None and d <= reach and power - Util.Armour(vpid) >= BOT_GUN_HURTS :
+				near.append((s["tried"].get(vpid, 0), d, vpid, pos))
 		near.sort()
-		for tried, d, sp, pos in near :
+		for tried, d, tp, pos in near :
 			if aim(s, pos) :
-				return sp
+				return tp
 		return 0
 
 
@@ -2655,13 +2733,10 @@ class KingOfTheHill (TeamGameMode) :
 			return
 		if gametime - s["looked"] >= BOT_GUNSHIP_LOOK_TIME :
 			s["looked"] = gametime
-			enemy = self.GunTarget(s, gametime, self.GunshipAim, BOT_GUNSHIP_RANGE)
+			enemy = self.GunTarget(s, gametime, self.GunshipAim, BOT_GUNSHIP_RANGE, BOT_GUNSHIP_GUNS[BOT_GUNSHIPS[s["team"].tid]][6])
 			if enemy != s["enemy"] or gametime - s["enemy since"] >= BOT_GUNSHIP_TARGET_TIME :
 				s["enemy"], s["enemy since"], s["last"] = enemy, gametime, None
-		sp = s["enemy"]
-		if not sp or not MsgSys.PropertyExists(sp) or GameUnitSoldier.IsDead(sp) or GameUnitSoldier.CurrentVehicle(sp) :
-			return
-		pos = Util.SoldierPosition(sp)
+		pos = self.GunTargetPosition(s["enemy"])
 		if pos is None :
 			return
 		aim, last = self.GunshipAim(s, pos), s["last"]
@@ -2670,7 +2745,8 @@ class KingOfTheHill (TeamGameMode) :
 			return
 		if last :		# where the target will be in a step
 			aim = (2 * aim[0] - last[0], 2 * aim[1] - last[1])
-		Util.GunEvent(gun, user, 13, aim)
+		off = math.radians(BOT_GUNSHIP_SCATTER)
+		Util.GunEvent(gun, user, 13, (aim[0] + random.uniform(-off, off), aim[1] + random.uniform(-off, off)))
 		if gametime - s["fired"] >= BOT_GUNSHIP_FIRE_TIME :
 			s["fired"] = gametime
 			s["shots"] += 1
@@ -2745,7 +2821,7 @@ class KingOfTheHill (TeamGameMode) :
 			return
 		x, z = points[0]
 		heading = math.degrees(math.atan2(x - points[1][0], z - points[1][1])) % 360.0
-		s = { "vehicle" : 0, "team" : team, "driver" : 0, "stage" : "drive", "since" : gametime, "points" : points, "next" : 1, "ordered" : 0, "moved" : (x, z, gametime), "jammed" : 0, "checked" : gametime, "gun" : 0, "looked" : 0, "enemy" : 0, "enemy since" : 0, "tried" : {}, "health" : 0, "blind" : {}, "fired" : 0, "shots" : 0 }
+		s = { "vehicle" : 0, "team" : team, "driver" : 0, "stage" : "drive", "since" : gametime, "points" : points, "next" : 1, "ordered" : 0, "moved" : (x, z, gametime), "jammed" : 0, "checked" : gametime, "gun" : 0, "looked" : 0, "enemy" : 0, "enemy since" : 0, "tried" : {}, "health" : 0, "blind" : {}, "main" : False, "hold" : BOT_GUNSHIP_TARGET_TIME, "aimed" : 0, "fired" : 0, "shots" : 0 }
 		car = random.choice(BOT_CAR_MAPS.get((self.mapname, team.tid), BOT_CARS[team.tid]))
 		s["car"] = car
 		seated = False
@@ -2767,8 +2843,9 @@ class KingOfTheHill (TeamGameMode) :
 		if not seated :
 			self.EndCar(s, gametime, "no driver")
 			return
-		others = [ tid for tid in CAR_ROUTES[self.mapname].keys() if tid != team.tid ]
-		self.carturn = others and others[0] or team.tid
+		turns = CAR_ROUTES[self.mapname].keys()
+		turns.sort()
+		self.carturn = turns[(turns.index(team.tid) + 1) % len(turns)]
 		LOG("KingOfTheHill: %s's armoured car %x (%s) sets off, driver %x, %d points" % (team.name, s["vehicle"], car, s["driver"], len(points)))
 		self.CarOrder(s, gametime)
 
@@ -2840,18 +2917,21 @@ class KingOfTheHill (TeamGameMode) :
 
 
 	def CarAim(self, s, pos) :
-		# (up, turn) in radians for its gun at a soldier at pos, as a compass bearing; None if out of reach or behind a hill
+		# (up, turn) in radians for its guns at a target at pos, as a compass bearing; None if out of reach or behind a hill
 		r = Property.CAccess(s["vehicle"])
 		x, y, z = r.Position.x, r.Position.y + BOT_CAR_GUNS[s["car"]][0], r.Position.z
 		dx, dy, dz = pos.x - x, pos.y + 0.1 - y, pos.z - z
 		d = math.hypot(dx, dz)
 		if d > BOT_CAR_RANGE or Util.GroundBetween((x, y, z), (pos.x, pos.y + 0.15, pos.z)) :
 			return None
+		if math.atan2(dy, d) > math.radians(BOT_CAR_GUNS[s["car"]][1]) :
+			return None
 		return -math.atan2(dy, d), math.pi + math.atan2(dx, -dz)
 
 
 	def CarFire(self, gametime) :
-		# every step: the script aims and fires the driver's machine gun
+		# every step: the script aims and fires the driver's machine gun, or the main gun at a vehicle the machine gun
+		# doesn't hurt
 		s = self.car
 		if not s or s["stage"] == "gone" :
 			return
@@ -2864,25 +2944,36 @@ class KingOfTheHill (TeamGameMode) :
 			return
 		if gametime - s["looked"] >= BOT_GUNSHIP_LOOK_TIME :
 			s["looked"] = gametime
-			sp = s["enemy"]
-			if sp and gametime - s["enemy since"] >= BOT_GUNSHIP_TARGET_TIME and MsgSys.PropertyExists(sp) and GameUnitSoldier.GetHealth(sp) >= s["health"] :
-				s["blind"][sp] = gametime + BOT_CAR_BLIND
-			enemy = self.GunTarget(s, gametime, self.CarAim, BOT_CAR_RANGE, s["blind"])
-			if enemy != s["enemy"] or gametime - s["enemy since"] >= BOT_GUNSHIP_TARGET_TIME :
-				s["enemy"], s["enemy since"], s["health"] = enemy, gametime, enemy and GameUnitSoldier.GetHealth(enemy)
-		sp = s["enemy"]
-		if not sp or not MsgSys.PropertyExists(sp) or GameUnitSoldier.IsDead(sp) or GameUnitSoldier.CurrentVehicle(sp) :
+			tp = s["enemy"]
+			if tp and gametime - s["enemy since"] >= s["hold"] and MsgSys.PropertyExists(tp) and Util.Health(tp) >= s["health"] :
+				s["blind"][tp] = gametime + BOT_CAR_BLIND
+			enemy = self.GunTarget(s, gametime, self.CarAim, BOT_CAR_RANGE, BOT_CAR_GUNS[s["car"]][3][1], s["blind"])
+			if enemy != s["enemy"] or gametime - s["enemy since"] >= s["hold"] :
+				s["enemy"], s["enemy since"], s["health"] = enemy, gametime, enemy and Util.Health(enemy)
+				s["main"] = enemy and DI.getFCC(enemy) != DI.T_SOLDIER and BOT_CAR_GUNS[s["car"]][2][1] - Util.Armour(enemy) < BOT_GUN_HURTS
+				s["hold"] = max(BOT_GUNSHIP_TARGET_TIME, s["main"] and 3 * BOT_CAR_GUNS[s["car"]][3][0] or 0)		# three shells of a slow gun
+		tp = s["enemy"]
+		pos = self.GunTargetPosition(tp)
+		if pos is None :
 			return
-		pos = Util.SoldierPosition(sp)
-		aim = pos is not None and self.CarAim(s, pos)
+		wait, power, speed = BOT_CAR_GUNS[s["car"]][s["main"] and 3 or 2]
+		if DI.getFCC(tp) != DI.T_SOLDIER :
+			r, v = Property.CAccess(vpid), Property.CAccess(tp).Velocity
+			ahead = BOT_CAR_LEAD + (speed and math.hypot(pos.x - r.Position.x, pos.z - r.Position.z) / speed or 0.0)
+			pos = Vector3(pos.x + v.x * ahead, pos.y + v.y * ahead, pos.z + v.z * ahead)
+		aim = self.CarAim(s, pos)
 		if not aim :
+			s["aimed"] = 0
 			return
 		Util.TurnGun(gun, aim)
-		if gametime - s["fired"] >= BOT_CAR_GUNS[s["car"]][1] and Property.CAccess(gun).UserID :
+		if s["aimed"] != tp :
+			s["aimed"] = tp		# it fires from the next step
+			return
+		if gametime - s["fired"] >= wait and Property.CAccess(gun).UserID :
 			s["fired"] = gametime
 			s["shots"] += 1
-			Util.HeldGunEvent(gun, 8)
-			Util.HeldGunEvent(gun, 10)
+			Util.HeldGunEvent(gun, s["main"] and 7 or 8)
+			Util.HeldGunEvent(gun, s["main"] and 9 or 10)
 
 
 	def EndCar(self, s, gametime, why, wreck = False) :
@@ -2921,7 +3012,7 @@ class KingOfTheHill (TeamGameMode) :
 				self.DropBots([ g for g, rr in self.riders.items() if rr["vehicle"] == vpid and rr.get("seated") ], gametime)
 
 
-	def StingerTick(self) :
+	def StingerTick(self, gametime) :
 		# locks each bot holding its Stinger on to the nearest aircraft an enemy player flies within BOT_STINGER_LOCK
 		aircraft = []
 		for gmpid, gm in self.Humans(None, True) :
@@ -2930,7 +3021,19 @@ class KingOfTheHill (TeamGameMode) :
 				pos = Util.UnitPosition(gm.soldierunit)
 				if pos is not None :
 					aircraft.append((vpid, gm.team, pos))
+		fired = self.stingerbots and Util.GuidedMissiles() or {}
 		for gmpid, s in self.stingerbots.items() :
+			if s[0] and MsgSys.PropertyExists(s[0]) :
+				# one missile at a time
+				if fired.get(gmpid, s[4]) != s[4] :
+					s[3], s[4] = gametime + BOT_STINGER_AGAIN, fired[gmpid]
+				elif not s[3] :
+					s[2] += Util.TakeSpares(s[0])
+				elif gametime >= s[3] :
+					s[3] = 0
+					if s[2] :
+						Util.GiveSpare(s[0])
+						s[2] -= 1
 			if not aircraft and not s[1] :
 				continue
 			gm = Property.CAccess(gmpid)
@@ -2945,7 +3048,7 @@ class KingOfTheHill (TeamGameMode) :
 			if not s[0] :
 				s[0] = Util.StingerOf(sp)
 			if not s[0] or not MsgSys.PropertyExists(s[0]) :
-				s[0] = s[1] = 0
+				s[0] = s[1] = s[2] = s[3] = s[4] = 0
 				continue
 			target = 0
 			if near and Property.CAccess(s[0]).UserID == sp :

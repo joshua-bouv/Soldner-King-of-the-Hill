@@ -199,6 +199,10 @@ BOT_SHUTTLE_PATH_STEP = 1.0		# units (10 m) between the ground heights checked a
 BOT_SHUTTLE_CORRIDOR = 2.0		# units (20 m): the same check on lines this far to each side
 BOT_SHUTTLE_ROUTE_TRIES = 20		# drop spots tried in its usual part of the Zone, then as many anywhere in it
 BOT_SHUTTLE_VIA_NEAR = 5.0		# units (50 m): a shuttle this near its waypoint is sent on to its spot
+BOT_PAD_CLEAR = 3.0				# units (30 m) round its pad that must be free of vehicles before a shuttle lands or a new one is made
+BOT_PAD_HOLD = 20.0				# units (200 m) from the pad a shuttle circles until then
+BOT_PAD_ABANDONED = 60000		# ms after which an empty vehicle there is removed, if no player is within
+BOT_PAD_PLAYER = 10.0			# units (100 m) of the pad
 # The bot attack helicopter: now and then one flies passes over the Hot Zone, from the pad of a team whose shuttle is away
 BOT_GUNSHIPS = { 1 : "AH64-MR", 2 : "Mi-24" }	# team id -> its attack helicopter, on maps where the team has a shuttle; {} = none
 BOT_GUNSHIP_FIRST = ( 300000, 600000 )	# ms from the bots' arrival to the first visit, at random between these
@@ -214,17 +218,19 @@ BOT_GUNSHIP_AWAY = 15.0			# units (150 m): how far from the pad the shuttle must
 BOT_GUNSHIP_CLEAR = 12.0		# units (120 m): it steers clear of a helicopter it would come this near to in the next
 BOT_GUNSHIP_AHEAD = 20			# seconds
 BOT_GUNSHIP_SPEED = 1.7			# units a second (17 m/s): how fast it flies
-BOT_GUNSHIP_GUNS = {			# the gunner's gun: its item, its place in the hull (units: right, up, back), degrees its mount is tilted back, degrees it turns to each side, up and down
-	"AH64-MR" : ("CANNON_0", (0.0, 0.04, -0.33), 0.0, 85, 10, 64),
-	"Mi-24" : ("CANNON_1", (0.0, 0.12, -0.61), 5.0, 70, 8, 90),
+BOT_GUNSHIP_GUNS = {			# the gunner's gun: its item, its place in the hull (units: right, up, back), degrees its mount is tilted back, degrees it turns to each side, up and down, its power
+	"AH64-MR" : ("CANNON_0", (0.0, 0.04, -0.33), 0.0, 85, 10, 64, 165.0),
+	"Mi-24" : ("CANNON_1", (0.0, 0.12, -0.61), 5.0, 70, 8, 90, 102.0),
 }
-BOT_GUNSHIP_RANGE = 20.0		# units (200 m) it shoots at enemies on foot
+BOT_GUN_HURTS = 10.0			# a gun is used on a vehicle if its power is this much above the armour
+BOT_GUNSHIP_RANGE = 20.0		# units (200 m) it shoots at enemies on foot, and at vehicles enemy players drive
 BOT_GUNSHIP_LOOK_TIME = 500		# ms between looks for another target, the armoured car's too
 BOT_GUNSHIP_FIRE_TIME = 120		# ms between rounds
 BOT_GUNSHIP_TARGET_TIME = 4000	# ms on one target before it tries another, if there is one; the armoured car's too
+BOT_GUNSHIP_SCATTER = 0.5		# degrees its aim is off by at random, up to this far up, down and to each side
 BOT_GUNSHIP_LEAD = 0.1			# seconds of its own flight the aim allows for
-# The bot armoured car: Blue and Red take turns to send one into the Zone, along the points in KingOfTheHillRoads.py
-BOT_CARS = { 1 : ( "Centauro", "luchs" ), 2 : ( "BTR-90", "BTR-70" ) }	# team id -> its cars, one at random each time
+# The bot armoured car: the teams take turns to send one into the Zone, along the points in KingOfTheHillRoads.py
+BOT_CARS = { 1 : ( "Centauro", "luchs" ), 2 : ( "BTR-90", "BTR-70" ), 3 : ( "BTR-90", ) }	# team id -> its cars, one at random each time
 BOT_CAR_MAPS = {				# (map, team id) -> the ones it has there instead
 	("Siberia_allpass", 1) : ( "BTR-90", ),
 	("Siberia_bone_03", 1) : ( "BTR-90", ),
@@ -241,14 +247,16 @@ BOT_CAR_ORDER_AGAIN = 20000		# ms on the throttle without covering 10 m after wh
 BOT_CAR_STUCK = 60000			# ms of that after which it is given up: it goes once no player is within BOT_CAR_UNSEEN
 BOT_CAR_WAIT = 240000			# ms on the brake after which it is given up too
 BOT_CAR_UNSEEN = 30.0			# units (300 m)
-BOT_CAR_GUNS = {				# units its machine gun is above its position, ms between rounds
-	"Centauro" : ( 0.0, 120 ),
-	"luchs" : ( 0.1, 160 ),
-	"BTR-90" : ( 0.2, 120 ),
-	"BTR-70" : ( 0.2, 120 ),
+BOT_CAR_GUNS = {				# units its guns are above its position, degrees they turn up, then its machine gun and its main gun, each:
+								# ms between rounds, power, units a second its shell flies (0: hits at once)
+	"Centauro" : ( 0.0, 20, ( 120, 83.0, 0 ), ( 6000, 710.0, 74.0 ) ),
+	"luchs" : ( 0.1, 45, ( 160, 105.0, 0 ), ( 380, 265.0, 0 ) ),
+	"BTR-90" : ( 0.2, 37, ( 120, 83.0, 0 ), ( 500, 290.0, 0 ) ),
+	"BTR-70" : ( 0.2, 40, ( 120, 83.0, 0 ), ( 300, 165.0, 0 ) ),
 }
-BOT_CAR_RANGE = 20.0			# units (200 m) it shoots at enemies on foot
-BOT_CAR_BLIND = 20000			# ms it leaves a target alone that BOT_GUNSHIP_TARGET_TIME of fire didn't hurt
+BOT_CAR_LEAD = 0.1				# seconds ahead of a vehicle it aims
+BOT_CAR_RANGE = 20.0			# units (200 m) it shoots at enemies on foot, and at vehicles enemy players drive
+BOT_CAR_BLIND = 20000			# ms it leaves a target alone that its fire didn't hurt
 BOT_EQUIPMENT = "Minimal"		# the bots' basic kit (Soldier/CharacterTemplates.xml): knife and M1911; they also get a random rifle and armour, and maybe a launcher
 BOT_PILOT_ARMOUR = "BodyArmor"	# shuttle pilots wear heavy armour
 BOT_RIFLES = ( "G36", "M4A1", "M4Carbine", "SopModM4", "G3A3", "HK53", "AK47", "AK74", "AK74SU", "A-91", "Type95",
@@ -260,6 +268,7 @@ BOT_LAUNCHERS = ( "INF_RPG7_Launcher", "INF_RPG18_Launcher", "INF_AT4CS_Launcher
 BOT_STINGER_CHANCE = 1.0 / 12	# chance a fighting bot gets a Stinger instead (never both), each time it spawns
 BOT_STINGER = "INF_Stinger_Launcher"	# its rocket file carries the payload's damage, or bots never fire it
 BOT_STINGER_LOCK = 30.0			# units (300 m): how near an aircraft flown by an enemy player must be for a bot holding a Stinger to lock on to it
+BOT_STINGER_AGAIN = 2000		# ms from a bot's missile until it gets its next one, to reload
 BOT_SNIPER_CHANCE = 0.09		# chance a fighting bot is a sniper for that life (about 1 per team of 11), each time it spawns
 BOT_SNIPER_TYPE = "KingOfTheHill_Sniper"	# the snipers' and Stinger bots' AI file (Bots/Bot_<type>.xml): Bot_KingOfTheHill.xml that sees further
 BOT_SNIPER_RIFLES = ( "SVD", "PSG1", "SSG3000", "SV98", "walther_2000" )	# a sniper gets one of these instead of a BOT_RIFLES one, and a BOT_STINGER

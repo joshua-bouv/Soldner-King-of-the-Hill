@@ -1,5 +1,5 @@
 import math, random, struct
-import sgp, Net, MsgSys, Item, default, DI, Property, Common
+import sgp, Net, MsgSys, Item, ODB, default, DI, Property, Common
 import GamePlay, GameUnitSoldier, GameUnits, GameUnitVehicle, GameUnitBotAI
 from default import LOG
 from Common import Vector3, TupleToVector3
@@ -272,8 +272,9 @@ def StingerOf(soldierpid) :
 	return 0
 
 
-def LockStinger(itempid, target) :
-	# points a launcher at its target, 0 for none
+def LockStinger(itempid, vpid) :
+	# locks a launcher on to an aircraft's body item, 0 for none
+	target = vpid and BodyItem(vpid)
 	bits = struct.unpack("<f", struct.pack("<L", target))[0]
 	it = Property.CAccess(itempid)
 	it.Lock()
@@ -285,6 +286,62 @@ def LockStinger(itempid, target) :
 		it.EventTrigger = (it.EventTrigger + 1) & 0xff
 	finally :
 		it.Unlock()
+
+
+def VehiclePosition(vpid) :
+	p = Property.CAccess(vpid).Position
+	return Vector3(p.x, p.y, p.z)
+
+
+def Armour(vpid) :
+	# the armour on a vehicle's sides
+	return ODB.QueryValue(ODB.OpenSubKey(GameUnitVehicle.GetRootKey(vpid), "Vehicle"), "fResistanceSide") or 0.0
+
+
+def TakeSpares(itempid) :
+	# takes the spare missiles out of a loaded launcher (user value 0: byte 0 loaded, byte 1 spares); returns how many
+	v = Item.GetUserValue(itempid, 0)
+	spares = (v >> 8) & 0xff
+	if not v & 0xff or not spares :
+		return 0
+	Item.SetUserValue(itempid, 0, v & ~0xff00)
+	return spares
+
+
+def GiveSpare(itempid) :
+	# one spare missile into an empty launcher: its bot reloads
+	Item.SetUserValue(itempid, 0, (Item.GetUserValue(itempid, 0) & ~0xffff) | 0x100)
+
+
+def GuidedMissiles() :
+	# game main -> its guided missile now in the air
+	return dict([ (Property.CAccess(pid).Player, pid) for pid in MsgSys.GetPropertyList(Common.folders.Shots) if DI.getFCC(pid) == DI.T_ROCKETV2 ])
+
+
+def Aboard(vpid) :
+	# whether anyone sits in the vehicle
+	p = Property.CAccess(vpid).Position
+	for it in Item.GetItemsInSphere(p.x, p.y, p.z, 2.0, "seat") :
+		if Item.GetOwner(it) == vpid and Property.CAccess(it).UserID :
+			return True
+	return False
+
+
+def BodyItem(vpid) :
+	# the item the engine keeps a vehicle's health and lock warnings in, or 0
+	p = Property.CAccess(vpid).Position
+	for it in Item.GetItemsInSphere(p.x, p.y, p.z, 0.5, "simo") :
+		if Item.GetOwner(it) == vpid :
+			return it
+	return 0
+
+
+def Health(pid) :
+	# a soldier's or a vehicle's health
+	if DI.getFCC(pid) == DI.T_SOLDIER :
+		return GameUnitSoldier.GetHealth(pid)
+	it = BodyItem(pid)
+	return it and Item.GetUserValue(it, 2) & 0xffff or 0
 
 
 def VehicleItem(vpid, name) :
@@ -333,7 +390,8 @@ def TurnGun(itempid, aim) :
 
 
 def HeldGunEvent(itempid, event) :
-	# an item event on a gun its user sits at: 8 presses its second trigger (the machine gun), 10 lets go
+	# an item event on a gun its user sits at: 7 presses its first trigger (the main gun), 9 lets go; 8 and 10 the
+	# second (the machine gun)
 	it = Property.CAccess(itempid)
 	it.Lock()
 	try :

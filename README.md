@@ -9,10 +9,10 @@ Three teams fight over the Zone in the middle of the map.
 - Everyone in the Zone earns $100 per tick ($200 in the Hot Zone). Cash carries over between rounds and maps.
 - First team to 50 points wins.
 - Transport pilots earn $50 for each teammate, player or bot, they drop in the Zone, and $50 more if that teammate is still alive 30 seconds later. Both are doubled for teammates dropped in the Hot Zone.
-- Bots fill each team up to 11 fighters. They go for the Hot Zone, enemy players and drills. Some carry an anti-tank launcher or a Stinger, and about one per team is a sniper with a Stinger. Bots with a Stinger see further and lock on to aircraft flown by enemy players within 300 m.
-- Blue and Red get AI helicopter shuttles that fly bots to the Zone. A team's shuttle stays away while one of its players flies a transport, and comes back 60 seconds after they stop.
-- Blue and Red take turns to send an AI armoured car into the Zone, one at a time (not on Winterspring). It shoots enemies on foot within 200 m, players too, and stays until it's destroyed. The next one comes 3 to 5 minutes later. Players can't ride in it.
-- Now and then an AI attack helicopter, Blue's AH-64 or Red's Mi-24, flies passes over the Hot Zone for about 2 minutes. It shoots enemies on foot within 200 m, players too.
+- Bots fill each team up to 11 fighters. They go for the Hot Zone, enemy players and drills. Some carry an anti-tank launcher or a Stinger, and about one per team is a sniper with a Stinger. Bots with a Stinger see further and lock on to aircraft flown by enemy players within 300 m. The pilot gets the missile warning when one is fired.
+- Blue and Red get AI helicopter shuttles that fly bots to the Zone. A team's shuttle stays away while one of its players flies a transport, and comes back 60 seconds after they stop. A shuttle circles while a vehicle stands on its pad. An empty one is removed after a minute if no player is within 100 m.
+- The teams take turns to send an AI armoured car into the Zone, one at a time (not on Winterspring). It shoots enemies within 200 m: players and bots on foot, and vehicles, helicopters and planes that players drive, if its guns can hurt them. It stays until it's destroyed. The next one comes 3 to 5 minutes later. Players can't ride in it.
+- Now and then an AI attack helicopter, Blue's AH-64 or Red's Mi-24, flies passes over the Hot Zone for about 2 minutes. It shoots the same targets.
 - Players can build sandbags, tank traps, dugouts, a watchtower, a ramp and TOW/Stinger stands.
 - Each team can build one drill in the Zone. Fill it with tools from a toolkit truck (M977 HEMMT or Fuchs), up to 3 loads, then start it: while it runs it pulls the Hot Zone towards it, and enemy bots attack it. A truck reloads at your base.
 
