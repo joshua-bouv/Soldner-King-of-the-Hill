@@ -287,6 +287,80 @@ def LockStinger(itempid, target) :
 		it.Unlock()
 
 
+def VehicleItem(vpid, name) :
+	# a vehicle's item by its name, e.g. "CANNON_0", or 0
+	x, y, z = GameUnits.GetExitPosition(vpid)
+	for it in Item.GetItemsInSphere(x, y, z, 3.0, "cannon") :
+		if Item.GetOwner(it) == vpid and MsgSys.GetPropertyName(it) == name :
+			return it
+	return 0
+
+
+def GunEvent(itempid, soldierpid, event, aim = None) :
+	# an item event on a helicopter's gun nobody sits at: 13 aims it at (up, left), radians from the hull's own axes,
+	# 7 presses the trigger, 9 lets go; the soldier is its user only for the call
+	it = Property.CAccess(itempid)
+	it.Lock()
+	try :
+		if aim :
+			v = it.UserVector_3
+			v.x, v.y, v.z = aim[0] % (2 * math.pi), aim[1] % (2 * math.pi), 0.0
+			it.UserVector_3 = v
+		it.UserID = soldierpid
+		it.Event = event
+		it.EventTrigger = (it.EventTrigger + 1) & 0xff
+	finally :
+		it.Unlock()
+	it = Property.CAccess(itempid)
+	it.Lock()
+	try :
+		it.UserID = 0
+	finally :
+		it.Unlock()
+
+
+def TurnGun(itempid, aim) :
+	# turns a land vehicle's gun whose driver sits at it: (up, turn) in radians, the turn as a compass bearing;
+	# written every step
+	it = Property.CAccess(itempid)
+	it.Lock()
+	try :
+		v = it.UserVector_3
+		v.x, v.y, v.z = aim[0] % (2 * math.pi), aim[1] % (2 * math.pi), 0.0
+		it.UserVector_3 = v
+	finally :
+		it.Unlock()
+
+
+def HeldGunEvent(itempid, event) :
+	# an item event on a gun its user sits at: 8 presses its second trigger (the machine gun), 10 lets go
+	it = Property.CAccess(itempid)
+	it.Lock()
+	try :
+		it.Event = event
+		it.EventTrigger = (it.EventTrigger + 1) & 0xff
+	finally :
+		it.Unlock()
+
+
+def Turned(q, v, back = False) :
+	# (x, y, z) v turned by the quaternion q, or by its inverse
+	s = back and -1.0 or 1.0
+	x, y, z, w = s * q.x, s * q.y, s * q.z, q.w
+	tx, ty, tz = 2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])
+	return (v[0] + w * tx + y * tz - z * ty, v[1] + w * ty + z * tx - x * tz, v[2] + w * tz + x * ty - y * tx)
+
+
+def GroundBetween(a, b) :
+	# whether a hill stands between two (x, y, z) points, looked at every 5 m
+	n = int(math.hypot(b[0] - a[0], b[2] - a[2]) / 0.5) + 1
+	for i in range(1, n) :
+		k = float(i) / n
+		if sgp.HeightAt(a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k) > a[1] + (b[1] - a[1]) * k :
+			return True
+	return False
+
+
 def RequestParachute(gmpid, soldierpid) :
 	# opens a bot's chute the way a player's game does; the bot must already be falling
 	chutes = [ pid for pid in MsgSys.GetPropertyList(Common.folders.Items) if Item.GetOwner(pid) == soldierpid and Item.GetType(pid)[0] == "parachute" ]

@@ -199,6 +199,56 @@ BOT_SHUTTLE_PATH_STEP = 1.0		# units (10 m) between the ground heights checked a
 BOT_SHUTTLE_CORRIDOR = 2.0		# units (20 m): the same check on lines this far to each side
 BOT_SHUTTLE_ROUTE_TRIES = 20		# drop spots tried in its usual part of the Zone, then as many anywhere in it
 BOT_SHUTTLE_VIA_NEAR = 5.0		# units (50 m): a shuttle this near its waypoint is sent on to its spot
+# The bot attack helicopter: now and then one flies passes over the Hot Zone, from the pad of a team whose shuttle is away
+BOT_GUNSHIPS = { 1 : "AH64-MR", 2 : "Mi-24" }	# team id -> its attack helicopter, on maps where the team has a shuttle; {} = none
+BOT_GUNSHIP_FIRST = ( 300000, 600000 )	# ms from the bots' arrival to the first visit, at random between these
+BOT_GUNSHIP_AGAIN = ( 480000, 720000 )	# ms from the end of a visit to the next
+BOT_GUNSHIP_STAY = 120000		# ms it flies passes
+BOT_GUNSHIP_LIFE = 600000		# ms after which it is removed wherever it is
+BOT_GUNSHIP_TAKEOFF = 40000		# ms it has to leave the pad, or it is removed
+BOT_GUNSHIP_STUCK = 20000		# ms in which it must have moved 10 m once in the air, or it is removed
+BOT_GUNSHIP_PASS = 20.0			# units (200 m): a pass ends this far beyond the Hot Zone's middle
+BOT_GUNSHIP_NEAR = 6.0			# units (60 m) from a pass's end it gets its next one
+BOT_GUNSHIP_ORDER_TIME = 45000	# ms after which it gets its next pass anyway
+BOT_GUNSHIP_AWAY = 15.0			# units (150 m): how far from the pad the shuttle must be when it takes off, and it is on its way home when removed
+BOT_GUNSHIP_CLEAR = 12.0		# units (120 m): it steers clear of a helicopter it would come this near to in the next
+BOT_GUNSHIP_AHEAD = 20			# seconds
+BOT_GUNSHIP_SPEED = 1.7			# units a second (17 m/s): how fast it flies
+BOT_GUNSHIP_GUNS = {			# the gunner's gun: its item, its place in the hull (units: right, up, back), degrees its mount is tilted back, degrees it turns to each side, up and down
+	"AH64-MR" : ("CANNON_0", (0.0, 0.04, -0.33), 0.0, 85, 10, 64),
+	"Mi-24" : ("CANNON_1", (0.0, 0.12, -0.61), 5.0, 70, 8, 90),
+}
+BOT_GUNSHIP_RANGE = 20.0		# units (200 m) it shoots at enemies on foot
+BOT_GUNSHIP_LOOK_TIME = 500		# ms between looks for another target, the armoured car's too
+BOT_GUNSHIP_FIRE_TIME = 120		# ms between rounds
+BOT_GUNSHIP_TARGET_TIME = 4000	# ms on one target before it tries another, if there is one; the armoured car's too
+BOT_GUNSHIP_LEAD = 0.1			# seconds of its own flight the aim allows for
+# The bot armoured car: Blue and Red take turns to send one into the Zone, along the points in KingOfTheHillRoads.py
+BOT_CARS = { 1 : ( "Centauro", "luchs" ), 2 : ( "BTR-90", "BTR-70" ) }	# team id -> its cars, one at random each time
+BOT_CAR_MAPS = {				# (map, team id) -> the ones it has there instead
+	("Siberia_allpass", 1) : ( "BTR-90", ),
+	("Siberia_bone_03", 1) : ( "BTR-90", ),
+	("siberia_cyl_snow", 1) : ( "Centauro", ),
+	("Siberia_RiverDelta", 1) : ( "luchs", ),
+}
+BOT_CAR_FIRST = ( 180000, 300000 )	# ms from the bots' arrival to the first car, at random between these
+BOT_CAR_AGAIN = ( 180000, 300000 )	# ms from the end of one car to the next
+BOT_CAR_NEXT = 2.5				# units (25 m) from a point it gets its next one, or once past it within
+BOT_CAR_PAST = 6.0				# units (60 m)
+BOT_CAR_THERE = 2.0				# units (20 m) from its last point it has arrived
+BOT_CAR_AWAY = 10.0				# units (100 m) from there it is sent back
+BOT_CAR_ORDER_AGAIN = 20000		# ms on the throttle without covering 10 m after which it gets its order again
+BOT_CAR_STUCK = 60000			# ms of that after which it is given up: it goes once no player is within BOT_CAR_UNSEEN
+BOT_CAR_WAIT = 240000			# ms on the brake after which it is given up too
+BOT_CAR_UNSEEN = 30.0			# units (300 m)
+BOT_CAR_GUNS = {				# units its machine gun is above its position, ms between rounds
+	"Centauro" : ( 0.0, 120 ),
+	"luchs" : ( 0.1, 160 ),
+	"BTR-90" : ( 0.2, 120 ),
+	"BTR-70" : ( 0.2, 120 ),
+}
+BOT_CAR_RANGE = 20.0			# units (200 m) it shoots at enemies on foot
+BOT_CAR_BLIND = 20000			# ms it leaves a target alone that BOT_GUNSHIP_TARGET_TIME of fire didn't hurt
 BOT_EQUIPMENT = "Minimal"		# the bots' basic kit (Soldier/CharacterTemplates.xml): knife and M1911; they also get a random rifle and armour, and maybe a launcher
 BOT_PILOT_ARMOUR = "BodyArmor"	# shuttle pilots wear heavy armour
 BOT_RIFLES = ( "G36", "M4A1", "M4Carbine", "SopModM4", "G3A3", "HK53", "AK47", "AK74", "AK74SU", "A-91", "Type95",
@@ -292,7 +342,6 @@ MAPS = {
 	"siberia_cyl_power" : { "zone" : (146376.0, 200616.0), "radius" : 36.0, "botspawn" : { 3 : [ (146305.5, 200638.3), (146307.5, 200636.8), (146306.0, 200630.8) ] }, "padside" : { 2 : (280.0, 225.0) }, "name" : "Power" },	# Power
 	"Siberia_bone_03" : { "zone" : (207268.0, 274631.0), "radius" : 64.0, "flight" : { 1 : (207303.4, 274691.0) }, "botspawn" : { 3 : [ (207261.5, 274707.3), (207261.0, 274709.8), (207256.5, 274708.3) ] }, "padside" : { 1 : (190.0, 225.0), 2 : (100.0, 150.0) }, "name" : "K-Town" },	# K-Town
 	"siberia_cyl_snow" : { "zone" : (32495.0, 49359.0), "radius" : 43.0, "botspawn" : { 3 : [ (32434.6, 49386.1), (32432.1, 49390.1), (32430.1, 49377.1) ] }, "padside" : { 2 : (50.0, 125.0) }, "name" : "Snow" },	# Snow
-	"Siberia_Bonemountain" : { "zone" : (177030.0, 241645.0), "radius" : 24.0, "walkin" : { 3 : [ (177012.0, 241652.0), (177016.0, 241648.0) ] }, "botspawn" : { 3 : [ (176951.5, 241626.2), (176949.5, 241619.7), (176947.0, 241618.7) ] }, "padside" : { 1 : (10.0, 285.0), 2 : (190.0, 285.0) }, "name" : "Bone Mountain" },	# Bone Mountain
 	"Siberia_al-shedin" : { "zone" : (181836.0, 282819.0), "radius" : 30.0, "flight" : { 1 : (181858.0, 282811.0) }, "padside" : { 1 : (145.0, 80.0), 2 : (145.0, 20.0) }, "name" : "Al-Shedin" },	# Al-Shedin
 	"Siberia_allpass" : { "zone" : (11248.0, 11552.0), "radius" : 40.0, "spawn" : { 3 : (180.0, [ (11240.0, 11460.0), (11243.0, 11462.0), (11246.0, 11461.0), (11250.0, 11461.0), (11253.0, 11462.0), (11256.0, 11460.0) ]) }, "walkin" : { 3 : [ (11248.0, 11480.0), (11248.0, 11515.0) ] }, "name" : "Allpass" },	# Allpass
 }
