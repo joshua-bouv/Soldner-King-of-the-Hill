@@ -13,9 +13,7 @@
 	/>
 
 	<!-- Console -->
-	<!-- holds the chat box; King Of The Hill makes it taller (MileStone.py, PlaceChat) -->
-	<wnd name="chatHolder" parent="game" class="wnd" visible="true" ltwh="0 0 650 115" align="centerX|bottom" render="false">
-	<wnd name="chatParent" class="wnd" visible="true" ltwh="0 0 650 115" align="centerX|top" render="false" clientBottom="0 1">
+	<wnd name="chatParent" parent="game" class="wnd" visible="true" ltwh="0 0 650 115" align="centerX|bottom" render="false" clientBottom="0 1">
 
 		<!-- Output window -->
 		<wnd class="text" name="chatView" visible="true" ltwh="0 0 200 105" align="left|top" state="maxX"
@@ -51,7 +49,6 @@
 				limitToWidth="true"
 			/>
 		</wnd>
-	</wnd>
 	</wnd>
 
 	<!-- Timelimit display -->

@@ -171,23 +171,6 @@ class WindowCollection :
 		if not visible:
 				self.useDialog.Hide()		
 
-	def PlaceChat(self) :
-		# the chat box, with the use hint above it, goes above the King Of The Hill status box while that is shown
-		holder = o2ds.I2DWindow("chatHolder")
-		dim = Dimension(holder.GetScreenDimension())
-		height = Dimension(self.chatconsole.GetScreenDimension()).h
-		if self.kingofthehill :
-			height += Dimension(self.kothstatus.GetScreenDimension()).h
-		holder.SetScreenDimension(dim.l, dim.t, dim.w, height)
-		top = Dimension(self.chatconsole.GetScreenDimension()).t
-		visible = self.useDialog.Visible()
-		if not visible :
-			self.useDialog.Show()
-		l, t, w, h = self.useDialog.GetScreenDimension()
-		self.useDialog.MoveTo(l, top - h)
-		if not visible :
-			self.useDialog.Hide()
-
 	def HandleScoreWindow(self) :
 		owncolour = o2ds.COLOR_WHITE
 		gm = Property.CAccess(gamemain)
@@ -812,7 +795,6 @@ def CleanGame() :
 	if allwindows :
 		allwindows.kingofthehill = False
 		allwindows.kothstatus.Hide()
-		allwindows.PlaceChat()
 
 	# remove game mains
 	Common.DeleteGameMains()
@@ -994,7 +976,6 @@ def OnGameStart() :
 		allwindows.kothstatus.Show()
 	else :
 		allwindows.kothstatus.Hide()
-	allwindows.PlaceChat()
 
 	# always show player's cash
 	allwindows.cashwindow.Show()
