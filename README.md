@@ -83,8 +83,9 @@ Points to win are the capture limit, 50 by default. The web admin can change it,
 - `]` opens the build menu. Pick a piece to see it see-through where you look, then press **U** to buy it or **Esc** to cancel.
 - In the build menu, **Start drill** starts your team's drill when you're within 15 m of it. **Undo** removes your last piece and refunds it.
 - In a transport helicopter or plane (C-130, An-72 or Y-7H), or a big truck, `]` drops the bots riding with you. From a moving truck they get out once you stop. Land or park at your base to pick bots up.
-- Gesture menu, Offensive, **Follow me!**: the nearest free bot within 50 m joins your squad. One bot each time, up to 3.
-- Gesture menu, Military: **Continue!** lets your squad go, **Cease Fire!** and **Open fire!** stop and start their shooting.
+- Gesture menu, **Follow me!** (V, O, F) or **Join me!** (V, M, J): the nearest free bot within 50 m joins your squad. One bot each time, up to 3.
+- Gesture menu, **Continue!** (V, M, C) lets your squad go. **Cease Fire!** (V, M, X) and **Open fire!** (V, M, Y) stop and start their shooting.
+- Bots in the machine gun seats of land vehicles and boats shoot at enemies within 200 m. Unlock your vehicle (L) and your squad takes the gun seats. Tanks, helicopters, grenade launchers and missiles are left out.
 
 ## Changes outside King Of The Hill
 

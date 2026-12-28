@@ -276,6 +276,40 @@ BOT_CAR_GUNS = {				# units its guns are above its position, degrees they turn u
 BOT_CAR_LEAD = 0.1				# seconds ahead of a vehicle it aims
 BOT_CAR_RANGE = 20.0			# units (200 m) it shoots at enemies on foot, and at vehicles enemy players drive
 BOT_CAR_BLIND = 20000			# ms it leaves a target alone that its fire didn't hurt
+# Bots in the machine gun seats of vehicles: the script aims and fires for them
+BOT_GUNNER_RANGE = 20.0			# units (200 m) they shoot at enemies on foot, and at vehicles enemy players drive
+BOT_GUNNER_SCATTER = 0.5		# degrees their aim is off by at random, up to this far up, down and to each side
+BOT_GUNNER_FIRST = 1000			# ms before the first shot at a new target
+BOT_GUNNER_BURST = 500			# ms they fire,
+BOT_GUNNER_PAUSE = 1000			# ms they then wait
+BOT_GUNNER_LEAD = 0.161			# seconds of the vehicle's own way the aim allows for
+BOT_GUNNER_WEAPONS = {			# power, ms between presses
+	"light" : ( 83.0, 120 ),
+	"medium" : ( 105.0, 170 ),
+	"heavy" : ( 165.0, 350 ),
+}
+BOT_GUNNER_GUNS = {				# a vehicle's game name -> its guns: weapon, place in the hull (units: right, up, back), middle of its arc (degrees clockwise from the bow), degrees it turns to each side of that, up and down
+	"AGF Wolf/LIV Serval" : {"CANNON_1" : ("light", (0.061, 0.165, -0.079), 0, 55, 30, 10)},
+	"PCV Jeep MG" : {"CANNON_0" : ("light", (-0.004, 0.173, 0.023), 0, 45, 45, 25)},
+	"Fuchs TPz 1 A7" : {"CANNON_1" : ("light", (0.065, 0.254, -0.186), 0, 180, 45, 10)},
+	"M998 HMMWV" : {"CANNON_0" : ("light", (0.002, 0.213, -0.003), 0, 180, 45, 25)},
+	"ATF 2 Dingo 1" : {"CANNON_0" : ("light", (0.02, 0.29, 0.035), 0, 180, 45, 15)},
+	"VBL MILAN" : {"CANNON_0" : ("light", (0.013, 0.099, 0.168), 0, 155, 45, 18)},
+	"K1Sh1 Infauna" : {"CANNON_0" : ("heavy", (-0.012, 0.214, 0.073), 180, 149, 35, 9)},
+	"Mungo ESK" : {"CANNON_0" : ("light", (-0.077, 0.22, -0.013), -90, 60, 30, 25), "CANNON_1" : ("light", (0.084, 0.216, 0.0), 90, 60, 30, 25), "CANNON_2" : ("light", (-0.091, 0.221, 0.114), -90, 60, 30, 25), "CANNON_3" : ("light", (0.07, 0.217, 0.13), 90, 60, 30, 25)},
+	"DPV - Desert Patrol Vehicle" : {"CANNON_0" : ("light", (-0.012, 0.215, 0.094), 0, 66, 45, 15), "CANNON_1" : ("medium", (0.034, 0.15, 0.0), 0, 66, 30, 5)},
+	"Eagle III" : {"CANNON_0" : ("light", (-0.015, 0.23, 0.102), 0, 180, 35, 10)},
+	"Vityaz DT-10P" : {"CANNON_0" : ("light", (0.103, 0.282, -0.226), 0, 180, 45, 8)},
+	"Mark V" : {"CANNON_1" : ("medium", (-0.257, 0.368, 0.14), -90, 75, 60, 30), "CANNON_2" : ("medium", (0.254, 0.372, 0.138), 90, 75, 60, 30)},
+	"Riverine Assault Craft (RAC)" : {"CANNON_0" : ("medium", (-0.003, 0.254, -0.427), 0, 135, 45, 15), "CANNON_1" : ("light", (-0.144, 0.237, 0.006), -90, 80, 35, 10), "CANNON_2" : ("light", (0.139, 0.24, 0.007), 90, 80, 35, 25)},
+	"Ridged Inflatable Boat (RIB)" : {"CANNON_0" : ("medium", (-0.003, 0.195, -0.318), 0, 80, 35, 15), "CANNON_1" : ("light", (-0.002, 0.167, 0.326), 180, 75, 35, 15)},
+	"Special Operations Craft-Riverine (SOC-R)" : {"CANNON_0" : ("medium", (0.144, 0.186, -0.298), 90, 80, 35, 25), "CANNON_1" : ("medium", (-0.144, 0.185, -0.299), -90, 80, 35, 25), "CANNON_4" : ("light", (0.001, 0.2, 0.186), 180, 85, 35, 20)},
+	"Very Slender Vessel (VSV)" : {"CANNON_0" : ("medium", (-0.119, 0.177, 0.274), -90, 75, 35, 25), "CANNON_1" : ("medium", (0.112, 0.18, 0.274), 90, 75, 35, 25)},
+	"Combat Boat 90 AA" : {"CANNON_2" : ("medium", (0.174, 0.357, -0.083), 90, 80, 60, 25), "CANNON_3" : ("medium", (-0.18, 0.353, -0.084), -90, 80, 60, 25)},
+	"Combat Boat 90" : {"CANNON_1" : ("medium", (0.174, 0.357, -0.083), 90, 80, 60, 25), "CANNON_2" : ("medium", (-0.18, 0.353, -0.084), -90, 80, 60, 25)},
+	"IPS-18 Tir class" : {"CANNON_1" : ("heavy", (-0.003, 0.306, 0.417), 180, 160, 35, 5)},
+	"Gyurza Class" : {"CANNON_2" : ("heavy", (0.0, 0.206, 0.269), 180, 135, 60, 12)},
+}
 # The bots' boats, on maps with "boats" in MAPS: one a team, one way; it goes once its bots are ashore
 BOT_BOAT = "cb90h"				# the Combat Boat 90
 BOT_BOAT_SEATS = 7				# bots it brings: its passenger seats (the two gun seats stay free for players)
@@ -318,7 +352,7 @@ FIRETEAM_FIGHT_RANGE = 20.0		# units (200 m): a squad's bot only shoots while an
 FIRETEAM_CLEAR_RANGE = 10.0		# units (100 m) from a helicopter about to be removed with its leader in it
 FIRETEAM_HALT = 0.1				# units (1 m) in a second: a car slower than this has stopped
 # gestures: (group key - 0x40) << 8 | (gesture key - 0x40)
-FIRETEAM_FOLLOW = 0x0f06		# Offensive, Follow me!
+FIRETEAM_FOLLOW = (0x0f06, 0x0d0a)		# Offensive, Follow me! and Military, Join me!
 FIRETEAM_LET_GO = 0x0d03		# Military, Continue!
 FIRETEAM_CEASE_FIRE = 0x0d18	# Military, Cease Fire!
 FIRETEAM_OPEN_FIRE = 0x0d19		# Military, Open fire!
