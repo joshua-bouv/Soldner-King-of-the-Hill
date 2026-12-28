@@ -52,6 +52,8 @@ Download [`KingOfTheHill.pak`](KingOfTheHill.pak). The server and every player n
 
 Allpass is by team HARDCORE (hCORE_mitsai and hCORE_MM), included with their permission.
 
+The zip also has an optional launcher by schranzkopp ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)), in `Optional launcher`. With it you can skip steps 2 and 3: pick the mod and start the game. It needs Python 3; see its README.
+
 Players' cash is saved in `Bin\Config\koth_cash.txt` on the server. To reset everyone's cash, delete that file while the server is stopped.
 
 ## Server settings
