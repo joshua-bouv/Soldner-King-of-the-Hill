@@ -5,14 +5,18 @@
 Three teams fight over the Zone in the middle of the map.
 
 - Every 30 seconds the team with the most players in the Zone scores a point. A tie scores nobody.
-- Players in the wandering Hot Zone count double.
+- Players in the wandering Hot Zone count double. It drifts towards the side of the team with the fewest points.
+- Your own base is marked on the compass and with a "Base" label.
 - Everyone in the Zone earns $100 per tick ($200 in the Hot Zone). Cash carries over between rounds and maps.
 - First team to 50 points wins.
-- Transport pilots earn $50 for each teammate, player or bot, they drop in the Zone, and $50 more if that teammate is still alive 30 seconds later. Both are doubled for teammates dropped in the Hot Zone.
-- Bots fill each team up to 11 fighters. They go for the Hot Zone, enemy players and drills. Some carry an anti-tank launcher or a Stinger, and about one per team is a sniper with a Stinger. Bots with a Stinger see further and lock on to aircraft flown by enemy players within 300 m. The pilot gets the missile warning when one is fired.
+- Transport pilots and truck drivers earn $50 for each teammate, player or bot, they drop in the Zone, and $50 more if that teammate is still alive 30 seconds later. Both are doubled for teammates dropped in the Hot Zone.
+- Players can take waiting bots to the Zone in a transport helicopter or plane, or in a big truck: M977 HEMMT, Fuchs, Ural-6301 or GAZ-66. Park it at your base and they get in.
+- Bots fill each team up to 11 fighters. They go for the Hot Zone, enemy players and drills. Some carry an anti-tank launcher or a Stinger, and about one per team is a sniper with a Stinger. Bots with a Stinger see further and lock on to aircraft flown by enemy players within 300 m, after 2 seconds in clear view. Flares break the lock. The pilot gets the missile warning when one is fired.
 - Blue and Red get AI helicopter shuttles that fly bots to the Zone. A team's shuttle stays away while one of its players flies a transport, and comes back 60 seconds after they stop. A shuttle circles while a vehicle stands on its pad. An empty one is removed after a minute if no player is within 100 m.
-- The teams take turns to send an AI armoured car into the Zone, one at a time (not on Winterspring). It shoots enemies within 200 m: players and bots on foot, and vehicles, helicopters and planes that players drive, if its guns can hurt them. It stays until it's destroyed. The next one comes 3 to 5 minutes later. Players can't ride in it.
+- The teams take turns to send an AI armoured car into the Zone, one every 3 to 5 minutes and one per team at a time (not on Winterspring or Dead Island). It shoots enemies within 200 m: players and bots on foot, and vehicles, helicopters and planes that players drive, if its guns can hurt them. It stays until it's destroyed. Players can't ride in it.
+- When a player has driven an armoured vehicle for 30 seconds, each enemy team without an armoured car sends one at once, with a gun that can hurt that vehicle. On some maps a team has none that can hurt a tank. A team that lost its car waits 2 minutes before it answers again.
 - Now and then an AI attack helicopter, Blue's AH-64 or Red's Mi-24, flies passes over the Hot Zone for about 2 minutes. It shoots the same targets.
+- On Dead Island there are no AI helicopters: Blue and Red bots come ashore in Combat Boat 90s, seven at a time. Players can take the free gun seats at the base and ride along.
 - Players can build sandbags, tank traps, dugouts, a watchtower, a ramp and TOW/Stinger stands.
 - Each team can build one drill in the Zone. Fill it with tools from a toolkit truck (M977 HEMMT or Fuchs), up to 3 loads, then start it: while it runs it pulls the Hot Zone towards it, and enemy bots attack it. A truck reloads at your base.
 
@@ -37,6 +41,7 @@ Download [`KingOfTheHill.pak`](KingOfTheHill.pak). The server and every player n
 | Al-Shedin | `Siberia_al-shedin` |
 | Allpass | `Siberia_allpass` |
 | Carpathian Mountains | `Siberia_CarpathianMountains` |
+| Dead Island | `Siberia_deadisland` |
 | Fastlane | `Siberia_Conquest_CoastArea02` |
 | K-Town | `Siberia_bone_03` |
 | Power | `siberia_cyl_power` |
@@ -74,7 +79,7 @@ Points to win are the capture limit, 50 by default. The web admin can change it,
 
 - `]` opens the build menu. Pick a piece to see it see-through where you look, then press **U** to buy it or **Esc** to cancel.
 - In the build menu, **Start drill** starts your team's drill when you're within 15 m of it. **Undo** removes your last piece and refunds it.
-- In a transport helicopter or plane (C-130, An-72 or Y-7H), `]` drops the bots riding with you. Land it at your base to pick bots up.
+- In a transport helicopter or plane (C-130, An-72 or Y-7H), or a big truck, `]` drops the bots riding with you. From a moving truck they get out once you stop. Land or park at your base to pick bots up.
 
 ## Changes outside King Of The Hill
 
@@ -82,7 +87,7 @@ While the pak is loaded, these apply in every game mode:
 
 - Most cash rewards are cut to about 30%.
 - TOW and Stinger stands pay cash when destroyed.
-- The commander's "Scuba needed" marker becomes the Hot Zone marker, and "Engineer needed" the drill marker.
+- The commander's "Scuba needed" marker becomes the Hot Zone marker, "Engineer needed" the drill marker, and "Medic needed" the base marker.
 - Completed commander orders no longer pay cash.
 - Bots carrying an RPG-7, RPG-18, AT4, Panzerfaust 3 or LAW 80 now attack armoured vehicles with it, and bots carrying a Stinger fire it at helicopters.
 

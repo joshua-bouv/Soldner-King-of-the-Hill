@@ -127,15 +127,16 @@
 		fMaxRenderDistance="3000.0"
 		iMaxCount="3"
 	/>
+	<!-- King Of The Hill: kind 11 (was "Medic needed") is the base marker -->
 	<Waypoint_Medic
-		sText="GTM.MedicNeeded"
-		sIcon="|task|%%08%"
-		sColor="1.0 0.8 0.2 1.0"
-		sColor2="1.0 0.8 0.2 0.8"
+		sText="GTM.KingOfTheHillBase"
+		sIcon="|task|%%0d%"
+		sColor="0.4 1.0 0.4 1.0"
+		sColor2="0.4 1.0 0.4 1.0"
 		sHiLiteColor="1.0 1.0 1.0 1.0"
- 		fColorCycleTime="0.4"
-		fFadeOutDistance="30.0"
-		fMaxRenderDistance="400.0"
+ 		fColorCycleTime="1.0"
+		fFadeOutDistance="1500.0"
+		fMaxRenderDistance="3000.0"
 		iMaxCount="3"
 	/>
 	<!-- King Of The Hill: kind 12 is the team's drill marker ("Drill"), made by the server on its drill

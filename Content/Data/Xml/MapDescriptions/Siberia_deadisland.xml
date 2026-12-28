@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<gamemap name="Dead Island" mapfile="siberia" maptitle="MapTitleSiberia" gamearea_x="100245" gamearea_z="276520" gamearea_half_edge="2000" desc_strid="MapDescPlayer_Base" picfilename="deadisland.jpg" sizecategory="extralarge">
+	<gamemode name="Capture The Flag">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+
+	<gamemode name="Conquest">
+		<options>
+			<opt name="timelimit" value="40"/>
+			<opt name="capturelimit" value="7000"/>
+			<opt name="teampenalty_per_death" value="100"/>
+		</options>
+		<spawngroup name="HQ -Blue-" team="1" base="1"/>
+		<spawngroup name="HQ -Red-" team="2" base="1"/>
+		<spawngroup name="Coral Bay" team="0"/>
+		<spawngroup name="Coral Lagoon" team="0"/>
+		<spawngroup name="Coral Reef" team="0"/>
+		<spawngroup name="Shark Bay" team="0"/>
+		<spawngroup name="Shark Lagoon" team="0"/>
+		<spawngroup name="Shark Reef" team="0"/>
+		<spawngroup name="Airfield" team="0"/>
+
+		<hierarchy team="1">
+		        <cphierarchy name="HQ -Blue-"/>
+				<cphierarchy name="Shark Reef"/>
+		        <cphierarchy name="Shark Bay"/>
+				<cphierarchy name="Shark Lagoon"/>
+				<cphierarchy name="Airfield"/>
+				<cphierarchy name="Coral Lagoon"/>
+		        <cphierarchy name="Coral Bay"/>
+		        <cphierarchy name="Coral Reef"/>
+		        <cphierarchy name="HQ -Red-"/>
+		</hierarchy>
+
+		<hierarchy team="2">
+		        <cphierarchy name="HQ -Red-"/>
+				<cphierarchy name="Coral Reef"/>
+		        <cphierarchy name="Coral Bay"/>
+				<cphierarchy name="Coral Lagoon"/>
+		        <cphierarchy name="Airfield"/>
+				<cphierarchy name="Shark Lagoon"/>
+				<cphierarchy name="Shark Bay"/>
+				<cphierarchy name="Shark Reef"/>
+		        <cphierarchy name="HQ -Blue-"/>
+		</hierarchy>
+	</gamemode>
+	<gamemode name="Capture The Vehicle">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+
+	<gamemode name="Hostage Rescue">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+		<spawngroup name="Hostage" team="3"/>
+	</gamemode>
+
+	<gamemode name="Team Deathmatch">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+	</gamemode>
+
+	<gamemode name="Deathmatch">
+		<spawngroup name="HQ -Blue-" team="0"/>
+	</gamemode>
+	<!-- King Of The Hill -->
+	<gamemode name="King Of The Hill">
+		<spawngroup name="HQ -Blue-" team="1"/>
+		<spawngroup name="HQ -Red-" team="2"/>
+		<spawngroup name="Coral Bay" team="3"/>
+	</gamemode>
+
+    <spectatorspawngroup name="Spectator"/>
+</gamemap>

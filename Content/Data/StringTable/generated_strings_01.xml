@@ -369,6 +369,9 @@
 	<string index="GTM.KingOfTheHillDrill">
 		<item language="en">Drill</item>
 	</string>
+	<string index="GTM.KingOfTheHillBase">
+		<item language="en">Base</item>
+	</string>
 	<string index="GTM.KingOfTheHillHotZone">
 		<item language="en">Hot Zone</item>
 	</string>

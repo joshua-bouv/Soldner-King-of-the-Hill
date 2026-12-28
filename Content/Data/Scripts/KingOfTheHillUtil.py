@@ -5,7 +5,7 @@ from default import LOG
 from Common import Vector3, TupleToVector3
 import KingOfTheHillNames
 import KingOfTheHillZone
-from KingOfTheHillZone import BOT_ARMOUR, BOT_CHUTE_FALL, BOT_LAUNCHERS, BOT_RIFLES, BOT_SNIPER_RIFLES, BOT_SNIPER_TYPE, BOT_STINGER, BOT_TRANSPORTS, DIRECTOR_MIN_STEP, DRILL_TRUCKS, ZONE_MARKER_ITEM
+from KingOfTheHillZone import BOT_ARMOUR, BOT_CHUTE_FALL, BOT_LAUNCHERS, BOT_RIFLES, BOT_SNIPER_RIFLES, BOT_SNIPER_TYPE, BOT_STINGER, BOT_TRANSPORTS, BOT_TRUCKS, DIRECTOR_MIN_STEP, DRILL_TRUCKS, ZONE_MARKER_ITEM
 
 
 #
@@ -96,6 +96,14 @@ def IsTransport(vpid) :
 		if name in key.lower() :
 			transport = True
 	return transport
+
+
+def IsTruck(vpid) :
+	# a truck bots ride in
+	try :
+		return DI.getFCC(vpid) == DI.T_VEHICLE and GameUnitVehicle.GetGameName(vpid) in BOT_TRUCKS
+	except Exception :
+		return False
 
 
 def IsToolTruck(vpid) :
@@ -288,6 +296,11 @@ def LockStinger(itempid, vpid) :
 		it.Unlock()
 
 
+def Flares(pos, radius) :
+	# the flares an aircraft has let go of near pos; those still aboard have a user
+	return [ it for it in Item.GetItemsInSphere(pos.x, pos.y, pos.z, radius, "grenade") if str(MsgSys.GetPropertyName(it)).find("Flare_") >= 0 and not Property.CAccess(it).UserID ]
+
+
 def VehiclePosition(vpid) :
 	p = Property.CAccess(vpid).Position
 	return Vector3(p.x, p.y, p.z)
@@ -342,6 +355,16 @@ def Health(pid) :
 		return GameUnitSoldier.GetHealth(pid)
 	it = BodyItem(pid)
 	return it and Item.GetUserValue(it, 2) & 0xffff or 0
+
+
+def SetSoldierHealth(soldierpid, health) :
+	# the low 16 bits of user value 2 of the item the engine keeps it in
+	p = UnitPosition(soldierpid)
+	for it in p and Item.GetItemsInSphere(p.x, p.y, p.z, 0.5, "simo") or [] :
+		if Item.GetOwner(it) == soldierpid :
+			Item.SetUserValue(it, 2, (Item.GetUserValue(it, 2) & ~0xffff) | health)
+			return True
+	return False
 
 
 def VehicleItem(vpid, name) :
@@ -417,6 +440,42 @@ def GroundBetween(a, b) :
 		if sgp.HeightAt(a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k) > a[1] + (b[1] - a[1]) * k :
 			return True
 	return False
+
+
+def WayOffSlope(pos) :
+	# None if a bot at pos has no ground of 42 degrees or more within 10 m; else (x, z) of flatter ground 30 to 80 m away
+	# by the gentlest straight way, or pos's own if every way is too steep
+	def around(x, z) :
+		h = sgp.HeightAt(x, z)
+		return max([ abs(sgp.HeightAt(x + a, z + b) - h) for a, b in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (0.7, 0.7), (0.7, -0.7), (-0.7, 0.7), (-0.7, -0.7)) ])
+	if around(pos.x, pos.z) < 0.9 :
+		return None
+	best = None
+	for i in range(16) :
+		dx, dz = 0.5 * math.sin(i * math.pi / 8), 0.5 * math.cos(i * math.pi / 8)
+		h, worst = sgp.HeightAt(pos.x, pos.z), 0.0
+		for n in range(1, 17) :
+			x, z = pos.x + dx * n, pos.z + dz * n
+			up = (sgp.HeightAt(x, z) - h) / 0.5
+			h, worst = h + up * 0.5, max(worst, up)
+			if worst > 1.0 :
+				break
+			if n >= 6 and (best is None or worst - 0.02 * n < best[0]) and around(x, z) < 0.6 :
+				best = (worst - 0.02 * n, x, z)
+	return best and best[1:] or (pos.x, pos.z)
+
+
+def CanWalkStraight(pos, x, z) :
+	# no climb steeper than 42 degrees on the straight line from pos
+	d = math.hypot(x - pos.x, z - pos.z)
+	n = int(d / 0.5) + 1
+	h = sgp.HeightAt(pos.x, pos.z)
+	for i in range(1, n + 1) :
+		g = sgp.HeightAt(pos.x + (x - pos.x) * i / n, pos.z + (z - pos.z) * i / n)
+		if g - h > 0.9 * d / n :
+			return False
+		h = g
+	return True
 
 
 def RequestParachute(gmpid, soldierpid) :

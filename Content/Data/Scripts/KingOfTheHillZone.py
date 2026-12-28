@@ -147,12 +147,20 @@ DIRECTOR_ATTACK_PER_TARGET = 2	# most attackers one team sends at one enemy
 DIRECTOR_ATTACK_REACH = 20.0	# units (200 m): an attacker only takes a target this near; with none it holds
 DIRECTOR_RETARGET = 10.0		# units (100 m): an attacker is re-ordered when its target moves this far from its spot
 DIRECTOR_MAX_LEG = 20.0			# units (200 m): the longest director order; a further spot is reached in legs this long
+DIRECTOR_STEEP_WAIT = 15000		# ms: a bot that hasn't moved 10 m in this, on ground too steep to climb,
+								# walks off it first and then gets a new spot
+DIRECTOR_STEEP_WALK = 40000		# ms it has for that
+DIRECTOR_SPOT_TRIES = 10		# spots tried for a bot when a fence lies between it and the first
 DIRECTOR_ORDER_TIMEOUT = 600000	# ms: a bot that hasn't arrived gets a new order by then
 BOT_LEAVE_DELAY = 10000			# ms after a leaving bot's death before it's deleted; deleting it sooner crashed the engine
 BOT_BASE_RADIUS = 20.0			# units (200 m) round the middle of a team's spawn points that count as its base
 BOT_MOBILE_SPAWN_CHANCE = 0.5	# chance a shuttle team's bot uses that mobile spawn point instead of waiting at the base
 BOT_TRANSPORTS = ( "chinook", "uh60", "uh1d", "mi-17", "mi-38", "cougar", "ka-60", "ka-29", "dauphin", "osprey", "c130", "an-72", "y-7h" )
 								# helicopters and transport planes bots ride in: the vehicle's key contains one of these (lower case)
+BOT_TRUCKS = DRILL_TRUCKS + ( "Ural-6301", "GAZ-66" )	# trucks bots ride in with a player driving, by their game name
+BOT_TRUCK_STAND = 3000			# ms a truck stands still at its team's base before bots are called to it
+BOT_TRUCK_MOVED = 0.03			# units (0.3 m): one that covers more between two checks (BOT_TICK_TIME) is moving
+BOT_TRUCK_STOPPED = 1000		# ms after a truck last moved before bots get out of it
 BOT_CHUTE_FALL = 0.5			# units (5 m): a jumping bot opens its chute after falling this far; from lower, it just gets out
 BOT_CHUTE_TIMEOUT = 15000		# ms a jumping bot is watched for that fall before it's left to itself
 BOT_BOARD_TIMEOUT = 60000		# ms a waiting bot has to walk to a helicopter and get in before it waits on
@@ -227,9 +235,9 @@ BOT_GUNSHIP_RANGE = 20.0		# units (200 m) it shoots at enemies on foot, and at v
 BOT_GUNSHIP_LOOK_TIME = 500		# ms between looks for another target, the armoured car's too
 BOT_GUNSHIP_FIRE_TIME = 120		# ms between rounds
 BOT_GUNSHIP_TARGET_TIME = 4000	# ms on one target before it tries another, if there is one; the armoured car's too
-BOT_GUNSHIP_SCATTER = 0.5		# degrees its aim is off by at random, up to this far up, down and to each side
+BOT_GUNSHIP_SCATTER = 1.4		# degrees its aim is off by at random, up to this far up, down and to each side
 BOT_GUNSHIP_LEAD = 0.1			# seconds of its own flight the aim allows for
-# The bot armoured car: the teams take turns to send one into the Zone, along the points in KingOfTheHillRoads.py
+# The bot armoured cars: the teams take turns to send one into the Zone, one per team at a time, along the points in KingOfTheHillRoads.py
 BOT_CARS = { 1 : ( "Centauro", "luchs" ), 2 : ( "BTR-90", "BTR-70" ), 3 : ( "BTR-90", ) }	# team id -> its cars, one at random each time
 BOT_CAR_MAPS = {				# (map, team id) -> the ones it has there instead
 	("Siberia_allpass", 1) : ( "BTR-90", ),
@@ -239,6 +247,17 @@ BOT_CAR_MAPS = {				# (map, team id) -> the ones it has there instead
 }
 BOT_CAR_FIRST = ( 180000, 300000 )	# ms from the bots' arrival to the first car, at random between these
 BOT_CAR_AGAIN = ( 180000, 300000 )	# ms from the end of one car to the next
+# An enemy player at the controls of an armoured vehicle for BOT_CAR_ANSWER brings a team's car at once, one whose main gun
+# hurts that vehicle: if none of the team's own does, BOT_CAR_HEAVY.
+BOT_CAR_ARMOUR = 150.0			# armour (fResistanceSide) from which a vehicle counts as armoured: the Fennek and up, tanks too
+BOT_CAR_ANSWER = 30000			# ms
+BOT_CAR_REST = 120000			# ms after a team lost its car before it answers again
+BOT_CAR_DRIVER = 30000			# its driver's health
+BOT_CAR_HEAVY = "Centauro"
+BOT_CAR_NO_HEAVY = (				# (map, team id) without it
+	("Siberia_RiverDelta", 1), ("Siberia_RiverDelta", 2), ("Siberia_allpass", 2),
+	("Siberia_allpass", 1), ("Siberia_Conquest_CoastArea02", 2),
+)
 BOT_CAR_NEXT = 2.5				# units (25 m) from a point it gets its next one, or once past it within
 BOT_CAR_PAST = 6.0				# units (60 m)
 BOT_CAR_THERE = 2.0				# units (20 m) from its last point it has arrived
@@ -257,6 +276,18 @@ BOT_CAR_GUNS = {				# units its guns are above its position, degrees they turn u
 BOT_CAR_LEAD = 0.1				# seconds ahead of a vehicle it aims
 BOT_CAR_RANGE = 20.0			# units (200 m) it shoots at enemies on foot, and at vehicles enemy players drive
 BOT_CAR_BLIND = 20000			# ms it leaves a target alone that its fire didn't hurt
+# The bots' boats, on maps with "boats" in MAPS: one a team, one way; it goes once its bots are ashore
+BOT_BOAT = "cb90h"				# the Combat Boat 90
+BOT_BOAT_SEATS = 7				# bots it brings: its passenger seats (the two gun seats stay free for players)
+BOT_BOAT_FILL_TIME = 40000		# ms after the team's first missing bot a boat leaves with fewer
+BOT_BOAT_FIRST_ORDER = 2000		# ms from a boat's making to its driver's first order
+BOT_BOAT_NEXT = 6.0				# units (60 m) from a point it gets its next one
+BOT_BOAT_THERE = 10.0			# units (100 m) from its last point it has landed once it stands
+BOT_BOAT_STOPPED = 3000			# ms without covering BOT_BOAT_MOVED before it stands
+BOT_BOAT_MOVED = 0.3			# units (3 m)
+BOT_BOAT_EMPTY = 10000			# ms after its last bot got out before it goes, if no player is in it
+BOT_BOAT_LATE = 180000			# ms after which a boat that hasn't landed is given up
+BOT_BOAT_AGAIN = 30000			# ms after a lost boat before the next one
 BOT_EQUIPMENT = "Minimal"		# the bots' basic kit (Soldier/CharacterTemplates.xml): knife and M1911; they also get a random rifle and armour, and maybe a launcher
 BOT_PILOT_ARMOUR = "BodyArmor"	# shuttle pilots wear heavy armour
 BOT_RIFLES = ( "G36", "M4A1", "M4Carbine", "SopModM4", "G3A3", "HK53", "AK47", "AK74", "AK74SU", "A-91", "Type95",
@@ -268,6 +299,9 @@ BOT_LAUNCHERS = ( "INF_RPG7_Launcher", "INF_RPG18_Launcher", "INF_AT4CS_Launcher
 BOT_STINGER_CHANCE = 1.0 / 12	# chance a fighting bot gets a Stinger instead (never both), each time it spawns
 BOT_STINGER = "INF_Stinger_Launcher"	# its rocket file carries the payload's damage, or bots never fire it
 BOT_STINGER_LOCK = 30.0			# units (300 m): how near an aircraft flown by an enemy player must be for a bot holding a Stinger to lock on to it
+BOT_STINGER_LOCK_TIME = 2000	# ms it must have been in view for that, no hill in between
+BOT_STINGER_FLARE = 10.0		# units (100 m): a flare this near the aircraft breaks the lock
+BOT_STINGER_FLARE_TIME = 3000	# ms each flare does that for
 BOT_STINGER_AGAIN = 2000		# ms from a bot's missile until it gets its next one, to reload
 BOT_SNIPER_CHANCE = 0.09		# chance a fighting bot is a sniper for that life (about 1 per team of 11), each time it spawns
 BOT_SNIPER_TYPE = "KingOfTheHill_Sniper"	# the snipers' and Stinger bots' AI file (Bots/Bot_<type>.xml): Bot_KingOfTheHill.xml that sees further
@@ -340,19 +374,23 @@ def LoadSettings() :
 #   "botspawn" : { team id : [ (x, z), ... ] } open ground where the team's bots are made at its base
 #   "padside" : { team id : (first, later) } compass bearings of the side of its shuttle the team's bots wait on:
 #            first on the pad's own spot, later back from a trip
+#   "boats" : { team id : [ (x, z), ... ] } a team whose bots come by boat, not by helicopter: where the boat
+#            is made, then the points it drives by, the last one at its beach, where its "walkin" points start
+#   "sea" : ground lower than this (units) is under deep water: bots drown there, so they get no spots across it
 #   "name" : the map's display name, from its XML
 #
 MAPS = {
 	# "Siberia_Example" : { "zone" : (199417.0, 293443.0), "name" : "Example" },
 	"Siberia_RiverDelta" : { "zone" : (188538.0, 295659.0), "radius" : 67.0, "padside" : { 1 : (10.0, 15.0) }, "name" : "River Delta" },	# River Delta
 	"Siberia_Conquest_CoastArea02" : { "zone" : (528732.0, 137056.0), "radius" : 42.0, "drop" : { 2 : 45.0 }, "walkin" : { 3 : [ (528724.0, 137027.0) ] }, "padside" : { 2 : (100.0, 80.0) }, "name" : "Fastlane" },	# Fastlane
-	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0, "padside" : { 2 : (10.0, 355.0) }, "name" : "Carpathian Mountains" },	# Carpathian Mountains
+	"Siberia_CarpathianMountains" : { "zone" : (24968.0, 48082.0), "radius" : 50.0, "padside" : { 2 : (10.0, 355.0) }, "padwait" : { 1 : (25023.7, 47946.1) }, "name" : "Carpathian Mountains" },	# Carpathian Mountains
 	"Siberia_Winterspring" : { "zone" : (17583.0, 49231.0), "radius" : 51.0, "flight" : { 2 : (17696.0, 49228.0) }, "botspawn" : { 3 : [ (17640.2, 49317.1), (17642.2, 49318.6), (17653.7, 49309.6) ] }, "padside" : { 1 : (145.0, 125.0), 2 : (280.0, 355.0) }, "name" : "Winterspring" },	# Winterspring
-	"siberia_cyl_power" : { "zone" : (146376.0, 200616.0), "radius" : 36.0, "botspawn" : { 3 : [ (146305.5, 200638.3), (146307.5, 200636.8), (146306.0, 200630.8) ] }, "padside" : { 2 : (280.0, 225.0) }, "name" : "Power" },	# Power
+	"siberia_cyl_power" : { "zone" : (146376.0, 200616.0), "radius" : 36.0, "botspawn" : { 3 : [ (146305.5, 200638.3), (146307.5, 200636.8), (146306.0, 200630.8) ] }, "home" : { 1 : (146346.0, 200790.0) }, "padside" : { 2 : (280.0, 225.0) }, "padwait" : { 1 : (146365.9, 200767.9) }, "name" : "Power" },	# Power
 	"Siberia_bone_03" : { "zone" : (207268.0, 274631.0), "radius" : 64.0, "flight" : { 1 : (207303.4, 274691.0) }, "botspawn" : { 3 : [ (207261.5, 274707.3), (207261.0, 274709.8), (207256.5, 274708.3) ] }, "padside" : { 1 : (190.0, 225.0), 2 : (100.0, 150.0) }, "name" : "K-Town" },	# K-Town
-	"siberia_cyl_snow" : { "zone" : (32495.0, 49359.0), "radius" : 43.0, "botspawn" : { 3 : [ (32434.6, 49386.1), (32432.1, 49390.1), (32430.1, 49377.1) ] }, "padside" : { 2 : (50.0, 125.0) }, "name" : "Snow" },	# Snow
+	"siberia_cyl_snow" : { "zone" : (32495.0, 49359.0), "radius" : 43.0, "botspawn" : { 3 : [ (32434.6, 49386.1), (32432.1, 49390.1), (32430.1, 49377.1) ] }, "padside" : { 2 : (50.0, 125.0) }, "home" : { 1 : (32510.0, 49264.0) }, "padwait" : { 1 : (32473.7, 49265.2) }, "name" : "Snow" },	# Snow
 	"Siberia_al-shedin" : { "zone" : (181836.0, 282819.0), "radius" : 30.0, "flight" : { 1 : (181858.0, 282811.0) }, "padside" : { 1 : (145.0, 80.0), 2 : (145.0, 20.0) }, "name" : "Al-Shedin" },	# Al-Shedin
 	"Siberia_allpass" : { "zone" : (11248.0, 11552.0), "radius" : 40.0, "spawn" : { 3 : (180.0, [ (11240.0, 11460.0), (11243.0, 11462.0), (11246.0, 11461.0), (11250.0, 11461.0), (11253.0, 11462.0), (11256.0, 11460.0) ]) }, "walkin" : { 3 : [ (11248.0, 11480.0), (11248.0, 11515.0) ] }, "name" : "Allpass" },	# Allpass
+	"Siberia_deadisland" : { "zone" : (100246.0, 276543.0), "radius" : 30.0, "sea" : 39.87, "botspawn" : { 3 : [ (100192.0, 276493.0), (100194.5, 276495.5), (100196.5, 276497.5) ] }, "boats" : { 1 : [ (100352.0, 276605.0), (100304.0, 276592.0), (100255.0, 276578.0) ], 2 : [ (100114.0, 276595.0), (100205.0, 276539.0) ] }, "walkin" : { 1 : [ (100244.5, 276578.0), (100246.5, 276574.0) ], 2 : [ (100205.0, 276530.0), (100217.5, 276531.5) ], 3 : [ (100211.0, 276510.0), (100221.0, 276517.0) ] }, "name" : "Dead Island" },	# Dead Island
 }
 
 
@@ -362,6 +400,7 @@ MAPS = {
 ZONE_MARKER_KIND = 1			# "Zone"
 HOT_ZONE_MARKER_KIND = 10		# "Hot Zone"; the HUD takes the Hot Zone from its team's marker when it has one
 DRILL_MARKER_KIND = 12			# Waypoint_Engineer, restyled as "Drill"
+BASE_MARKER_KIND = 11			# Waypoint_Medic, restyled as "Base"
 
 
 #
@@ -426,6 +465,16 @@ def BotSpawnSpots(mapname, tid) :
 	return MAPS.get(mapname, {}).get("botspawn", {}).get(tid, [])
 
 
+def BoatRoute(mapname, tid) :
+	# where the team's boat is made and the points it drives by on this map (MAPS "boats"), or []
+	return MAPS.get(mapname, {}).get("boats", {}).get(tid, [])
+
+
+def SeaLevel(mapname) :
+	# ground lower than this is under deep water (MAPS "sea"), or None on a map where that doesn't matter
+	return MAPS.get(mapname, {}).get("sea")
+
+
 def WalkInPoints(mapname, tid) :
 	# the points a bot of the team walking in from its base goes by on this map, in order
 	return MAPS.get(mapname, {}).get("walkin", {}).get(tid, [])
@@ -434,6 +483,16 @@ def WalkInPoints(mapname, tid) :
 def ShuttleWaypoint(mapname, tid) :
 	# (x, z) the team's shuttle flies by to and from the Zone on this map, or None
 	return MAPS.get(mapname, {}).get("flight", {}).get(tid)
+
+
+def HomeWaypoint(mapname, tid) :
+	# the same on its way home to its pad (MAPS "home", else "flight")
+	return MAPS.get(mapname, {}).get("home", {}).get(tid) or ShuttleWaypoint(mapname, tid)
+
+
+def PadWaitSpot(mapname, tid) :
+	# (x, z) the middle of the area the team's bots wait in beside its pad (MAPS "padwait"), or None to work it out
+	return MAPS.get(mapname, {}).get("padwait", {}).get(tid)
 
 
 def ShuttleDropBearing(mapname, tid) :
