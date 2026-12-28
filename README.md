@@ -17,6 +17,7 @@ Three teams fight over the Zone in the middle of the map.
 - When a player has driven an armoured vehicle for 30 seconds, each enemy team without an armoured car sends one at once, with a gun that can hurt that vehicle. On some maps a team has none that can hurt a tank. A team that lost its car waits 2 minutes before it answers again.
 - Now and then an AI attack helicopter, Blue's AH-64 or Red's Mi-24, flies passes over the Hot Zone for about 2 minutes. It shoots the same targets.
 - On Dead Island there are no AI helicopters: Blue and Red bots come ashore in Combat Boat 90s, seven at a time. Players can take the free gun seats at the base and ride along.
+- Any player can lead up to 3 of their team's bots with the gesture menu (see Controls). They follow you, also into vehicles (not big trucks), and shoot enemies within 200 m. When you die, or get more than 300 m away, they go back to the team.
 - Players can build sandbags, tank traps, dugouts, a watchtower, a ramp and TOW/Stinger stands.
 - Each team can build one drill in the Zone. Fill it with tools from a toolkit truck (M977 HEMMT or Fuchs), up to 3 loads, then start it: while it runs it pulls the Hot Zone towards it, and enemy bots attack it. A truck reloads at your base.
 
@@ -80,6 +81,8 @@ Points to win are the capture limit, 50 by default. The web admin can change it,
 - `]` opens the build menu. Pick a piece to see it see-through where you look, then press **U** to buy it or **Esc** to cancel.
 - In the build menu, **Start drill** starts your team's drill when you're within 15 m of it. **Undo** removes your last piece and refunds it.
 - In a transport helicopter or plane (C-130, An-72 or Y-7H), or a big truck, `]` drops the bots riding with you. From a moving truck they get out once you stop. Land or park at your base to pick bots up.
+- Gesture menu, Offensive, **Follow me!**: the nearest free bot within 50 m joins your squad. One bot each time, up to 3.
+- Gesture menu, Military: **Continue!** lets your squad go, **Cease Fire!** and **Open fire!** stop and start their shooting.
 
 ## Changes outside King Of The Hill
 

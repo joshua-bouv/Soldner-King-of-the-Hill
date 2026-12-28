@@ -309,6 +309,20 @@ BOT_SNIPER_RIFLES = ( "SVD", "PSG1", "SSG3000", "SV98", "walther_2000" )	# a sni
 BOT_TYPE = "KingOfTheHill"		# the bots' AI file (Bots/Bot_<BOT_TYPE>.xml): the game's "Soldier" without the slow patrol walk
 BOT_PILOT_TYPE = "KingOfTheHillPilot"	# the pilots' AI file: the same, but they don't attack from a vehicle, so they keep flying their orders
 
+# Player squads ("fireteam" in the code)
+FIRETEAM_SIZE = 3				# bots a player can lead
+FIRETEAM_CALL_RANGE = 5.0		# units (50 m): how near a bot must be to be called
+FIRETEAM_LOST_RANGE = 30.0		# units (300 m): a bot further than this from its leader
+FIRETEAM_LOST_TIME = 10000		# ms for this long is let go
+FIRETEAM_FIGHT_RANGE = 20.0		# units (200 m): a squad's bot only shoots while an enemy is this near
+FIRETEAM_CLEAR_RANGE = 10.0		# units (100 m) from a helicopter about to be removed with its leader in it
+FIRETEAM_HALT = 0.1				# units (1 m) in a second: a car slower than this has stopped
+# gestures: (group key - 0x40) << 8 | (gesture key - 0x40)
+FIRETEAM_FOLLOW = 0x0f06		# Offensive, Follow me!
+FIRETEAM_LET_GO = 0x0d03		# Military, Continue!
+FIRETEAM_CEASE_FIRE = 0x0d18	# Military, Cease Fire!
+FIRETEAM_OPEN_FIRE = 0x0d19		# Military, Open fire!
+
 # Settings a server owner can change in SETTINGS_FILE (section [KingOfTheHill]), read by the server at each
 # round start; a missing file, key or bad value leaves the value above.
 SETTINGS_FILE = "$0/bin/Config/kingofthehill.ini"

@@ -1,7 +1,7 @@
 <!--Item XML file. King Of The Hill bots: Bot_Soldier.xml with the fast patrol and check behaviours at every alarm level-->
 <XML>
 	<SituationAnalzer
-		sType="Soldier"
+		sType="Team"
 	/>
 	<VISUAL
 		fViewCone="1.57"
@@ -88,7 +88,7 @@
 		<Mask0
 			sBehaviourName="Attack"
 			sTargetMask0="!Attack|+all"
-			sSituationMask0="+all"
+			sSituationMask0="+all|-CeaseFire"
 		/>
 		<Mask1
 			sBehaviourName="follow"
@@ -111,23 +111,29 @@
 			sTargetMask0="+all"
 			sSituationMask0="!InsideVehicle|+all"
 		/>
+		<!-- a bot in a player's squad follows its leader -->
 		<Mask5
+			sBehaviourName="follow"
+			sTargetMask0="!Friend|+all|-HoldPosition"
+			sSituationMask0="+all"
+		/>
+		<Mask6
 			sBehaviourName="Check"
 			sTargetMask0="!Interest|+all"
 			SSituationMask0="+all"
 		/>
 		<!-- hold on a commander's MoveTo, as in Bot_Team.xml -->
-		<Mask6
+		<Mask7
 			sBehaviourName="hold"
 			sTargetMask0="!HoldPosition|+all"
 			sSituationMask0="+all"
 		/>
-		<Mask7
+		<Mask8
 			sBehaviourName="follow"
 			sTargetMask0="!Friend|+all"
 			sSituationMask0="+all"
 		/>
-		<Mask8
+		<Mask9
 			sBehaviourName="hide"
 			sTargetMask0="+all"
 			sSituationMask0="!UnderFire|+all"

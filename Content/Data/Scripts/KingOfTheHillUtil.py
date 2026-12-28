@@ -1,6 +1,6 @@
 import math, random, struct
 import sgp, Net, MsgSys, Item, ODB, default, DI, Property, Common
-import GamePlay, GameUnitSoldier, GameUnits, GameUnitVehicle, GameUnitBotAI
+import GamePlay, GameUnitSoldier, GameUnits, GameUnitVehicle, GameUnitBotAI, Message
 from default import LOG
 from Common import Vector3, TupleToVector3
 import KingOfTheHillNames
@@ -219,6 +219,16 @@ def MakeEnterOrder(ownergm, vpid) :
 def MakeLeaveOrder(ownergm, vpid) :
 	# a script Leave order (type 2, data = the vehicle)
 	return MakeOrder(2, vpid, 0, ownergm, ownergm)
+
+
+def TellFollow(soldierpid, leaderpid) :
+	# the bot follows that soldier, dropping its orders; 0: nobody any more
+	Message.Create(0x28, 0, Property.CAccess(soldierpid).BotID, 0, 1, leaderpid)
+
+
+def TellFire(soldierpid, fire) :
+	# the bot may shoot, or stops shooting even when shot at
+	Message.Create(fire and 0x2a or 0x29, 0, Property.CAccess(soldierpid).BotID)
 
 
 def MapReach(c) :

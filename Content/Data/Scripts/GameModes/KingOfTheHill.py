@@ -25,7 +25,8 @@ from KingOfTheHillZone import (HOLD_TIME, DROP_CASH, DROP_SURVIVE_CASH, DROP_SUR
 	BOT_STINGER_AGAIN, BOT_STINGER_LOCK_TIME, BOT_STINGER_FLARE, BOT_STINGER_FLARE_TIME, BOT_PAD_CLEAR, BOT_PAD_HOLD, BOT_PAD_ABANDONED, BOT_PAD_PLAYER,
 	BOT_CARS, BOT_CAR_MAPS, BOT_CAR_HEAVY, BOT_CAR_NO_HEAVY, BOT_CAR_ARMOUR, BOT_CAR_ANSWER, BOT_CAR_REST, BOT_CAR_DRIVER, BOT_CAR_BLIND, BOT_CAR_FIRST, BOT_CAR_AGAIN, BOT_CAR_NEXT, BOT_CAR_PAST, BOT_CAR_THERE, BOT_CAR_AWAY, BOT_CAR_ORDER_AGAIN, BOT_CAR_STUCK, BOT_CAR_WAIT, BOT_CAR_UNSEEN, BOT_CAR_GUNS, BOT_CAR_RANGE, BOT_CAR_LEAD,
 	BOT_BOAT, BOT_BOAT_SEATS, BOT_BOAT_FILL_TIME, BOT_BOAT_FIRST_ORDER, BOT_BOAT_NEXT, BOT_BOAT_THERE, BOT_BOAT_STOPPED, BOT_BOAT_MOVED, BOT_BOAT_EMPTY, BOT_BOAT_LATE, BOT_BOAT_AGAIN,
-	ZONE_MARKER_KIND, HOT_ZONE_MARKER_KIND, DRILL_MARKER_KIND, BASE_MARKER_KIND)
+	ZONE_MARKER_KIND, HOT_ZONE_MARKER_KIND, DRILL_MARKER_KIND, BASE_MARKER_KIND,
+	FIRETEAM_SIZE, FIRETEAM_CALL_RANGE, FIRETEAM_LOST_RANGE, FIRETEAM_LOST_TIME, FIRETEAM_FIGHT_RANGE, FIRETEAM_CLEAR_RANGE, FIRETEAM_HALT, FIRETEAM_FOLLOW, FIRETEAM_LET_GO, FIRETEAM_CEASE_FIRE, FIRETEAM_OPEN_FIRE)
 from KingOfTheHillRoads import CAR_ROUTES
 from KingOfTheHillGround import Ground
 from BaseGameMode import *
@@ -200,6 +201,9 @@ class KingOfTheHill (TeamGameMode) :
 		self.leaving = {}			# bot game main -> when it left for good
 		self.slotstats = {}			# (team id, bot slot) -> (score, kills, deaths) not yet given to a bot
 		self.lastasleep = 0			# last time every bot was asleep
+		self.fireteams = {}			# player's game main -> their squad: soldier, team, bots, holding fire
+		self.followers = {}			# bot game main in a squad -> leader, soldier, state
+		self.gestures = {}			# player's game main -> (soldier, its count of gestures)
 		self.trucks = {}			# truck a player drives or bots are in -> [its position, when it last moved] (ParkedTick)
 		self.patrol = {}			# Zone bot game main -> its patrol order (PatrolTick)
 		self.ground = None			# the fences on this map (PatrolOrder)
@@ -1334,6 +1338,7 @@ class KingOfTheHill (TeamGameMode) :
 		except Exception, e :
 			LOG("KingOfTheHill: removing bot %x raised %s" % (gmpid, e))
 		self.CancelBoarding(gmpid)
+		self.LeaveFireteam(gmpid)
 		for d in (self.bots, self.botteam, self.botslot, self.basewait, self.waitspots, self.riders, self.dropping, self.leaving, self.patrol, self.jobs, self.botsquad, self.stingerbots) :
 			d.pop(gmpid, None)
 
@@ -1342,6 +1347,7 @@ class KingOfTheHill (TeamGameMode) :
 		# a living bot is killed; LeavingTick removes it after BOT_LEAVE_DELAY
 		self.leaving[gmpid] = gametime
 		self.CancelBoarding(gmpid)
+		self.LeaveFireteam(gmpid)
 		for d in (self.basewait, self.waitspots, self.riders, self.dropping) :
 			d.pop(gmpid, None)
 		gm = Property.CAccess(gmpid)
@@ -1362,6 +1368,10 @@ class KingOfTheHill (TeamGameMode) :
 		if self.leaving.has_key(gmpid) :
 			return
 		if self.bots.has_key(gmpid) :
+			leader = self.LeaveFireteam(gmpid)
+			if leader :
+				Common.SendMessage(leader, "%s is dead (%d in your squad)" % (GamePlay.GetPlayerName(gmpid), len(self.fireteams[leader]["bots"])))
+				LOG("KingOfTheHill: bot '%s' %x of %s's squad is dead" % (GamePlay.GetPlayerName(gmpid), gmpid, GamePlay.GetPlayerName(leader)))
 			self.CancelBoarding(gmpid)
 			for d in (self.basewait, self.waitspots, self.riders, self.dropping) :
 				d.pop(gmpid, None)
@@ -1388,6 +1398,7 @@ class KingOfTheHill (TeamGameMode) :
 		self.CarTick(gametime)
 		self.BoatTick(gametime)
 		self.PatrolTick(gametime)
+		self.FireteamTick(gametime)
 
 
 	def BotsAwake(self, gametime) :
@@ -1796,6 +1807,8 @@ class KingOfTheHill (TeamGameMode) :
 				for gmpid in called :
 					self.CancelBoarding(gmpid)
 			return False
+		if self.ClearFollowers(vpid) :
+			return False
 		if self.calledoff.has_key(vpid) :
 			if default.CurrentTime() - self.calledoff[vpid] < BOT_BOARD_CLEAR :
 				return False
@@ -1917,8 +1930,8 @@ class KingOfTheHill (TeamGameMode) :
 
 
 	def PatrolSoldier(self, gmpid) :
-		# a Zone bot's soldier if it's alive, on foot and not waiting, boarding, riding or dropping; else 0
-		if self.basewait.has_key(gmpid) or self.boarding.has_key(gmpid) or self.riders.has_key(gmpid) or self.dropping.has_key(gmpid) or self.leaving.has_key(gmpid) :
+		# a Zone bot's soldier if it's alive, on foot and not waiting, boarding, riding, dropping or in a player's squad; else 0
+		if self.followers.has_key(gmpid) or self.basewait.has_key(gmpid) or self.boarding.has_key(gmpid) or self.riders.has_key(gmpid) or self.dropping.has_key(gmpid) or self.leaving.has_key(gmpid) :
 			return 0
 		gm = Property.CAccess(gmpid)
 		sp = gm and gm.soldierunit
@@ -3603,7 +3616,7 @@ class KingOfTheHill (TeamGameMode) :
 		Common.SendMessage(gmpid, (moving and "%d bots get out once you stop" or "Dropping %d bots") % len(bots))
 
 
-	def DropBots(self, gmpids, gametime) :
+	def DropBots(self, gmpids, gametime, halt = False) :
 		# one a second; from high enough, they open their chutes after a short fall
 		for i, gmpid in enumerate(gmpids) :
 			self.riders.pop(gmpid, None)
@@ -3614,6 +3627,8 @@ class KingOfTheHill (TeamGameMode) :
 				if self.trucks.has_key(vpid) :
 					start = max(gametime, self.trucks[vpid][1] + BOT_TRUCK_STOPPED)
 				self.dropping[gmpid] = { "vehicle" : vpid, "at" : start + i * 1000, "stage" : "due" }
+				if halt and DI.getFCC(vpid) != DI.T_FLYER :
+					self.dropping[gmpid]["halt"] = None
 
 
 	def DropTick(self, gametime) :
@@ -3624,7 +3639,7 @@ class KingOfTheHill (TeamGameMode) :
 				del self.dropping[gmpid]
 				continue
 			if d["stage"] == "due" :
-				if gametime < d["at"] :
+				if gametime < d["at"] or d.has_key("halt") and self.Rolling(d, gametime) :
 					continue
 				try :
 					hx, hy, hz = GameUnits.GetExitPosition(d["vehicle"])
@@ -3648,14 +3663,212 @@ class KingOfTheHill (TeamGameMode) :
 					self.WaitAgain(gmpid, sp, gametime)
 
 
+	def Rolling(self, d, gametime) :
+		# whether the car a bot is to get out of has covered FIRETEAM_HALT in the last second
+		if not MsgSys.PropertyExists(d["vehicle"]) :
+			return False
+		pos, h = Property.CAccess(d["vehicle"]).Position, d["halt"]
+		if h and math.hypot(pos.x - h[0], pos.z - h[1]) < FIRETEAM_HALT :
+			return gametime - h[2] < 1000
+		d["halt"] = (pos.x, pos.z, gametime)
+		return True
+
+
 	def WaitAgain(self, gmpid, sp, gametime) :
 		# a bot out of its helicopter at its own base waits for the next one; anywhere else it is a Zone bot
+		if self.followers.has_key(gmpid) :
+			return
 		team = self.TeamByID(self.botteam.get(gmpid))
 		base = team and self.ShuttlePad(team) and self.BaseCentre(team)
 		pos = Util.UnitPosition(sp)
 		if base and pos and math.hypot(pos.x - base.x, pos.z - base.z) <= BOT_BASE_RADIUS :
 			self.basewait[gmpid] = gametime
 			LOG("KingOfTheHill: bot '%s' %x got out at its base; it waits for a helicopter again" % (GamePlay.GetPlayerName(gmpid), gmpid))
+
+
+	#
+	# Player squads ("fireteam" in the code): bots that follow a player
+	#
+
+	def FireteamTick(self, gametime) :
+		players = dict(self.Humans(None, True))
+		for gmpid, f in list(self.fireteams.items()) :
+			gm = players.get(gmpid)
+			if not gm or gm.soldierunit != f["soldier"] or gm.team != f["team"] :
+				self.EndFireteam(gmpid, gametime, "its player died or left")
+		for gmpid in self.gestures.keys() :
+			if not players.has_key(gmpid) :
+				del self.gestures[gmpid]
+		for gmpid, gm in players.items() :
+			so = Property.CAccess(gm.soldierunit)
+			seen = (gm.soldierunit, so.GestureTrigger)
+			last = self.gestures.get(gmpid)
+			self.gestures[gmpid] = seen
+			if last and last != seen and last[0] == seen[0] :
+				self.Gesture(gmpid, gm, so.Gesture, gametime)
+		soldiers = self.followers and self.SoldiersByTeam() or {}
+		for gmpid in list(self.followers.keys()) :
+			self.FollowerStep(gmpid, soldiers, gametime)
+
+
+	def SoldiersByTeam(self) :
+		# team pid -> where its living soldiers are, players and bots, also those in vehicles
+		found = {}
+		for gmpid in MsgSys.GetPropertyList(Common.folders.GameTickers) :
+			gm = DI.getFCC(gmpid) == DI.T_GAMEMAIN and Property.CAccess(gmpid)
+			pos = gm and KingOfTheHillZone.LivingSoldierPosition(gm)
+			if gm and pos is not None :
+				pos = Util.UnitPosition(gm.soldierunit)
+			if gm and pos is not None :
+				found.setdefault(gm.team, []).append((pos.x, pos.z))
+		return found
+
+
+	def Gesture(self, gmpid, gm, gesture, gametime) :
+		f = self.fireteams.get(gmpid)
+		if gesture == FIRETEAM_FOLLOW :
+			self.JoinFireteam(gmpid, gm, gametime)
+		elif f and gesture == FIRETEAM_LET_GO :
+			self.EndFireteam(gmpid, gametime, "its player let it go")
+		elif f and gesture in (FIRETEAM_CEASE_FIRE, FIRETEAM_OPEN_FIRE) :
+			f["holdfire"] = gesture == FIRETEAM_CEASE_FIRE
+			LOG("KingOfTheHill: %s's squad %s" % (GamePlay.GetPlayerName(gmpid), f["holdfire"] and "ceases fire" or "opens fire"))
+
+
+	def JoinFireteam(self, gmpid, gm, gametime) :
+		# the nearest free bot of the team: alive, on foot, not boarding, riding or dropping, in nobody's squad
+		f = self.fireteams.get(gmpid)
+		if f and len(f["bots"]) >= FIRETEAM_SIZE :
+			Common.SendMessage(gmpid, "Your squad is full (%d bots)" % len(f["bots"]))
+			return
+		here = Util.UnitPosition(gm.soldierunit)
+		team = [ t for t in self.teams if t.pid == gm.team ]
+		best = None
+		for g in here is not None and team and self.TeamBots(team[0]) or [] :
+			if self.followers.has_key(g) or self.boarding.has_key(g) or self.riders.has_key(g) or self.dropping.has_key(g) :
+				continue
+			bot = Property.CAccess(g)
+			sp = bot and bot.soldierunit
+			if not sp or not MsgSys.PropertyExists(sp) or GameUnitSoldier.IsDead(sp) or GameUnitSoldier.CurrentVehicle(sp) :
+				continue
+			pos = Util.SoldierPosition(sp)
+			d = pos is not None and math.hypot(pos.x - here.x, pos.z - here.z)
+			if pos is not None and d <= FIRETEAM_CALL_RANGE and (not best or d < best[0]) :
+				best = (d, g, sp)
+		if not best :
+			Common.SendMessage(gmpid, "No free bot within %d m" % (FIRETEAM_CALL_RANGE * 10))
+			return
+		d, g, sp = best
+		if not f :
+			f = self.fireteams[gmpid] = { "soldier" : gm.soldierunit, "team" : gm.team, "bots" : [], "holdfire" : False }
+		f["bots"].append(g)
+		self.followers[g] = { "leader" : gmpid, "soldier" : sp, "since" : gametime, "told" : False, "fire" : True, "vehicle" : 0, "flyer" : False, "far" : 0 }
+		for q in (self.basewait, self.waitspots, self.patrol, self.jobs) :
+			q.pop(g, None)
+		Common.SendMessage(gmpid, "%s joins you (%d of %d)" % (GamePlay.GetPlayerName(g), len(f["bots"]), FIRETEAM_SIZE))
+		LOG("KingOfTheHill: bot '%s' %x joins %s's squad from %d m (%d of %d)" % (GamePlay.GetPlayerName(g), g, GamePlay.GetPlayerName(gmpid), d * 10, len(f["bots"]), FIRETEAM_SIZE))
+
+
+	def FollowerStep(self, gmpid, soldiers, gametime) :
+		m = self.followers[gmpid]
+		f = self.fireteams[m["leader"]]
+		sp = m["soldier"]
+		if not MsgSys.PropertyExists(sp) or GameUnitSoldier.IsDead(sp) :
+			return
+		if not m["told"] and gametime > m["since"] and self.BotsAwake(gametime) :
+			m["told"] = True
+			Util.TellFollow(sp, f["soldier"])
+		pos, lead = Util.UnitPosition(sp), Util.UnitPosition(f["soldier"])
+		if m["told"] and pos is not None :
+			fire = False
+			for team, spots in not f["holdfire"] and soldiers.items() or [] :
+				if team != f["team"] and [ 1 for x, z in spots if math.hypot(x - pos.x, z - pos.z) <= FIRETEAM_FIGHT_RANGE ] :
+					fire = True
+			if fire != m["fire"] :
+				m["fire"] = fire
+				Util.TellFire(sp, fire)
+		vpid = GameUnitSoldier.CurrentVehicle(sp)
+		if vpid != m["vehicle"] :
+			LOG("KingOfTheHill: bot '%s' %x of %s's squad %s vehicle %x" % (GamePlay.GetPlayerName(gmpid), gmpid, GamePlay.GetPlayerName(m["leader"]), vpid and "is in" or "is out of", vpid or m["vehicle"]))
+			if not vpid and not self.dropping.has_key(gmpid) :
+				self.unlocking[m["vehicle"]] = True
+				if m["flyer"] and pos is not None and pos.y - sgp.HeightAt(pos.x, pos.z) > BOT_CHUTE_FALL :
+					self.dropping[gmpid] = { "vehicle" : m["vehicle"], "at" : gametime, "stage" : "falling", "y" : pos.y }
+			m["vehicle"], m["flyer"] = vpid, bool(vpid) and DI.getFCC(vpid) == DI.T_FLYER
+		if pos is None or lead is None or math.hypot(pos.x - lead.x, pos.z - lead.z) <= FIRETEAM_LOST_RANGE :
+			m["far"] = 0
+		elif not m["far"] :
+			m["far"] = gametime
+		elif gametime - m["far"] >= FIRETEAM_LOST_TIME :
+			leader = m["leader"]
+			self.LetGo([gmpid], gametime)
+			Common.SendMessage(leader, "%s is too far off and leaves your squad" % GamePlay.GetPlayerName(gmpid))
+
+
+	def LetGo(self, gmpids, gametime) :
+		# these bots go back to the team; those in a vehicle get out
+		aboard = []
+		for gmpid in gmpids :
+			m = self.followers[gmpid]
+			self.LeaveFireteam(gmpid)
+			sp = m["soldier"]
+			if not MsgSys.PropertyExists(sp) or GameUnitSoldier.IsDead(sp) :
+				continue
+			if m["told"] :
+				Util.TellFollow(sp, 0)
+				if not m["fire"] :
+					Util.TellFire(sp, True)
+			if GameUnitSoldier.CurrentVehicle(sp) :
+				aboard.append(gmpid)
+			elif not self.dropping.has_key(gmpid) :
+				self.WaitAgain(gmpid, sp, gametime)
+			LOG("KingOfTheHill: bot '%s' %x is let go" % (GamePlay.GetPlayerName(gmpid), gmpid))
+		self.DropBots(aboard, gametime, True)
+
+
+	def EndFireteam(self, gmpid, gametime, why) :
+		f = self.fireteams[gmpid]
+		if f["bots"] :
+			LOG("KingOfTheHill: %x's squad of %d ends (%s)" % (gmpid, len(f["bots"]), why))
+			self.LetGo(list(f["bots"]), gametime)
+			if gmpid in self.cid2gm.values() :
+				Common.SendMessage(gmpid, "Your squad fights for the team again")
+		del self.fireteams[gmpid]
+
+
+	def LeaveFireteam(self, gmpid) :
+		# takes a bot out of its squad; returns its leader, or 0
+		m = self.followers.pop(gmpid, None)
+		if not m :
+			return 0
+		self.fireteams[m["leader"]]["bots"].remove(gmpid)
+		return m["leader"]
+
+
+	def ClearFollowers(self, vpid) :
+		# puts out a player in vpid whose squad is still on foot near it, and stops those bots; True if there were any
+		found = False
+		for f in self.fireteams.values() :
+			if GameUnitSoldier.CurrentVehicle(f["soldier"]) != vpid :
+				continue
+			c = Property.CAccess(vpid).Position
+			for g in f["bots"] :
+				sp = self.followers[g]["soldier"]
+				if not MsgSys.PropertyExists(sp) or GameUnitSoldier.IsDead(sp) or GameUnitSoldier.CurrentVehicle(sp) :
+					continue
+				pos = Util.SoldierPosition(sp)
+				if pos is not None and math.hypot(pos.x - c.x, pos.z - c.z) <= FIRETEAM_CLEAR_RANGE :
+					found = True
+					try :
+						Util.MakeLeaveOrder(g, vpid)
+					except Exception, e :
+						LOG("KingOfTheHill: bot %x Leave order raised %s" % (g, e))
+			if found :
+				GameUnitSoldier.Eject(f["soldier"])
+		if found :
+			LOG("KingOfTheHill: a player's squad is kept from getting into helicopter %x" % vpid)
+			self.calledoff[vpid] = default.CurrentTime()
+		return found
 
 
 	#
