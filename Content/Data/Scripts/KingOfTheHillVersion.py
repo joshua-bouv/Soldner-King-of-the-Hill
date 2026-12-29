@@ -27,4 +27,4 @@ def MarkTitle(name) :
 
 
 def JoinText(name) :
-	return "|info|^9This server runs King Of The Hill ^1v%s^9. You have ^1v%s^9.\n\nThe game may not work properly. You can get the mod on ModDB.\n\nJoin anyway?" % (ServerVersion(name), VERSION)
+	return "|info|^9This server runs King Of The Hill ^1v%s^9. You have ^1v%s^9.\n\nThe game may not work properly. You can get the mod on ModDB:\nhttps://www.moddb.com/mods/sldner-king-of-the-hill\n\nJoin anyway?" % (ServerVersion(name), VERSION)
