@@ -1,0 +1,204 @@
+<xml>
+	<SMXML	sname="CoverMoveSM" />
+	<SMXML	sname="CheckSM" />
+	<SMXML	sname="GuardSM" />
+	<SMXML	sname="AimSM" />
+	<SMXML	sname="AttackSM" />
+	<SMXML	sname="FollowSM" />
+	<SMXML	sname="FullAttackSM" />
+	<SMXML	sname="EnterVehicleSM" />
+	<SMXML	sname="UseItemComplexFollowSM" />
+	<SMXML	sname="UseItemComplexSM" />
+	<SMXML	sname="MoveSM" />
+	<SMXML	sname="HoldSM" />
+	<SMXML	sname="PatrolSM" />
+	<SMXML	sname="AttackMoveSM" />
+	<SMXML	sname="SearchAndHealSM" />
+	
+    	<SMTemplate
+        	sname="Weapon_Aim"
+        	sinitState="Wait"
+    	>
+        	<State
+            		sname="Wait"
+        	>
+            		<Transition
+                		sonMessage="Aim"
+                		snewState="Aiming"
+            		/>
+            		<Transition
+                		sonMessage="reset"
+                		snewState="reset"
+            		/>
+        	</State>
+        	<State
+            		sname="Aiming"
+        	>
+            		<Transition
+                		sonMessage="Stop"
+                		snewState="Wait"
+			/>
+			<Transition
+                		sonMessage="reset"
+                		snewState="reset"
+            		/>
+        	</State>
+        	<State
+            		sname="reset"
+        	>
+            		<Transition
+                		sonMessage="done"
+                		snewState="wait"
+            	/>
+            		<Transition
+                		sonMessage="Aim"
+                		snewState="Aiming"
+            		/>
+        	</State>
+    	</SMTemplate>
+
+   <SMTemplate
+        sname="useitem"
+        sinitState="useitem"
+    >
+      	<State
+            sname="useitem"
+        >
+            <Transition
+                sonMessage="itemLost"
+                snewState="failed"
+            />
+            <Transition
+                sonMessage="outofrange"
+                snewState="failed"
+            />
+            <Transition
+                sonMessage="itemused"
+                snewState="done"
+            />
+            <Transition
+                sonMessage="notuseable"
+                snewState="failed"
+            />
+            <Transition
+                sonMessage="inuse"
+                snewState="failed"
+            />
+            <Transition
+                sonMessage="itemLost"
+                snewState="failed"
+            />
+        </State>
+        <State sname="done"/>   
+        <State sname="failed"/>
+    </SMTemplate>
+
+   <SMTemplate
+        sname="stopuseitem"
+        sinitState="stopuseitem"
+    >
+      	<State
+            sname="stopuseitem"
+        >
+            <Transition
+                sonMessage="notPossibletoStopUsage"
+                snewState="failed"
+            />
+            <Transition
+                sonMessage="stoppedItemUsage"
+                snewState="done"
+            />
+        </State>
+        <State sname="done"/>   
+        <State sname="failed"/>
+    </SMTemplate>
+ 
+   <SMTemplate
+	sname="hidetask"
+	sinitState="init"
+   >
+     	<State
+		sname="init"
+        >
+        	<Transition
+	                sonMessage="done"
+	                snewState="search"
+		/>     		
+        </State>
+     	<State
+		sname="search"
+	>
+		<Transition
+			sonMessage="found"
+			snewState="move"
+		/>
+		<Transition
+			sonMessage="notfound"
+			snewState="nothingfound"
+		/>
+	</State>
+      	<State
+		sname="move"
+        >
+		<Transition
+			sonMessage="posreached"
+			snewState="hidden"
+		/>
+		<Transition
+			sonMessage="movefailed"
+			snewState="init"
+		/>
+	</State>
+	<state sname="hidden" />
+	<state sname="nothingfound" />
+    </SMTemplate>
+
+   <SMTemplate
+	sname="hide"
+	sinitState="init"
+   >
+     	<State
+		sname="init"
+        >
+        	<Transition
+	                sonMessage="done"
+	                snewState="check"
+		/>     		
+        </State>
+     	<State
+		sname="check"
+	>
+		<Transition
+			sonMessage="nothingtohide"
+			snewState="initmove"
+		/>
+		<Transition
+			sonMessage="hidden"
+			snewState="init"
+		/>
+	</State>
+      	<State
+		sname="initmove"
+        >
+		<Transition
+			sonMessage="done"
+			snewState="move"
+		/>
+	</State>
+      	<State
+		sname="move"
+        >
+		<Transition
+			sonMessage="posreached"
+			snewState="init"
+		/>
+		<Transition
+			sonMessage="movefailed"
+			snewState="initmove"
+		/>
+	</State>
+    </SMTemplate>
+
+	<!-- King of the Hill; must stay last -->
+	<SMXML	sname="KingOfTheHillGuardSM" />
+ </xml>

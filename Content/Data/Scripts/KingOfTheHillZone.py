@@ -195,6 +195,7 @@ BOT_SHUTTLE_SPEED = 1.3			# units a second (13 m/s): a shuttle's average speed f
 BOT_SHUTTLE_DROP_NEAR = 10.0	# units (100 m): passengers jump this close to the drop spot, slower than
 BOT_SHUTTLE_DROP_SPEED = 0.5	# units a second (5 m/s), and at least
 BOT_SHUTTLE_DROP_HEIGHT = 3.0	# units (30 m) up, so jumpers aren't hit at speed
+BOT_SHUTTLE_LANDINGS = ( (-5.0, 1.0), (-3.5, 1.0), (-6.5, 1.0), (-5.0, -1.0), (-5.0, 3.0) )	# where its bots come down: units on from the drop spot, and to the right along the flight
 BOT_SHUTTLE_FILL_TIME = 20000	# ms after the first passenger gets in before it takes off, if it isn't full first
 BOT_SHUTTLE_WAIT_TIME = 20000	# ms after the fill time it waits at most for bots still walking to it
 BOT_WAKE_TIME = 15000			# ms a human must have been about before any bot is given an order; orders given while bots sleep get lost
@@ -205,7 +206,7 @@ BOT_SHUTTLE_CLIMB_LIMIT = 5.0	# units (50 m): a flight is blocked where the grou
 BOT_SHUTTLE_CLIMB_DISTANCE = 10.0	# units (100 m) ahead of any point on it
 BOT_SHUTTLE_PATH_STEP = 1.0		# units (10 m) between the ground heights checked along a flight
 BOT_SHUTTLE_CORRIDOR = 2.0		# units (20 m): the same check on lines this far to each side
-BOT_SHUTTLE_ROUTE_TRIES = 20		# drop spots tried in its usual part of the Zone, then as many anywhere in it
+BOT_SHUTTLE_ROUTE_TRIES = 20		# drop spots tried in its usual part of the Zone, further round on that side, and anywhere in it: each
 BOT_SHUTTLE_VIA_NEAR = 5.0		# units (50 m): a shuttle this near its waypoint is sent on to its spot
 BOT_PAD_CLEAR = 3.0				# units (30 m) round its pad that must be free of vehicles before a shuttle lands or a new one is made
 BOT_PAD_HOLD = 20.0				# units (200 m) from the pad a shuttle circles until then
@@ -351,11 +352,24 @@ FIRETEAM_LOST_TIME = 10000		# ms for this long is let go
 FIRETEAM_FIGHT_RANGE = 20.0		# units (200 m): a squad's bot only shoots while an enemy is this near
 FIRETEAM_CLEAR_RANGE = 10.0		# units (100 m) from a helicopter about to be removed with its leader in it
 FIRETEAM_HALT = 0.1				# units (1 m) in a second: a car slower than this has stopped
+FIRETEAM_HOLD_RANGE = 1.5		# units (15 m): a bot holding its position goes back from further than this
+FIRETEAM_HOLD_BACK = 0.6		# units (6 m): how near it goes
+FIRETEAM_HOLD_TIME = 10000		# ms between move orders
+FIRETEAM_LOOK_STEP = 0.7		# units (7 m): how far it steps back to come forward the way its player looked
+FIRETEAM_LOOK_NEAR = 0.3		# units (3 m) from that point
+FIRETEAM_LOOK_TIME = 4000		# ms at most
+FIRETEAM_WAKE_TIME = (1000, 10000)	# ms after "open fire" or a kill, from and to: a bot that doesn't shoot is told that it sees its target
+FIRETEAM_WAKE_RANGE = 8.0		# units (80 m)
+FIRETEAM_WAKE_SHOT = 2000		# ms without a shot after that: it starts over
+FIRETEAM_WAKE_AGAIN = 4000		# ms until it is told again
+BOT_LOOK_TIME = 1500			# ms a bot that starts an attack looks for its enemy before it walks closer
+BOT_RELOAD_TIME = 6000		# ms after its last shot a bot may still be reloading
 # gestures: (group key - 0x40) << 8 | (gesture key - 0x40)
-FIRETEAM_FOLLOW = (0x0f06, 0x0d0a)		# Offensive, Follow me! and Military, Join me!
-FIRETEAM_LET_GO = 0x0d03		# Military, Continue!
-FIRETEAM_CEASE_FIRE = 0x0d18	# Military, Cease Fire!
-FIRETEAM_OPEN_FIRE = 0x0d19		# Military, Open fire!
+FIRETEAM_FOLLOW = (0x0f06, 0x0d0a, 0x0906, 0x0106)		# Offensive, Follow me!; Military, Join me!; AI Commands, Follow me; AI, Follow me
+FIRETEAM_LET_GO = 0x0d03								# Military, Continue!
+FIRETEAM_HOLD = (0x0408, 0x0908)						# Defensive, Hold Position!; AI Commands, Hold Position!
+FIRETEAM_CEASE_FIRE = (0x0d18, 0x0918, 0x0118)			# Military; AI Commands; AI
+FIRETEAM_OPEN_FIRE = (0x0d19, 0x090f, 0x010f)			# Military; AI Commands; AI
 
 # Settings a server owner can change in SETTINGS_FILE (section [KingOfTheHill]), read by the server at each
 # round start; a missing file, key or bad value leaves the value above.
@@ -474,6 +488,21 @@ def PackLeaderState(leadertid, holdvalue) :
 def UnpackLeaderState(value) :
 	# (leader team id, hold value); team 0 for no leader
 	return value // 32, value % 32
+
+
+#
+# A bot in a player's squad carries two fields of its game main that only human players use: teamchange_time =
+# its player's game main, 0 for none, and respawntimer_seconds = its place in the squad * 512 + 256 if the
+# squad holds fire + 128 if it holds its position + the bot's health.
+#
+
+def PackSquadState(place, holdfire, hold, health) :
+	return place * 512 + (holdfire and 256 or 0) + (hold and 128 or 0) + max(0, min(int(health), 100))
+
+
+def UnpackSquadState(value) :
+	# (place, holding fire, holding position, health)
+	return value // 512, value // 256 % 2, value // 128 % 2, value % 128
 
 
 def GroundPoint(x, z) :

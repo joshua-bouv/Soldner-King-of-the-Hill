@@ -1,0 +1,283 @@
+<xml>
+	<GestureGroups iGroupcount="18"/>
+
+	<Group0 sName="Offensive (Team only)" sKey="O" iCount="6">
+		<Gesture0 sName="Attack target" sKey="A"	sUpper="G_Attack_my_Target" 	sText="Attack my target!"     iType="2"	   iHold="19" sSound="voa"/>
+		<Gesture1 sName="Attack base"   sKey="b"	sUpper="G_Attack" 	            sText="Attack their base!"	  iType="2" sSound="vob"/>
+		<Gesture2 sName="Go Go Go" 	sKey="G"	sUpper="G_GoGoGo" 	            sText="Go Go Go!" 	          iType="1" sSound="vog"/>
+		<Gesture3 sName="Follow me" 	sKey="F"	sUpper="G_Follow" 	            sText="Follow me!" 	          iType="1" sSound="vof"/>
+		<Gesture4 sName="Take Flag" 	sKey="T"	sUpper="G_Get_Flag"		        sText="Get their flag!" 	  iType="2" sSound="vot"/>
+		<Gesture5 sName="Door"	        sKey="D"	sUpper="G_Get_Door"	            sText="Get the Door!"	      iType="2" sSound="vod"/>
+	</Group0>
+
+	<Group1 sName="Defensive (Team only)" sKey="D" iCount="8">
+		<Gesture0 sName="Cover me!" 	   sKey="C"	  sUpper="G_Cover_my_Move2" 	    sText="Cover me!" 	        iType="1" sSound="vdc"/>
+		<Gesture1 sName="Hold Position!"   sKey="H"	  sUpper="G_Freeze" 		    sText="Hold Position!" 	    iType="1" sSound="vdh"/>
+		<Gesture2 sName="Defend Base!" 	   sKey="D"	  sUpper="G_Guard_this_Point"       sText="Defend Base!"	    iType="2" sSound="vdd"/>
+		<Gesture3 sName="Take Cover!"	   sKey="T"	  sUpper="G_Take_Cover"	            sText="Take cover!"	        iType="1" sSound="vdt"/>
+		<Gesture4 sName="Fall Back!"	   sKey="F"	  sUpper="G_Take_Cover"             sText="All Units, RETREAT!" iType="1" sSound="vdf"/>
+		<Gesture5 sName="Guard this spot!" sKey="G"	  sUpper="G_Guard_this_Point"       sText="Guard this spot!"    iType="2" sSound="vdg"/>
+		<Gesture6 sName="Open up"	   sKey="O"	  sUpper="G_Open_Up"                sText="Open up!" iType="1" sSound="vdo"/>
+		<Gesture7 sName="Close up"	   sKey="u"	  sUpper="G_Close_Up"               sText="Close up!" iType="1" sSound="vdu"/>
+	</Group1>
+
+	<Group2 sName="Spotted (Team only)" sKey="S" iCount="10">
+		<Gesture0 sName="Target" 	sKey="T"	sUpper="G_Attack_my_Target" 	    sText="Spotted Target!"     iType="2" sSound="vst"/>
+		<Gesture1 sName="Sniper" 	sKey="S"	sUpper="G_Sniper_Spotted"	    sText="Sniper over there!" 	iType="2" sSound="vss"/>
+		<Gesture2 sName="Commander" 	sKey="C"	sUpper="G_Spotting"	            sText="Spotted Commander!"	iType="2" sSound="vsc"/>
+		<Gesture3 sName="Vehicle"	sKey="V"	sUpper="G_Spotting"	            sText="Spotted Vehicle!"    iType="2" sSound="vsv"/>
+		<Gesture4 sName="Air Unit" 	sKey="A"	sUpper="G_Spotting_Air"	            sText="Air Unit, Sir!"	    iType="2" sSound="vsa"/>
+		<Gesture5 sName="Air Attack"	sKey="i"	sUpper="G_Air_Attack"	            sText="Air Attack!"	        iType="1" sSound="vsi"/>
+		<Gesture6 sName="Bomb"		sKey="B"	sUpper="G_Points"	            sText="Spotted C4 Bomb!"    iType="2" sSound="vsb"/>
+		<Gesture7 sName="Hostage"	sKey="H"	sUpper="G_Hostage_Spotted"	    sText="Spotted Hostage!"    iType="2" sSound="vsh"/>
+		<Gesture8 sName="Medic"		sKey="M"	sUpper="G_Attack_my_Target"	    sText="Spotted Medic!"      iType="2" sSound="vsm"/>
+		<Gesture9 sName="I hear"	sKey="e"	sUpper="G_Hear"	                    sText="I hear something!"   iType="1" sSound="vse"/>
+	</Group2>
+
+	<Group3 sName="Vehicle (Team only)" sKey="V" iCount="10">
+		<Gesture0 sName="Half speed"	sKey="H"	sUpper="G_Half_Speed"	sText="Half speed!" 	    iType="1" sSound="vvh"/>
+		<Gesture1 sName="Full speed" 	sKey="F"	sUpper="G_Full_Speed"	sText="Full throttle!" 	    iType="1" sSound="vvf"/>
+		<Gesture2 sName="W Go forward" 	sKey="W"	sUpper="G_Go_Forward"	sText="Forward!"	        iType="1" sSound="vvw"/>
+		<Gesture3 sName="S Backward"	sKey="S"	sUpper="G_Go_Backwards" sText="Go Back!"            iType="1" sSound="vvs"/>
+		<Gesture4 sName="A Left"	sKey="A"	sUpper="G_Go_Left"	sText="Go left!" 	        iType="1" sSound="vva"/>
+		<Gesture5 sName="D Right"	sKey="D"	sUpper="G_Go_Right"	sText="Go right!" 	        iType="1" sSound="vvd"/>
+		<Gesture6 sName="X Stop"  	sKey="X"	sUpper="G_Freeze"	sText="Stop!"	            iType="1" sSound="vvx"/>
+		<Gesture7 sName="Embark"	sKey="E"	sUpper="G_Embark"	sText="Move your ass in!"	iType="1" sSound="vve"/>
+		<Gesture8 sName="Disembark" 	sKey="b"	sUpper="G_Disembark"	sText="Get out!"	        iType="1" sSound="vvb"/>
+		<Gesture9 sName="Fire"	        sKey="i"	sUpper="G_Fire"	        sText="Fire!"	            iType="1" sSound="vvi"/>
+	</Group3>
+
+	<Group4 sName="Job/Class (Team only)" sKey="J" iCount="12">
+		<Gesture0 sName="Bomb set!"             sKey="B"	sUpper="G_Okay"         sText="Bomb set!"             iType="1" sSound="vjb"/>
+		<Gesture1 sName="Trap set"              sKey="T"	sUpper="G_Okay"         sText="Booby trap set!"       iType="1" sSound="vjt"/>
+		<Gesture2 sName="O Three"	        sKey="O"	sUpper="G_Three"        sText="...three..."	        iType="1" sSound="vjo"/>
+		<Gesture3 sName="I Two"		        sKey="I"	sUpper="G_Two"	        sText="...two..."             iType="1" sSound="vji"/>
+		<Gesture4 sName="U One"		        sKey="U"	sUpper="G_One"	        sText="...one..."             iType="1" sSound="vju"/>
+		<Gesture5 sName="Zero"                  sKey="Z"	sUpper="G_Zero"	        sText="...ZERO!"              iType="1" sSound="vjz"/>
+		<Gesture6 sName="Ka-Woom"               sKey="K"	sUpper="G_Ka-Woom"	sText="Ka-Woom!"              iType="1" sSound="vjk"/>
+		<Gesture7 sName="Sniper in position"    sKey="S"	sUpper="G_Okay"	        sText="Sniper in position..." iType="1" sSound="vjs"/>
+		<Gesture8 sName="Commander links up"    sKey="C"	sUpper="G_Link_Up"	sText="Commander links up!"   iType="1" sSound="vjc"/>
+		<Gesture9 sName="Engineer resupplying"  sKey="E"	sUpper="G_Points"	sText="Engineer resupplying!" iType="1" sSound="vje"/>
+		<Gesture10 sName="Medic in Field"	sKey="M"	sUpper="G_Points"	sText="Medic in Field!"       iType="1" sSound="vjm"/>
+		<Gesture11 sName="DPick me as Commander" sKey="D" 	sUpper="G_Voteforme"	sText="Pick me as Commander..." iType="1" sSound="vqc"/>
+	</Group4>
+
+	<Group5 sName="Military (Team only)" sKey="M" iCount="21">
+		<Gesture0 sName="Enemy in Sight"	sKey="E"	sUpper="G_Spotting"	               sText="Enemy in Sight!"       iType="2" sSound="vme"/>
+		<Gesture1 sName="Take Cover!"	        sKey="T"	sUpper="G_Take_Cover"	           sText="Take cover!"	             iType="1" sSound="vmt"/>
+		<Gesture2 sName="Freeze"		sKey="F"	sUpper="G_Freeze"	               sText="Freeze!"               iType="1" sSound="vmf"/>
+		<Gesture3 sName="Continue"		sKey="C"	sUpper="G_Continue"	               sText="Continue!"             iType="1" sSound="vmc"/>
+		<Gesture4 sName="Acknowledged"	        sKey="A"	sUpper="G_Acknowledged"	           sText="Acknowledged!!"            iType="1" sSound="vma"/>
+		<Gesture5 sName="Cover right flank"	sKey="r"	sUpper="G_Cover_Right_Flank"	   sText="Cover right flank!"        iType="1" sSound="vmr"/>
+		<Gesture6 sName="Cover left flank"	sKey="l"	sUpper="G_Cover_Left_Flank"	       sText="Cover left flank!"     iType="1" sSound="vml"/>
+		<Gesture7 sName="Double Time"	        sKey="D"	sUpper="G_Double_Time"	           sText="On the double!"            iType="1" sSound="vmd"/>
+		<Gesture8 sName="Join me"		sKey="J"	sUpper="G_Follow"	               sText="Join me!"              iType="1" sSound="vmj"/>
+		<Gesture9 sName="Assemble"		sKey="b"	sUpper="G_Rally"	               sText="Assemble!"             iType="1" sSound="vmb"/>
+		<Gesture10 sName="Okay"	                sKey="O"	sUpper="G_Okay"	                   sText="Okay!"                     iType="1" sSound="vmo"/>
+		<Gesture11 sName="Salute"		sKey="S"	sAnim="G_Salute"	               sText="Aye, Aye!"             iType="1" sSound="vms"/>
+		<Gesture12 sName="Stop"		        sKey="p"	sUpper="G_Stop"	                   sText="Stop!!"                    iType="1" sSound="vmp"/>
+		<Gesture13 sName="M Frag them"	        sKey="M"	sUpper="G_Fire"	                   sText="Frag them!"                iType="2" sSound="vmm"/>
+		<Gesture14 sName="N Smoke them"	        sKey="N"	sUpper="G_Attack"	               sText="Smoke them!"           iType="2" sSound="vmn"/>
+		<Gesture15 sName="Q Flash them"	        sKey="Q"	sUpper="G_Flash_Them"	           sText="Flash them!"               iType="2" sSound="vmq"/>
+		<Gesture16 sName="U Spread out"	        sKey="U"	sUpper="G_Spread_Out"	           sText="Spread out!"               iType="1" sSound="vmu"/>
+		<Gesture17 sName="W Cover my move"	sKey="W"	sUpper="G_Cover_my_Move"	       sText="Cover my move!"        iType="1" sSound="vmw"/>
+		<Gesture18 sName="X Cease Fire"	        sKey="X"	sUpper="G_Cease_Fire"	           sText="Cease Fire!"               iType="1" sSound="vmx"/>
+		<Gesture19 sName="Y Open fire"	        sKey="Y"	sUpper="G_Attack"	               sText="Open fire!"            iType="1" sSound="vmy"/>
+		<Gesture20 sName="Z Commence fire"	sKey="Z"	sUpper="G_Commence_Fire"	       sText="Commence fire!"        iType="1" sSound="vmz"/>
+	</Group5>
+
+	<Group6 sName="Need (Team only)" sKey="N" iCount="13">
+		<Gesture0 sName="Medic"		    sKey="M"	sText="Need Medic!"	            iType="1"   sIcon="Medic" sSound="vnm"/>
+		<Gesture1 sName="Repairs"	    sKey="R"	sText="Need Engineer!"          iType="1"   sIcon="Engineer" sSound="vnr"/>
+		<Gesture2 sName="Backup"	    sKey="B"	sText="Need Reinforcements!"     iType="1"   sIcon="Reinforcement" sSound="vnb"/>
+		<Gesture3 sName="Driver"	    sKey="D"	sText="Need Driver!"            iType="1"   sIcon="Driver" sSound="vnd"/>
+		<Gesture4 sName="Gunner"	    sKey="G"	sText="Need Gunner!"            iType="1"   sIcon="Gunner" sSound="vng"/>
+		<Gesture5 sName="W Bomb Specialist" sKey="W"	sText="Need Bomb Specialist!"   iType="1"   sIcon="Bomb" sSound="vnw"/>
+		<Gesture6 sName="Commander"	    sKey="C"	sText="Need Commander!"         iType="1"   sIcon="Commander" sSound="vnc"/>
+		<Gesture7 sName="Need Sniper"	    sKey="N"	sText="Need Sniper!"            iType="1"   sIcon="Sniper" sSound="vnn"/>
+		<Gesture8 sName="X Anti Tank"	    sKey="X"	sText="Need Anti Tank!"         iType="1"   sIcon="Anti Tank" sSound="vnx"/>
+		<Gesture9 sName="Y Anti Air"	    sKey="Y"	sText="Need Anti Air!"          iType="1"   sIcon="Anti Air" sSound="vny"/>
+		<Gesture10 sName="Transport"	    sKey="T"	sText="Need Transport!"         iType="1"   sIcon="Transport" sSound="vnt"/>
+		<Gesture11 sName="Awaiting Orders"  sKey="A"	sText="Awaiting Orders!"        iType="1"   sIcon="Orders" sSound="vna"/>
+		<Gesture12 sName="HELP ME!"	    sKey="H"	sText="HELP ME!"                iType="1"   sIcon="HELP" sSound="vnh"/>
+	</Group6>
+
+	<Group7 sName="Confirm (Team only)" sKey="C" iCount="16">
+		<Gesture0 sName="Roger"			        sKey="R"	sText="Roger!"		                     iType="1" sSound="vcr"/>
+		<Gesture1 sName="Negative"		        sKey="N"	sText="Negative!"                        iType="1" sSound="vcn"/>
+		<Gesture2 sName="Orders received"	        sKey="O"	sText="Orders received and understood!"  iType="1" sSound="vco"/>
+		<Gesture3 sName="Orders completed"	        sKey="d"	sText="Orders completed!"                iType="1" sSound="vcd"/>
+		<Gesture4 sName="Awaiting Orders"	        sKey="A"	sText="Awaiting Orders!"                 iType="1" sSound="vca"/>
+		<Gesture5 sName="Yes"			        sKey="Y"	sText="Yes!"		                     iType="1" sSound="vcy"/>
+		<Gesture6 sName="X No"		                sKey="X"	sText="No!"                              iType="1" sSound="vcx"/>
+		<Gesture7 sName="You re welcome"	        sKey="w"	sText="You re welcome"                   iType="1" sSound="vcw"/>
+		<Gesture8 sName="Repeat"	                sKey="e"	sText="Repeat!"                          iType="1" sSound="vce"/>
+		<Gesture9 sName="I don t understand..."	        sKey="I"	sText="I don t understand..."           iType="1" sSound="vci"/>
+		<Gesture10 sName="Target destroyed"	        sKey="T"	sText="Target destroyed!"                iType="1" sSound="vct"/>
+		<Gesture11 sName="Copy"	                        sKey="p"	sText="Copy that!"                       iType="1" sSound="vcp"/>
+		<Gesture12 sName="Enemy down"                   sKey="m"	sText="Enemy down!!"                     iType="1" sSound="vcm"/>
+		<Gesture13 sName="Report Location"		sKey="c"	sAnim="G_Onwaypoint" 			sText="Reached..."		iType="3" sSound="vcc"/>
+		<Gesture14 sName="Report Destination"		sKey="s"	sUpper="G_Attack_my_Target" 	sText="Heading..."		iType="4" sSound="vcs"/>
+		<Gesture15 sName="Going to"			sKey="g"	sUpper="G_Attack_my_Target" 	sText="Going to..."		iType="5" sSound="vcg"/>
+	</Group7>
+
+	<Group8 sName="Report/Status (Team only)" sKey="R" iCount="13">
+		<Gesture0 sName="Attacking"	        sKey="A"	sText="Attacking!"		          iType="1" sSound="vra"/>
+		<Gesture1 sName="Defending"	        sKey="D"	sText="Defending!"                iType="1" sSound="vrd"/>
+		<Gesture2 sName="Hostage-Escorting"     sKey="H"	sText="Escorting hostages!"       iType="1" sSound="vrh"/>
+		<Gesture3 sName="Sniping"	        sKey="S"	sText="Sniping..."                iType="1" sSound="vrs"/>
+		<Gesture4 sName="I have flag"	        sKey="f"	sText="I have the flag!"          iType="1" sSound="vrf"/>
+		<Gesture5 sName="Enemy has flag"        sKey="E"	sText="Enemy has the flag!"       iType="1" sSound="vre"/>
+		<Gesture6 sName="Commander splat!"      sKey="C"	sText="Commander splat!"          iType="1" sSound="vrc"/>
+		<Gesture7 sName="Report!"               sKey="R"	sText="Report!"                   iType="1" sSound="vrr"/>
+		<Gesture8 sName="Mayday"                sKey="M"	stext="Mayday, we're going down!" iType="1" sSound="vrm"/>
+		<Gesture9 sName="Hot Weapon"	        sKey="W"	sText="Weapon is hot!"            iType="1" sSound="vrw"/>
+		<Gesture10 sName="I m hit"              sKey="I"	sText="I m hit!!"                 iType="1" sSound="vri"/>
+		<Gesture11 sName="Taking Fire"          sKey="T"	sText="Taking Fire!!"             iType="1" sSound="vrt"/>
+		<Gesture12 sName="Map check"            sKey="p"	sText="Map check!!"               iType="1" sSound="vrp"/>
+	</Group8>
+
+	<Group9 sName="Base (Team only)" sKey="B" iCount="6">
+		<Gesture0 sName="Attack enemy base"	    sKey="A"	sText="Attack enemy base!"        iType="1"  sSound="vba"/>
+		<Gesture1 sName="Defend our base"	    sKey="D"	sText="Defend our base!"          iType="1" sSound="vbd"/>
+		<Gesture2 sName="Enemy in base"		    sKey="E"	sText="Enemy in base!"            iType="1" sSound="vbe"/>
+		<Gesture3 sName="Vehicle approaching base"  sKey="V"	sText="Vehicle approaching base!" iType="1" sSound="vbv"/>
+		<Gesture4 sName="Danger Area"               sKey="n"	sUpper="G_Stop"	                  sText="Danger Area!!"             iType="1" sSound="vbn"/>
+		<Gesture5 sName="Area secure"               sKey="r"	sUpper="G_Thumbs_Up"	          sText="Area secure!!"             iType="1" sSound="vbr"/>
+	</Group9>
+
+	<Group10 sName="Well done" sKey="W" iCount="12">
+		<Gesture0 sName="Nice shot"		sKey="N"	sUpper="G_Okay"                 sText="Nice shot!" sSound="vwn"/>
+		<Gesture1 sName="Good game"		sKey="G"	sUpper="G_Clapping_Hands"       sText="Good game, everyone!" sSound="vwg"/>
+		<Gesture2 sName="Cool move"		sKey="C"	sUpper="G_Thumbs_Up"            sText="Nice move!" sSound="vwc"/>
+		<Gesture3 sName="Thanks"		sKey="T"	sUpper="G_Thanx"		sText="Thanks!" sSound="vwc"/>
+		<Gesture4 sName="You rock"		sKey="Y"	sAnim="G_You_rock"              sText="You rock!" sSound="vwy"/>
+		<Gesture5 sName="Applause"		sKey="A"	sUpper="G_Clapping_Hands"       sText="Very, very good!" sSound="vwa"/>
+		<Gesture6 sName="D Dramatic Death"	sKey="D"	sAnim="Dramatic_Death_a"        sText="Uhm, wait a moment. Oh yes,...AArgh!" sSound="vwd"/>
+		<Gesture7 sName="E Dramatic Death"	sKey="E"	sAnim="Dramatic_Death_b"        sText="Somewhere over the rainbow, way up...!" sSound="vwe"/>
+		<Gesture8 sName="F Dramatic Death"	sKey="F"	sAnim="Dramatic_Death_c"        sText="I...I can see a light...!" sSound="vwf"/>
+		<Gesture9 sName="H Dramatic Death"	sKey="H"	sAnim="G_Breakdance"            sText="---" sSound="vwh"/>
+		<Gesture10 sName="Ownage"	        sKey="O"	sUpper="G_Clapping_Hands"       sText="You got us!" sSound="vwo"/>
+		<Gesture11 sName="Salute"	        sKey="S"	sAnim="G_Salute"                sText="Well done!" sSound="vws"/>
+	</Group10>
+
+
+	<Group11 sName="Taunt" sKey="T" iCount="20">
+		<Gesture0 sName="Looser"		    sKey="L"	sUpper="G_Looser"	                sText="Loooooser!" sSound="vtl"/>
+		<Gesture1 sName="Idiot"			    sKey="I"	sUpper="G_Idiot"		            sText="Idiot..." sSound="vti"/>
+		<Gesture2 sName="Moron"			    sKey="M"	sUpper="G_Disappointed_a"		    sText="Morons..." sSound="vtm"/>
+		<Gesture3 sName="Fuck You"	            sKey="F"	sUpper="G_FuckYou"                  sText="Fuck You!" sSound="vtf"/>
+		<Gesture4 sName="X Asshole"	            sKey="X"	sUpper="G_Asshole"                  sText="Asshole!" sSound="vtx"/>
+		<Gesture5 sName="You crazy?"	            sKey="z"	sAnim="G_Crazy"	                    sText="Are you crazy, man?!" sSound="vtz"/>
+		<Gesture6 sName="Who is your Daddy?"	    sKey="W"	sAnim="G_Daddy"	                    sText="Who is your Daddy?" sSound="vtw"/>
+		<Gesture7 sName="Gotcha"	            sKey="G"	sAnim="G_Gotcha"	                sText="Gotcha, Bitch!" sSound="vtg"/>
+		<Gesture8 sName="A Taunt"                   sKey="A"	sUpper="G_Taunt_a"	                sText="Come to daddy!" sSound="vta"/>
+		<Gesture9 sName="B Taunt"                   sKey="B"	sAnim="G_Bunny_Hop"	                sText="What s up Doc?" sSound="vtb"/>
+		<Gesture10 sName="C Taunt"	            sKey="C"	sUpper="G_Taunt_c"	                sText="--!" sSound="vtc"/>
+		<Gesture11 sName="D Taunt"                  sKey="D"	sUpper="G_Taunt_d"	                sText="I fart in your general direction!!" sSound="vtd"/>
+		<Gesture12 sName="You are dead"	            sKey="Y"	sUpper="G_Dead"	                    sText="You are fucking dead!" sSound="vty"/>
+		<Gesture13 sName="Ownage I"		    sKey="n"	sAnim="G_You_have_been_owned_A"	    sText="You...have...been...owned!" sSound="vtn"/>
+		<Gesture14 sName="Ownage II"	            sKey="O"	sAnim="G_You_have_been_owned_B"	    sText="...you...have...been...owned..." sSound="vto"/>
+		<Gesture15 sName="Drill Sergeant"	    sKey="S"	sAnim="G_Drill"	                    sText="WHAT DO YOU THINK YOU ARE DOING, YOU IMP?" sSound="vts"/>
+		<Gesture16 sName="Come out"	            sKey="u"	sAnim="G_Come_Out"	                sText="Come on out, you coward!" sSound="vtu"/>
+		<Gesture17 sName="Hiding"	            sKey="H"	sAnim="G_Hiding"	                sText="Where are you hiding?!" sSound="vth"/>
+		<Gesture18 sName="Our way"	            sKey="r"	sUpper="G_Drill"	                sText="That may be the army s way, but this is not our way!" sSound="vtr"/>
+		<Gesture19 sName="Kong"	                    sKey="K"	sAnim="G_Kong"	                    sText="---" sSound="vtk"/>
+	</Group11>
+
+	<Group12 sName="Victory" sKey="y" iCount="21">
+		<Gesture0 sName="D Victory Dance"	sKey="D"	sAnim="G_Victory_Dance_3"	        sText="Na-na-na-na-na-naaaa" sSound="vyd"/>
+		<Gesture1 sName="E Victory Dance"	sKey="E"	sAnim="G_Victory_Dance_3_b"	        sText="Yadda, yadda, yadda" sSound="vye"/>
+		<Gesture2 sName="F Victory Dance"	sKey="F"	sAnim="G_Jacko"	                    sText="---!" sSound="vyf"/>
+		<Gesture3 sName="G Victory Dance"	sKey="G"	sAnim="G_Vince"	                    sText="---" sSound="vyg"/>
+		<Gesture4 sName="A Victory Dance"	sKey="A"	sAnim="G_Victory_Dance_4"	        sText="---" sSound="vya"/>
+		<Gesture5 sName="K Victory Dance"	sKey="K"	sAnim="G_Victory_Dance_5"	        sText="---" sSound="vyk"/>
+		<Gesture6 sName="Jacko"	                sKey="J"	sAnim="G_Jack_Short"	            sText="Ooh-Hoo!" sSound="vyj"/>
+		<Gesture7 sName="Ssssstrike!"	        sKey="S"	sAnim="G_Strike"	                sText="Ssssstrike!!" sSound="vys"/>
+		<Gesture8 sName="Q Muahaha"	        sKey="Q"	sAnim="G_Muahaha"	                sText="Muahaha!" sSound="vyq"/>
+		<Gesture9 sName="R Harharhar"	        sKey="R"	sAnim="G_Harharhar"	                sText="Harharhar!" sSound="vyr"/>
+		<Gesture10 sName="T HaHaHaHa...!"	sKey="T"	sAnim="G_HaHaHaHa"	                sText="HaHaHaHa!" sSound="vyt"/>
+		<Gesture11 sName="Punk"	                sKey="P"	sUpper="G_Punk"	                    sText="---" sSound="vyp"/>
+		<Gesture12 sName="I love you"	        sKey="I"	sAnim="G_Buddy"	                    sText="I love you, man!!" sSound="vyi"/>
+		<Gesture13 sName="Stop Whining"	        sKey="h"	sUpper="G_Stop_Whining"	            sText="Stop whining!!" sSound="vyh"/>
+		<Gesture14 sName="Who wants more?"	sKey="n"	sAnim="G_More"	                    sText="Who wants more?!" sSound="vyn"/>
+		<Gesture15 sName="Too easy"	        sKey="o"	sAnim="G_Easy"	                    sText="This is too easy..." sSound="vyo"/>
+		<Gesture16 sName="Boys"	                sKey="B"	sAnim="G_Boys"	                    sText="Never send boys to do a man's job..." sSound="vyb"/>
+		<Gesture17 sName="You mess..."	        sKey="Y"	sUpper="G_Talk"	                    sText="You mess with the best, you die like the rest!" sSound="vyy"/>
+		<Gesture18 sName="Sorry, Suckers"	sKey="u"	sAnim="G_Sorry_Suckers"	            sText="Sorry, Suckers!" sSound="vyu"/>
+		<Gesture19 sName="Congrats"	        sKey="C"	sUpper="G_Clapping_Hands"	        sText="Congrats" sSound="vyc"/>
+		<Gesture20 sName="Moon"	                sKey="M"	sAnim="G_Moon"	                    sText="Ye-Haaa!" sSound="vym"/>
+
+	</Group12>
+
+	<Group13 sName="Fun" sKey="F" iCount="21">
+		<Gesture0 sName="Salute"	        sKey="S"	sAnim="G_Salute"	          sText="Aye, Aye!" sSound="vfs"/>
+		<Gesture1 sName="Wave"	                sKey="W"	sUpper="G_Wave"		          sText="Pekaboo..." sSound="vfw"/>
+		<Gesture2 sName="Wave 2"		sKey="v"	sUpper="G_Waving"		  sText="Hello!" sSound="vfw"/>
+		<Gesture3 sName="Head shaking"	        sKey="H"	sUpper="G_Shaking_Head_B"	  sText="I don t deserve this" sSound="vfh"/>
+		<Gesture4 sName="Nod"	                sKey="N"	sUpper="G_Nodding"	          sText="I thought so..." sSound="vfn"/>
+		<Gesture5 sName="Oh no"	                sKey="O"	sAnim="G_Oh_No"	                  sText="Oh, no!" sSound="vfo"/>
+		<Gesture6 sName="I don t believe this"	sKey="l"	sUpper="G_Shaking_Head_C"	  sText="I don t believe this!" sSound="vfl"/>
+		<Gesture7 sName="Gosh..."	        sKey="G"	sUpper="G_Scratch_Head"	          sText="What s all this?!" sSound="vfg"/>
+		<Gesture8 sName="Idea!"	                sKey="I"	sUpper="G_Idea"	                  sText="I ve got an idea!" sSound="vfi"/>
+		<Gesture9 sName="Kill ya"	        sKey="K"	sUpper="G_Kill_Ya"	          sText="I gonna kill  ya!" sSound="vfk"/>
+		<Gesture10 sName="Take me"	        sKey="T"	sAnim="G_Zeigt_auf"	          sText="Pick me, Pick me!" sSound="vft"/>
+		<Gesture11 sName="x Don t do this"	sKey="x"	sUpper="G_Dont"	                  sText="Don t do this!" sSound="vfx"/>
+		<Gesture12 sName="Thumbs up"	        sKey="u"	sUpper="G_Thumbs_Up"	          sText="Yeah, great!" sSound="vfu"/>
+		<Gesture13 sName="Thumbs down"	        sKey="d"	sUpper="G_Thumbs_Down"	          sText="Bad idea,man!" sSound="vfd"/>
+		<Gesture14 sName="I can t hear you"	sKey="e"	sUpper="G_Cannot_hear"	          sText="I can t hear you!" sSound="vfe"/>
+		<Gesture15 sName="Crotch"	        sKey="C"	sAnim="G_Crotch"	          sText="Aah, better!" sSound="vfc"/>
+		<Gesture16 sName="Aerobic"	        sKey="r"	sAnim="G_Stretch"	          sText="Aah, better!" sSound="vfr"/>
+		<Gesture17 sName="Clean Boot"	        sKey="B"	sAnim="G_Clean_Boot"	          sText="---" sSound="vfb"/>
+		<Gesture18 sName="YHoly Shit"	        sKey="Y"	sAnim="G_Crazy"	          	  sText="Holy shit!" sSound="301"/>
+		<Gesture19 sName="MOh my god"	        sKey="M"	sAnim="G_Scratch_Head"	          sText="Oh my god" sSound="302"/>
+		<Gesture20 sName="ADamnit"	        sKey="A"	sAnim="G_Kick"		          sText="Damnit!" sSound="303"/>
+	</Group13>
+
+	<Group14 sName="Even more fun" sKey="E" iCount="14">
+		<Gesture0 sName="Sorry"	                  sKey="S"	    sUpper="G_Sorry"	            sText="Sorry!" sSound="ves"/>
+		<Gesture1 sName="Pope"	                  sKey="P"	    sAnim="G_Pope"	            sText="Smack..." sSound="vep"/>
+		<Gesture2 sName="No Problem"	          sKey="N"	    sUpper="G_No_Prob"	            sText="No Problem!" sSound="ven"/>
+		<Gesture3 sName="Buddy"	                  sKey="u"	    sAnim="G_Buddy"	            sText="Ey, Buddy..." sSound="veu"/>
+		<Gesture4 sName="Kick"	                  sKey="K"	    sAnim="G_Kick"	            sText="Damn, damn,damn !" sSound="vek"/>
+		<Gesture5 sName="Ambush"	          sKey="A"	    sAnim="G_Ambush"	            sText="Ambush!"	   iHold="19" sSound="vea"/>
+		<Gesture6 sName="Air Guitar I"	          sKey="G"	    sAnim="G_Air_Guitar"	    sText="Naynaynay, naynay, naynaynay..." sSound="veg"/>
+		<Gesture7 sName="Air Guitar II"	          sKey="r"	    sAnim="G_Air_Guitar_2"	    sText="Naynaynay, naynay, naynaynay..." sSound="ver"/>
+		<Gesture8 sName="It was him! (left)"	  sKey="I"	    sUpper="G_Not_Me"	            sText="It was him!" sSound="vei"/>
+		<Gesture9 sName="It was him! (right)"	  sKey="t"	    sUpper="G_Not_Me_Mirror"	    sText="It was him!" sSound="vet"/>
+		<Gesture10 sName="Shazbot!"	          sKey="z"	    sUpper="G_Shazbot"	            sText="Shazbot!" sSound="vez"/>
+		<Gesture11 sName="Fubar"	          sKey="F"	    sUpper="G_Fubar"	            sText="This is completely fubar!" sSound="vef"/>
+		<Gesture12 sName="Don t know"	          sKey="D"	    sUpper="G_Sorry_Again"	    sText="I don t know!" sSound="ved"/>
+		<Gesture13 sName="Bastard"	          sKey="B"	    sUpper="G_Kill_Ya"	            sText="You shot me, you Bastard, and I am on your team!" sSound="veb"/>
+		</Group14>
+
+	<Group15 sName="Question (Team only)" sKey="Q" iCount="7">
+		<Gesture0 sName="Target found?"		      sKey="T"	sUpper="G_Scanning" 	        sText="Where s the Target?"           iType="1" sSound="vqt"/>
+		<Gesture1 sName="Sniper needed?" 	      sKey="S"	sUpper="G_Attack_my_Target" 	sText="Sniper anyone?" 	              iType="1" sSound="vqs"/>
+		<Gesture2 sName="Commander needed?"	      sKey="C"	sUpper="G_Attack_my_Target" 	sText="Commander needed?"	      iType="1" sSound="vqc"/>
+		<Gesture3 sName="Vehicle needed?"	      sKey="V"	sUpper="G_Attack_my_Target"	sText="Anybody need a ride?"          iType="1" sSound="vqv"/>
+		<Gesture4 sName="Air Unit needed?"	      sKey="A"	sUpper="G_Attack_my_Target" 	sText="Anybody need a lift?"	      iType="1" sSound="vqa"/>
+		<Gesture5 sName="Bomb needed?"	              sKey="B"	sUpper="G_Ka-Woom"	        sText="Shall I blow up something?"    iType="1" sSound="vqb"/>
+		<Gesture6 sName="I don t understand..."	      sKey="I"	sUpper="G_Dont_understand"	sText="I don t understand..."         iType="1" sSound="vqi"/>
+	</Group15>
+
+<!--
+	iCount == 4 because "Cover me!" and "Hold Position" is not implemented
+-->
+	<Group16 sName="AI" sKey="A" iCount="4">
+		<Gesture0 sName="Attack target" 	sKey="A"	sUpper="G_Attack_my_Target" 	sText="Attack my target!"     iType="2"	   iHold="19" sSound="voa"/>
+		<Gesture1 sName="Follow me" 		sKey="F"	sUpper="G_Follow" 	            sText="Follow me!" 	          iType="1" sSound="vof"/>
+		<Gesture2 sName="X Cease Fire"	        sKey="X"	sUpper="G_Cease_Fire"	           sText="Cease Fire!"               iType="1" sSound="vmx"/>
+		<Gesture3 sName="Open fire"	        sKey="O"	sUpper="G_Attack"	               sText="Open fire!"            iType="1" sSound="vmy"/>
+		<Gesture4 sName="Cover me!" 	   	sKey="C"	sUpper="G_Cover_my_Move2" 	    sText="Cover me!" 	        iType="1"/>
+		<Gesture5 sName="Hold Position!"   	sKey="H"	sUpper="G_Freeze" 		    sText="Hold Position!" 	    iType="1" sSound="vdh"/>
+	</Group16>
+
+<!-- King of the Hill: bot orders -->
+	<Group17 sName="AI Commands (Team only)" sKey="I" iCount="4">
+		<Gesture0 sName="Follow me" 		sKey="F"	sUpper="G_Follow" 	            sText="Follow me!" 	          iType="1" sSound="vof"/>
+		<Gesture1 sName="Hold Position!"   	sKey="H"	sUpper="G_Freeze" 		    sText="Hold Position!" 	    iType="1" sSound="vdh"/>
+		<Gesture2 sName="X Cease Fire"	        sKey="X"	sUpper="G_Cease_Fire"	           sText="Cease Fire!"               iType="1" sSound="vmx"/>
+		<Gesture3 sName="Open fire"	        sKey="O"	sUpper="G_Attack"	               sText="Open fire!"            iType="1" sSound="vmy"/>
+	</Group17>
+</xml>

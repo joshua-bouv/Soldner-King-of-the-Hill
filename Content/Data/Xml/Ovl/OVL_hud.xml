@@ -301,4 +301,15 @@
 		textAlign		=	"centerX|bottom"
 		foreColor		=	"1 1 1 1"
 	/>
+	<!-- King Of The Hill: your squad, right edge -->
+	<wnd
+		class			=	"text"
+		name			=	"hud.kothsquad"
+		visible			=	"false"
+		ltwh			=	"0 0 400 90"
+		align			=	"right|centerY"
+		fcc			=	"caps"
+		textAlign		=	"right|top"
+		foreColor		=	"1 1 1 1"
+	/>
 </xml>

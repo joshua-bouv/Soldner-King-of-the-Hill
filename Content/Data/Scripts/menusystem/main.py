@@ -31,6 +31,7 @@ from dressbotmenu       	import DlgDressBot
 from configuresquadmenu     import DlgConfigureSquad
 from configurescenariomenu  import DlgConfigureScenario
 from kothbuildmenu          import DlgKothBuild
+import KingOfTheHillVersion
 from keyentry				import CDKeyDialog
 
 import sys, os, string
@@ -336,7 +337,7 @@ class StartMenu( FrameWindowBase ):
         LOG("Has addon = %d" % Net.FireGameLogicEvent2(6,2))
         self.logicEventFired = Net.FireGameLogicEvent2(4,1)
 
-        self.wndVersion.SetUniText( _( "Main.Version" ) % Net.ProtoVersion() )
+        self.wndVersion.SetUniText( "King Of The Hill v" + KingOfTheHillVersion.VERSION + "   " + _( "Main.Version" ) % Net.ProtoVersion() )
             
 
     ##########################################################################

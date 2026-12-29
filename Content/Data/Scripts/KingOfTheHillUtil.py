@@ -29,6 +29,18 @@ def SoldierPosition(soldierpid) :
 	return Vector3(obj.Position.x, obj.Position.y, obj.Position.z)
 
 
+def LookDirection(soldierpid) :
+	# which way a soldier on foot faces, as (x, z) of length 1; None in a vehicle
+	so = Property.CAccess(soldierpid)
+	obj = so and not GameUnitSoldier.CurrentVehicle(soldierpid) and so.SGPObjectPropertyID and Property.CAccess(so.SGPObjectPropertyID)
+	if not obj :
+		return None
+	q = obj.Rotation
+	x, z = -2.0 * (q.x * q.z + q.w * q.y), 2.0 * (q.x * q.x + q.y * q.y) - 1.0
+	d = math.hypot(x, z)
+	return d > 0.1 and (x / d, z / d) or None
+
+
 def UnitPosition(soldierpid) :
 	# where a soldier is (its vehicle's position if it's in one)
 	vpid = GameUnitSoldier.CurrentVehicle(soldierpid)
@@ -231,6 +243,35 @@ def TellFire(soldierpid, fire) :
 	Message.Create(fire and 0x2a or 0x29, 0, Property.CAccess(soldierpid).BotID)
 
 
+def TellSeen(soldierpid) :
+	# the bot sees its target ("targetspotted" in StateMachines.xml)
+	bot = Property.CAccess(soldierpid).BotID
+	Message.Create(0x3a, bot, bot)
+
+
+def AttackState(bot) :
+	# the state a bot's attack is in (KingOfTheHillGuardSM.xml), None if it isn't attacking
+	sm = Property.CAccess(MsgSys.GetPropertyID(MsgSys.GetFolderID("\\AI\\StateMachines"), "SM_kothguard_%d" % bot))
+	state = sm and Property.CAccess(sm.CurrentState)
+	return state and state.Type or None
+
+
+def TellWalkOn(bot) :
+	# a bot waiting in "initattack" walks closer to its enemy ("noaim" in StateMachines.xml)
+	Message.Create(0x3f, bot, bot)
+
+
+def LastShot(gmpid) :
+	# when a player or bot last fired a gun (engine time, 0: never)
+	shot = Property.CAccess(gmpid).instantshot
+	return shot and Property.CAccess(shot).launchtime or 0
+
+
+def TellNoNoise(soldierpid) :
+	# the bot drops the noise it would go and look at, if any
+	Message.Create(0x22, 0, Property.CAccess(soldierpid).BotID, 0, 1, 4)
+
+
 def MapReach(c) :
 	# how far a wake box near c must reach to cover the whole map
 	gs = Property.CAccess(Common.gamestatepid)
@@ -307,8 +348,8 @@ def LockStinger(itempid, vpid) :
 
 
 def Flares(pos, radius) :
-	# the flares an aircraft has let go of near pos; those still aboard have a user
-	return [ it for it in Item.GetItemsInSphere(pos.x, pos.y, pos.z, radius, "grenade") if str(MsgSys.GetPropertyName(it)).find("Flare_") >= 0 and not Property.CAccess(it).UserID ]
+	# the flares an aircraft has let go of near pos; the one still loaded has an owner
+	return [ it for it in Item.GetItemsInSphere(pos.x, pos.y, pos.z, radius, "grenade") if str(MsgSys.GetPropertyName(it)).find("Flare_") >= 0 and not Item.GetOwner(it) and not Property.CAccess(it).UserID ]
 
 
 def VehiclePosition(vpid) :

@@ -1,0 +1,27 @@
+<xml
+	sStateMachine="kothguard"
+>
+	<init
+		sGestureGroup="AI"
+		sGesture="Heard something"
+		bInteruptable="false"
+		bTargetDirection="true"
+		bGroupAnimation="true"
+		bInvalidateIcon="true"
+		sWeapon="best"
+	/>
+	<initcheck
+		bAllowReload="false"
+		bAllowHealth="false"
+		bAllowIdle="false"
+		sWeapon="best"
+	/>
+	<initattack
+		sIcon="Attention"
+		iIconPrio="100"
+		bAllowReload="false"
+		bAllowHealth="false"
+		bAllowIdle="false"
+		sWeapon="best"
+	/>
+</xml>

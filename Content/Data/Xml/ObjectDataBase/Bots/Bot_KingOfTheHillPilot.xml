@@ -49,9 +49,9 @@
     	/>
 	<Behaviour>
 		<attack
-			sAlarm0="guard"
-			sAlarm1="guard"
-			sAlarm2="guard"
+			sAlarm0="kothguard"
+			sAlarm1="kothguard"
+			sAlarm2="kothguard"
 			fMinMagazines="2"
 			fDefensiveHealthValue="25"
 		/>

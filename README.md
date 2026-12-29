@@ -76,6 +76,8 @@ drill = 1
 - `bot_launcher_chance`, `bot_stinger_chance`, `bot_sniper_chance`: chance (0 to 1) that a bot spawns with an anti-tank launcher, a Stinger, or as a sniper, who also carries a Stinger.
 - `drill`: 0 turns drills off.
 
+Put the mod's version in the server's name, for example `Soldner King Of The Hill v1.14`. Players with another version then see it in red in the server browser, and are asked before they join online.
+
 Points to win are the capture limit, 50 by default. The web admin can change it, but it goes back to 50 when the server restarts.
 
 ## Controls
@@ -84,7 +86,10 @@ Points to win are the capture limit, 50 by default. The web admin can change it,
 - In the build menu, **Start drill** starts your team's drill when you're within 15 m of it. **Undo** removes your last piece and refunds it.
 - In a transport helicopter or plane (C-130, An-72 or Y-7H), or a big truck, `]` drops the bots riding with you. From a moving truck they get out once you stop. Land or park at your base to pick bots up.
 - Gesture menu, **Follow me!** (V, O, F) or **Join me!** (V, M, J): the nearest free bot within 50 m joins your squad. One bot each time, up to 3.
-- Gesture menu, **Continue!** (V, M, C) lets your squad go. **Cease Fire!** (V, M, X) and **Open fire!** (V, M, Y) stop and start their shooting.
+- Your squad is listed on the right of the screen: its orders, and each bot's distance or vehicle and health.
+- Gesture menu, **AI Commands** (V, I): **Follow me!** (F), **Hold Position!** (H), **Cease Fire!** (X) and **Open fire!** (O).
+- **Hold Position!** (also V, D, H): your squad stays where it is, facing the way you look, and stays in a vehicle when you get out. **Follow me!** calls it back.
+- **Cease Fire!** (also V, M, X) and **Open fire!** (also V, M, Y) stop and start their shooting. **Continue!** (V, M, C) lets your squad go.
 - Bots in the machine gun seats of land vehicles and boats shoot at enemies within 200 m. Unlock your vehicle (L) and your squad takes the gun seats. Tanks, helicopters, grenade launchers and missiles are left out.
 
 ## Changes outside King Of The Hill
@@ -95,6 +100,8 @@ While the pak is loaded, these apply in every game mode:
 - TOW and Stinger stands pay cash when destroyed.
 - The commander's "Scuba needed" marker becomes the Hot Zone marker, "Engineer needed" the drill marker, and "Medic needed" the base marker.
 - Completed commander orders no longer pay cash.
+- The home screen shows the mod's version, and the server browser marks King Of The Hill servers with another version.
+- The gesture menu has an extra group, "AI Commands". Its orders only work in King Of The Hill.
 - Bots carrying an RPG-7, RPG-18, AT4, Panzerfaust 3 or LAW 80 now attack armoured vehicles with it, and bots carrying a Stinger fire it at helicopters.
 
 The mod replaces whole game files (`Common.py`, `Server.py`, `MileStone.py`, `soundinfos.xml` and others). It won't work alongside another mod that replaces the same files.

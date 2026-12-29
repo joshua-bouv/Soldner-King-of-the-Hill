@@ -363,6 +363,69 @@
 	<string index="GMKingOfTheHill">
 		<item language="en">King Of The Hill</item>
 	</string>
+	<string index="AGS_Group.I">
+		<item language="en">AI Commands</item>
+		<item language="de">KI Befehle</item>
+		<item language="fr">AI Commands</item>
+		<item language="sp">Comandos IA</item>
+		<item language="it">Comandi IA</item>
+	</string>
+	<string index="AGS_Cmd.vif">
+		<item language="en">Follow me</item>
+		<item language="de">Mir nach!</item>
+		<item language="fr">Suivez-moi</item>
+		<item language="sp">Seguirme</item>
+		<item language="it">Seguimi</item>
+	</string>
+	<string index="AGS_Cmd.vih">
+		<item language="en">Hold position!</item>
+		<item language="de">Stellung halten!</item>
+		<item language="fr">Tenez la position</item>
+		<item language="sp">Mantener posición</item>
+		<item language="it">Tieni posizione!</item>
+	</string>
+	<string index="AGS_Cmd.vix">
+		<item language="en">Cease Fire</item>
+		<item language="de">Feuer einstellen!</item>
+		<item language="fr">Cessez le feu</item>
+		<item language="sp">Alto el fuego</item>
+		<item language="it">Cessare il fuoco</item>
+	</string>
+	<string index="AGS_Cmd.vio">
+		<item language="en">Open Fire</item>
+		<item language="de">Feuer!</item>
+		<item language="fr">Ouvrez le feu</item>
+		<item language="sp">Abrir fuego</item>
+		<item language="it">Aprire il fuoco</item>
+	</string>
+	<string index="AGS.vif">
+		<item language="en">Follow me!</item>
+		<item language="de">Folgt mir!</item>
+		<item language="fr">Suivez-moi !</item>
+		<item language="sp">¡Seguidme!</item>
+		<item language="it">Seguimi!</item>
+	</string>
+	<string index="AGS.vih">
+		<item language="en">Hold position!</item>
+		<item language="de">Position halten!</item>
+		<item language="fr">Tenez cette position !</item>
+		<item language="sp">¡Mantened posiciones!</item>
+		<item language="it">Tieni la posizione!</item>
+	</string>
+	<string index="AGS.vix">
+		<item language="en">Cease Fire!</item>
+		<item language="de">Feuer einstellen!</item>
+		<item language="fr">Cessez le feu !</item>
+		<item language="sp">¡Alto el fuego!</item>
+		<item language="it">Cessate il fuoco!</item>
+	</string>
+	<string index="AGS.vio">
+		<item language="en">Open fire!</item>
+		<item language="de">Feuer eröffnen!</item>
+		<item language="fr">Ouvrez le feu !</item>
+		<item language="sp">¡Abrid fuego!</item>
+		<item language="it">Aprite il fuoco!</item>
+	</string>
 	<string index="GTM.KingOfTheHillZone">
 		<item language="en">Zone</item>
 	</string>

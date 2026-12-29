@@ -28,6 +28,7 @@ import menusystem, toggles
 import menusystem.shared
 import consolefilter
 import KingOfTheHillZone
+import math, GameUnitVehicle
 
 
 
@@ -75,6 +76,8 @@ class WindowCollection :
 
 		# King Of The Hill Zone status box; kingofthehill is set in OnGameStart
 		self.kothstatus = o2ds.I2DWindow("hud.kothstatus")
+		self.kothsquad = o2ds.I2DWindow("hud.kothsquad")
+		self.kothsquadtime = 0		# when the squad list was last written (HandleKotHSquad)
 		self.kingofthehill = False
 		self.kothdrill = 0			# your team's drill item (KotHDrillLine)
 		self.kothdrillscan = -10000
@@ -99,6 +102,7 @@ class WindowCollection :
 		self.cashwindow.Hide()
 		self.teamscore.Hide()
 		self.kothstatus.Hide()
+		self.kothsquad.Hide()
 		self.HideOverlayWindows()
 		self.teamcashrequests.Hide()
 
@@ -131,6 +135,7 @@ class WindowCollection :
 		self.teamscore.Show()
 		if self.kingofthehill :
 			self.kothstatus.Show()
+			self.kothsquad.Show()
 		self.teamcashrequests.Show()
 	
 	def FixConsole(self) :
@@ -257,6 +262,37 @@ class WindowCollection :
 				text += "\nYou are outside the Zone"
 
 		self.kothstatus.SetUniText(text)
+
+
+	def HandleKotHSquad(self, gametime) :
+		# your squad: its size and orders, and each bot's name, distance or vehicle, and health
+		if not self.kingofthehill or 0 <= gametime - self.kothsquadtime < 250 : return
+		self.kothsquadtime = gametime
+		squad = []
+		gs = Property.CAccess(gamestatepid)
+		if gs and gs.gamestate == GamePlay.gamestateRunning and gamemain :
+			for pid in MsgSys.GetPropertyList(Common.folders.GameTickers) :
+				gm = DI.getFCC(pid) == DI.T_GAMEMAIN and Property.CAccess(pid)
+				if gm and gm.teamchange_time == gamemain and gm.respawntimer_seconds >= 512 :
+					squad.append(KingOfTheHillZone.UnpackSquadState(gm.respawntimer_seconds) + (pid, gm))
+		if not squad :
+			self.kothsquad.SetUniText("")
+			return
+		squad.sort()
+		place, holdfire, hold, health, pid, gm = squad[0]
+		lines = [ "Squad %d/%d: %s%s" % (len(squad), KingOfTheHillZone.FIRETEAM_SIZE, hold and "holding" or "following", holdfire and ", cease fire" or "") ]
+		here = KingOfTheHillZone.LivingSoldierPosition(Property.CAccess(gamemain))
+		for place, holdfire, hold, health, pid, gm in squad :
+			where = ""
+			pos = KingOfTheHillZone.LivingSoldierPosition(gm)
+			if pos is not None :
+				vpid = GameUnitSoldier.CurrentVehicle(gm.soldierunit)
+				if vpid :
+					where = "in " + Common.GetGameName(GameUnitVehicle.GetRootKey(vpid))
+				elif here is not None :
+					where = "%d m" % (math.hypot(pos.x - here.x, pos.z - here.z) * 10)
+			lines.append("%s  %s  ^%d%d^?" % (GamePlay.GetPlayerName(pid).replace("bot_", ""), where, health < 30 and 2 or health < 60 and 5 or 3, health))
+		self.kothsquad.SetUniText("\n".join(lines))
 
 
 	def KotHDrillLine(self, gametime) :
@@ -663,6 +699,7 @@ def GameTick(gametime) :
 
 	allwindows.HandleScoreWindow()
 	allwindows.HandleKingOfTheHill(gametime)
+	allwindows.HandleKotHSquad(gametime)
 	menusystem.kothbuildmenu.preview.Tick(gs.gamestate == GamePlay.gamestateRunning)
 
 
@@ -795,6 +832,7 @@ def CleanGame() :
 	if allwindows :
 		allwindows.kingofthehill = False
 		allwindows.kothstatus.Hide()
+		allwindows.kothsquad.Hide()
 
 	# remove game mains
 	Common.DeleteGameMains()
@@ -974,8 +1012,10 @@ def OnGameStart() :
 
 	if allwindows.kingofthehill :
 		allwindows.kothstatus.Show()
+		allwindows.kothsquad.Show()
 	else :
 		allwindows.kothstatus.Hide()
+		allwindows.kothsquad.Hide()
 
 	# always show player's cash
 	allwindows.cashwindow.Show()
