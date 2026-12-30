@@ -280,10 +280,10 @@ class WindowCollection :
 			self.kothsquad.SetUniText("")
 			return
 		squad.sort()
-		place, holdfire, hold, health, pid, gm = squad[0]
-		lines = [ "Squad %d/%d: %s%s" % (len(squad), KingOfTheHillZone.FIRETEAM_SIZE, hold and "holding" or "following", holdfire and ", cease fire" or "") ]
+		place, holdfire, hold, health, size, pid, gm = squad[0]
+		lines = [ "Squad %d/%d: %s%s" % (len(squad), size, hold and "holding" or "following", holdfire and ", cease fire" or "") ]
 		here = KingOfTheHillZone.LivingSoldierPosition(Property.CAccess(gamemain))
-		for place, holdfire, hold, health, pid, gm in squad :
+		for place, holdfire, hold, health, size, pid, gm in squad :
 			where = ""
 			pos = KingOfTheHillZone.LivingSoldierPosition(gm)
 			if pos is not None :

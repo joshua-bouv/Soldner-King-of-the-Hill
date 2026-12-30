@@ -1,11 +1,13 @@
 ###############################################################################
 ##
 ## King Of The Hill build menu, opened with "]" (toggles.py). A piece's button
-## shows it see-through in front of the player (BuildPreview). U then sends
-## "!rcon build <piece>" to the server, which checks the cost and limits and
+## shows it see-through in front of the player (BuildPreview). R turns it, "]"
+## snaps it to a grid. U then sends "!rcon build <piece> <turn>", and its grid
+## square if it has one, to the server, which checks the cost and limits and
 ## builds it there; Escape cancels. "Undo" sends "!rcon undo".
 ##
 ###############################################################################
+import math
 import o2ds
 import sgp
 import console
@@ -29,6 +31,16 @@ PIECES = ( ( "wall", "Wall" ), ( "straight", "Straight" ), ( "round", "Round" ),
 
 PREVIEW_OPACITY = 0.5
 PLACE_KEY = 302                 # the "Place Goal Item" key's axis (Bin/Config/Default_Soldiers.xml), U by default
+ROTATE_KEY = 403                # the "Reload" key's axis, R by default
+ROTATE_HOLD = 6                 # ticks the key is held before it keeps turning
+ROTATE_STEP = ( 15, 2 )         # degrees a step, and ticks between steps while held
+ROTATE_STEP_GRID = ( 45, 6 )    # the same on the grid
+GRID_MODEL = "koth_grid"        # a flat patch of the grid's lines, 4 x 4 squares
+GRID_PATCH = 4.0 / KingOfTheHillZone.BUILD_GRID     # its size (units)
+GRID_PATCHES = 1                # patches each way from the piece's own
+GRID_LIFT = 0.004               # units above the ground
+GRID_OPACITY = 0.5
+HINT = "U: build     R: rotate     ]: grid %s     Esc: cancel"
 
 class BuildPreview:
     # The picked piece, see-through where it would stand: a scene object only this player has. It
@@ -39,6 +51,11 @@ class BuildPreview:
         self.piece = None
         self.keys = None
         self.keydown = True
+        self.turn = 0           # degrees clockwise from the way the player looks; on the grid, from the map's own direction
+        self.grid = False       # on the grid; kept for the next piece
+        self.square = None      # its grid square
+        self.lines = []         # the scene objects showing the grid's lines
+        self.turnticks = 0      # ticks the rotate key has been down
         self.hint = None
 
     def Start( self, piece ):
@@ -55,6 +72,8 @@ class BuildPreview:
             self.hint.AddWindowListener( self.listener )
         self.piece = piece
         self.keydown = True     # a key already held doesn't count
+        self.turnticks = -1     # -1: held since before the preview
+        self.SetGrid( self.grid )
         self.pid = Property.Create( MsgSys.GetFolderID( "\\Scenegraph\\Scene" ), "KotHBuildPreview", T_SGP3DOBJECT )
         if self.Place( mesh ):
             ShowEnable( self.hint )
@@ -66,7 +85,54 @@ class BuildPreview:
         if MsgSys.PropertyExists( self.pid ):
             Property.Delete( self.pid )
         self.pid = 0
+        self.HideLines()
         HideDisable( self.hint )
+
+    def SetGrid( self, grid ):
+        # on the grid the piece faces the map direction nearest the way the player looks, and stays that way
+        self.grid = grid
+        self.turn = 0
+        spot = grid and self.Soldier() and KingOfTheHillZone.BuildSpot( self.Soldier(), self.piece )
+        if spot:
+            self.turn = -int( round( math.degrees( math.atan2( spot[2], spot[3] ) ) / 90.0 ) ) * 90 % 360
+        self.hint.SetUniText( HINT % ( grid and "on" or "off" ) )
+
+    def HideLines( self ):
+        for pid in self.lines:
+            if MsgSys.PropertyExists( pid ):
+                Property.Delete( pid )
+        self.lines = []
+
+    def ShowLines( self, x, z, floor ):
+        # the grid's lines round (x, z), each patch lying along the ground or the floor
+        height = KingOfTheHillZone.BuildHeight
+        new = not self.lines
+        mesh = new and MsgSys.GetPropertyID( MsgSys.GetFolderID( "\\Scenegraph\\Data\\Mesh" ), GRID_MODEL )
+        if new and not mesh: return
+        side = range( -GRID_PATCHES, GRID_PATCHES + 1 )
+        half = GRID_PATCH / 2
+        for i, ( px, pz ) in enumerate( [ ( x + a * GRID_PATCH, z + b * GRID_PATCH ) for a in side for b in side ] ):
+            if new:
+                self.lines.append( Property.Create( MsgSys.GetFolderID( "\\Scenegraph\\Scene" ), "KotHBuildGrid%d" % i, T_SGP3DOBJECT ) )
+            obj = Property.CAccess( self.lines[i] )
+            if not obj: continue
+            west, east = height( px - half, pz, floor ), height( px + half, pz, floor )
+            north, south = height( px, pz - half, floor ), height( px, pz + half, floor )
+            # the ground's normal, and the turn from straight up to it
+            nx, nz = ( west - east ) / GRID_PATCH, ( north - south ) / GRID_PATCH
+            size = math.sqrt( nx * nx + 1 + nz * nz )
+            nx, ny, nz = nx / size, 1 / size, nz / size
+            size = math.sqrt( nz * nz + nx * nx + ( 1 + ny ) * ( 1 + ny ) )
+            obj.Lock()
+            if new:
+                obj.flags = 2       # no collision
+                obj.MeshID = mesh
+                obj.LastMeshID = 0
+                obj.Scale.set( 1, 1, 1 )
+            obj.Position.x, obj.Position.y, obj.Position.z = px, ( west + east + north + south ) / 4 + GRID_LIFT, pz
+            obj.Rotation.set( nz / size, 0, -nx / size, ( 1 + ny ) / size )
+            obj.opacity = GRID_OPACITY
+            obj.Unlock()
 
     def Soldier( self ):
         # the player's own soldier, alive and on foot, or 0
@@ -82,31 +148,58 @@ class BuildPreview:
         obj = Property.CAccess( self.pid )
         if not spot or not obj: return False
         x, z, fx, fz = spot
-        heading, rotation = KingOfTheHillZone.BuildRotation( fx, fz )
+        floor = KingOfTheHillZone.BuildFloor( soldierpid )
+        self.square = None
+        if self.grid:
+            self.square = KingOfTheHillZone.BuildSquare( x, z )
+            x, z = [ v / float( KingOfTheHillZone.BUILD_GRID ) for v in self.square ]
+            fx, fz = 0.0, 1.0
+            self.ShowLines( x, z, floor )
+        else:
+            self.HideLines()
+        heading, rotation = KingOfTheHillZone.BuildRotation( fx, fz, self.turn )
         obj.Lock()
         if mesh:
             obj.flags = 2       # no collision
             obj.MeshID = mesh
             obj.LastMeshID = 0
             obj.Scale.set( 1, 1, 1 )
-        obj.Position.x, obj.Position.y, obj.Position.z = x, sgp.HeightAt( x, z ), z
+        obj.Position.x, obj.Position.y, obj.Position.z = x, KingOfTheHillZone.BuildHeight( x, z, floor ), z
         obj.Rotation.set( *rotation )
         obj.opacity = PREVIEW_OPACITY
         obj.Unlock()
         return True
 
+    def Turn( self, chatting ):
+        # R turns the piece a step, and keeps turning it while held
+        if self.keys.GetState( ROTATE_KEY ) == 0:
+            self.turnticks = 0
+        elif chatting:
+            self.turnticks = -1
+        elif self.turnticks >= 0:
+            step, repeat = self.grid and ROTATE_STEP_GRID or ROTATE_STEP
+            held = self.turnticks - ROTATE_HOLD
+            if self.turnticks == 0 or held >= 0 and held % repeat == 0:
+                self.turn = ( self.turn + step ) % 360
+            self.turnticks += 1
+
     def Tick( self, running ):
         # called every game tick; running: the round is on
         if not self.pid: return
+        chatting = o2ds.I2DWindow( "consoleInputParent" ).Visible()
+        self.Turn( chatting )
         if not running or shared.TheMenu.Visible() or shared.TheMenu.keyboard_mouse_grabbed or not self.Place():
             self.Stop()
             return
         keydown = self.keys.GetState( PLACE_KEY ) != 0
-        if keydown and not self.keydown and not o2ds.I2DWindow( "consoleInputParent" ).Visible():
+        if keydown and not self.keydown and not chatting:
             self.Stop()
             # the store's purchase sound
             Sound.Play2D( "TerminalBuy" )
-            console.Exec( "!rcon build %s" % self.piece )
+            command = "!rcon build %s %d" % ( self.piece, self.turn )
+            if self.square:
+                command += " %d %d" % self.square
+            console.Exec( command )
         self.keydown = keydown
 
     # the hint window's events

@@ -17,7 +17,7 @@ Three teams fight over the Zone in the middle of the map.
 - When a player has driven an armoured vehicle for 30 seconds, each enemy team without an armoured car sends one at once, with a gun that can hurt that vehicle. On some maps a team has none that can hurt a tank. A team that lost its car waits 2 minutes before it answers again.
 - Now and then an AI attack helicopter, Blue's AH-64 or Red's Mi-24, flies passes over the Hot Zone for about 2 minutes. It shoots the same targets.
 - On Dead Island there are no AI helicopters: Blue and Red bots come ashore in Combat Boat 90s, seven at a time. Players can take the free gun seats at the base and ride along.
-- Any player can lead up to 3 of their team's bots with the gesture menu (see Controls). They follow you, also into vehicles (not big trucks), and shoot enemies within 200 m. When you die, or get more than 300 m away, they go back to the team.
+- Any player can lead up to 3 of their team's bots (`squad_size`) with the gesture menu (see Controls). They follow you, also into vehicles (not big trucks), and shoot enemies within 200 m. When you die, or get more than 300 m away, they go back to the team.
 - Players can build sandbags, tank traps, dugouts, a watchtower, a ramp and TOW/Stinger stands.
 - Each team can build one drill in the Zone. Fill it with tools from a toolkit truck (M977 HEMMT or Fuchs), up to 3 loads, then start it: while it runs it pulls the Hot Zone towards it, and enemy bots attack it. A truck reloads at your base.
 
@@ -69,23 +69,31 @@ bot_launcher_chance = 0.2
 bot_stinger_chance = 0.0833
 bot_sniper_chance = 0.09
 drill = 1
+squad_size = 3
+build_piece_limit = 50
+build_structure_limit = 6
+build_emplacement_limit = 4
 ```
 
 - `bot_team_size`: fighters per team that bots fill up to; 0 for no bots. More bots means more load on the server.
 - `zone_cash`, `hot_zone_cash`: money per Zone tick for each player in the Zone or Hot Zone.
 - `bot_launcher_chance`, `bot_stinger_chance`, `bot_sniper_chance`: chance (0 to 1) that a bot spawns with an anti-tank launcher, a Stinger, or as a sniper, who also carries a Stinger.
 - `drill`: 0 turns drills off.
+- `squad_size`: bots a player can lead, 1 to 7.
+- `build_piece_limit`, `build_structure_limit`, `build_emplacement_limit`: how many each player can have standing at once of sandbags and tank traps, of dugouts, watchtowers and ramps, and of TOW and Stinger stands.
 
-Put the mod's version in the server's name, for example `Soldner King Of The Hill v1.16`. Players with another version then see it in red in the server browser, and are asked before they join online.
+Put the mod's version in the server's name, for example `Soldner King Of The Hill v1.17`. Players with another version then see it in red in the server browser, and are asked before they join online.
 
 A round lasts 50 minutes and has no points limit. The web admin can change the time limit and set a capture limit, but both go back when the server restarts.
 
 ## Controls
 
-- `]` opens the build menu. Pick a piece to see it see-through where you look, then press **U** to buy it or **Esc** to cancel.
+- `]` opens the build menu. Pick a piece to see it see-through where you look, then press **U** to buy it or **Esc** to cancel. **R** turns it; hold **R** to keep turning.
+- While placing a piece, `]` switches a grid on or off. On the grid, pieces line up with each other and **R** turns them in 45° steps.
+- Pieces stand on the floor you're on, so you can build upstairs and on roofs. TOW and Stinger stands only go on the ground.
 - In the build menu, **Start drill** starts your team's drill when you're within 15 m of it. **Undo** removes your last piece and refunds it.
 - In a transport helicopter or plane (C-130, An-72 or Y-7H), or a big truck, `]` drops the bots riding with you. From a moving truck they get out once you stop. Land or park at your base to pick bots up.
-- Gesture menu, **Follow me!** (V, O, F) or **Join me!** (V, M, J): the nearest free bot within 50 m joins your squad. One bot each time, up to 3.
+- Gesture menu, **Follow me!** (V, O, F) or **Join me!** (V, M, J): the nearest free bot within 50 m joins your squad. One bot each time, up to 3 (`squad_size`).
 - Your squad is listed on the right of the screen: its orders, and each bot's distance or vehicle and health.
 - Gesture menu, **AI Commands** (V, I): **Follow me!** (F), **Hold Position!** (H), **Cease Fire!** (X) and **Open fire!** (O).
 - **Hold Position!** (also V, D, H): your squad stays where it is, facing the way you look, and stays in a vehicle when you get out. **Follow me!** calls it back.

@@ -307,7 +307,7 @@
 		class			=	"text"
 		name			=	"hud.kothsquad"
 		visible			=	"false"
-		ltwh			=	"0 0 400 90"
+		ltwh			=	"0 45 400 180"
 		align			=	"right|centerY"
 		fcc			=	"caps"
 		textAlign		=	"right|top"

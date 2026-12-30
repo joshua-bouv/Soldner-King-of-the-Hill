@@ -35,5 +35,5 @@
 	</wnd>
 
 	<!-- The keys, shown while a piece is previewed -->
-	<wnd class="text" name="hud.kothbuildhint" parent="hud" visible="false" flags="focus" ltwh="0 0 500 60" align="centerX|centerY" fcc="caps" textAlign="centerX|bottom" foreColor="1 1 1 1" text="U: build     Esc: cancel"/>
+	<wnd class="text" name="hud.kothbuildhint" parent="hud" visible="false" flags="focus" ltwh="0 0 500 60" align="centerX|centerY" fcc="caps" textAlign="centerX|bottom" foreColor="1 1 1 1" text=""/>
 </xml>

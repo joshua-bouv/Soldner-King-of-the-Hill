@@ -45,7 +45,7 @@ def ToggleHandler( key, state ):
     """
     try:
         # King Of The Hill: "]" opens the build menu, or in a vehicle drops the bots riding with you,
-        # or cancels a build preview.
+        # or while placing a piece switches the grid.
         # Escape disables the menu, so it's enabled when shown.
         if key == "dlg.configure.scenario" and IsKingOfTheHill():
             if state:
@@ -53,7 +53,7 @@ def ToggleHandler( key, state ):
                     console.Exec( "!rcon drop" )
                     return
                 if menusystem.kothbuildmenu.preview.pid:
-                    menusystem.kothbuildmenu.preview.Stop()
+                    menusystem.kothbuildmenu.preview.SetGrid( not menusystem.kothbuildmenu.preview.grid )
                     return
                 wnd = o2ds.I2DWindow( "dlg.koth.build" )
                 if wnd.Visible():

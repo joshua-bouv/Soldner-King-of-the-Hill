@@ -4,7 +4,7 @@
 
 import re
 
-VERSION = "1.16"
+VERSION = "1.17"
 
 title = re.compile(r"king\s*of\s*the\s*hill.*?\b(v(\d+(?:\.\d+)+))", re.IGNORECASE)
 

@@ -95,12 +95,46 @@ def BuildSpot(soldierpid, piece) :
 	ahead, side = BUILDABLE[piece][2], BUILD_SIDE.get(piece, 0.0)
 	return obj.Position.x + fx * ahead - fz * side, obj.Position.z + fz * ahead + fx * side, fx, fz
 
-def BuildRotation(fx, fz) :
-	# heading in degrees and rotation of a piece facing (fx, fz)
-	heading = math.degrees(math.atan2(fx, fz)) + BUILD_TURN
+BUILD_STAND_FLOOR = 0.1			# units (1 m): TOW and Stinger stands fall through floors, so none are built on one higher than this
+BUILD_FLOOR_MIN = 0.01			# units (10 cm): a soldier standing this far above the terrain is on a floor, a roof or an object
+
+def BuildFloor(soldierpid) :
+	# the height of the floor a soldier stands on in a building, or None on the terrain or in the air
+	so = Property.CAccess(soldierpid)
+	obj = so and so.SGPObjectPropertyID and Property.CAccess(so.SGPObjectPropertyID)
+	ctl = so and so.SoldierCtrlID and Property.CAccess(so.SoldierCtrlID)
+	# in the air: jumping (stance 2), or a posture from 9 (swimming, falling, climbing)
+	if not obj or not ctl or (ctl.controlBitField0 >> 4 & 3) == 2 or (ctl.controlBitField1 >> 1 & 15) > 8 :
+		return None
+	pos = obj.Position
+	if pos.y - sgp.HeightAt(pos.x, pos.z) < BUILD_FLOOR_MIN :
+		return None
+	return pos.y
+
+def BuildHeight(x, z, floor) :
+	# the height a piece stands at: on the floor (BuildFloor), or on the terrain where that is higher
+	return max(sgp.HeightAt(x, z), floor or 0.0)
+
+def BuildRotation(fx, fz, turn = 0) :
+	# heading in degrees and rotation of a piece facing (fx, fz), turned clockwise by turn degrees
+	heading = math.degrees(math.atan2(fx, fz)) + BUILD_TURN - turn
 	return heading, default.Euler2Quaternion(heading, 0, 0)
-BUILD_LIMIT = { "piece" : 25, "structure" : 3, "emplacement" : 2, "drill" : 1 }	# of each kind a player can have standing at once;
-								# a drill is also one per team, and only inside the Zone
+BUILD_GRID = 16					# squares per unit of the build grid (62.5 cm each)
+BUILD_GRID_REACH = 0.4			# units (4 m) the square a player asks for may be from the spot the server finds
+
+def BuildSquare(x, z) :
+	# the grid square nearest (x, z)
+	return int(round(x * BUILD_GRID)), int(round(z * BUILD_GRID))
+
+# how many of each kind a player can have standing at once
+BUILD_PIECE_LIMIT = 50			# sandbags and tank traps
+BUILD_STRUCTURE_LIMIT = 6		# dugouts, watchtowers and ramps
+BUILD_EMPLACEMENT_LIMIT = 4		# TOW and Stinger stands
+
+def BuildLimit(kind) :
+	# a drill is one per team, and only inside the Zone
+	return { "piece" : BUILD_PIECE_LIMIT, "structure" : BUILD_STRUCTURE_LIMIT, "emplacement" : BUILD_EMPLACEMENT_LIMIT, "drill" : 1 }[kind]
+
 BUILD_LADDERS = {				# a ladder put up with a structure, as the maps place the watchtower's:
 	"watchtower" : ("Ladder14", 0.3, -0.058, 180.0),	# item, x and z offset in the structure's frame (units), turn (degrees)
 }
@@ -345,7 +379,7 @@ BOT_TYPE = "KingOfTheHill"		# the bots' AI file (Bots/Bot_<BOT_TYPE>.xml): the g
 BOT_PILOT_TYPE = "KingOfTheHillPilot"	# the pilots' AI file: the same, but they don't attack from a vehicle, so they keep flying their orders
 
 # Player squads ("fireteam" in the code)
-FIRETEAM_SIZE = 3				# bots a player can lead
+FIRETEAM_SIZE = 3				# bots a player can lead, 7 at most
 FIRETEAM_CALL_RANGE = 5.0		# units (50 m): how near a bot must be to be called
 FIRETEAM_LOST_RANGE = 30.0		# units (300 m): a bot further than this from its leader
 FIRETEAM_LOST_TIME = 10000		# ms for this long is let go
@@ -382,6 +416,10 @@ SETTINGS = (					# key, the setting it changes, its type, lowest and highest val
 	( "bot_stinger_chance", "BOT_STINGER_CHANCE", float, 0.0, 1.0 ),
 	( "bot_sniper_chance", "BOT_SNIPER_CHANCE", float, 0.0, 1.0 ),
 	( "drill", "DRILL_ENABLED", int, 0, 1 ),
+	( "squad_size", "FIRETEAM_SIZE", int, 1, 7 ),
+	( "build_piece_limit", "BUILD_PIECE_LIMIT", int, 0, None ),
+	( "build_structure_limit", "BUILD_STRUCTURE_LIMIT", int, 0, None ),
+	( "build_emplacement_limit", "BUILD_EMPLACEMENT_LIMIT", int, 0, None ),
 )
 SETTINGS_DEFAULTS = {}			# the values above, kept by the first LoadSettings
 
@@ -492,17 +530,17 @@ def UnpackLeaderState(value) :
 
 #
 # A bot in a player's squad carries two fields of its game main that only human players use: teamchange_time =
-# its player's game main, 0 for none, and respawntimer_seconds = its place in the squad * 512 + 256 if the
+# its player's game main, 0 for none, and respawntimer_seconds = the most bots a squad can have * 4096 + its place in the squad * 512 + 256 if the
 # squad holds fire + 128 if it holds its position + the bot's health.
 #
 
 def PackSquadState(place, holdfire, hold, health) :
-	return place * 512 + (holdfire and 256 or 0) + (hold and 128 or 0) + max(0, min(int(health), 100))
+	return (FIRETEAM_SIZE * 8 + place) * 512 + (holdfire and 256 or 0) + (hold and 128 or 0) + max(0, min(int(health), 100))
 
 
 def UnpackSquadState(value) :
-	# (place, holding fire, holding position, health)
-	return value // 512, value // 256 % 2, value // 128 % 2, value % 128
+	# (place, holding fire, holding position, health, the most bots a squad can have)
+	return value // 512 % 8, value // 256 % 2, value // 128 % 2, value % 128, value // 4096 or FIRETEAM_SIZE
 
 
 def GroundPoint(x, z) :

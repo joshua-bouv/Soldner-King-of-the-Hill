@@ -9,7 +9,7 @@ import KingOfTheHillUtil as Util
 from KingOfTheHillZone import (HOLD_TIME, DROP_CASH, DROP_SURVIVE_CASH, DROP_SURVIVE_TIME, DROP_HOT_TIMES, DROP_LOAD_TIME, MONEY_SOUND, ZONE_MONEY_SOUND, CASH_FILE, CASH_SAVE_INTERVAL,
 	ZONE_RADIUS, HOT_ZONE_RADIUS, ZONE_MARKER_ITEM, ZONE_RING_MARKERS, HOT_ZONE_RING_MARKERS, HOT_ZONE_MOVE_TIME,
 	ZONE_SCAN_TIME, HOT_ZONE_MARKER_TIME, DRILL_TICK_TIME, BOT_TICK_TIME, BOT_BALANCE_TIME, CASH_CHECK_TIME, BUILD_CHECK_TIME, GOAL_CHECK_TIME,
-	BUILDABLE, BUILD_LIMIT, BUILD_LADDERS, BUILD_DESTROYED_TIME, BUILD_UNDO_REFUND, BUILD_TIME, BUILD_COOLDOWN,
+	BUILDABLE, BUILD_LADDERS, BUILD_DESTROYED_TIME, BUILD_UNDO_REFUND, BUILD_TIME, BUILD_COOLDOWN,
 	DRILL_TRUCK_LOAD, DRILL_MAX_RUN, DRILL_COOLDOWN, DRILL_TOOL_RANGE, DRILL_PULL_SPEED, DRILL_BOT_SPREAD,
 	BOT_ORDER_ARRIVED,
 	DIRECTOR_PLAN_TIME, DIRECTOR_SHARES, DIRECTOR_HOT_NEAR, DIRECTOR_HOT_LEAD, DIRECTOR_HOLD_STAY, DIRECTOR_ATTACK_PER_TARGET, DIRECTOR_ATTACK_REACH,
@@ -27,7 +27,7 @@ from KingOfTheHillZone import (HOLD_TIME, DROP_CASH, DROP_SURVIVE_CASH, DROP_SUR
 	BOT_GUNNER_RANGE, BOT_GUNNER_SCATTER, BOT_GUNNER_FIRST, BOT_GUNNER_BURST, BOT_GUNNER_PAUSE, BOT_GUNNER_LEAD, BOT_GUNNER_WEAPONS, BOT_GUNNER_GUNS,
 	BOT_BOAT, BOT_BOAT_SEATS, BOT_BOAT_FILL_TIME, BOT_BOAT_FIRST_ORDER, BOT_BOAT_NEXT, BOT_BOAT_THERE, BOT_BOAT_STOPPED, BOT_BOAT_MOVED, BOT_BOAT_EMPTY, BOT_BOAT_LATE, BOT_BOAT_AGAIN,
 	ZONE_MARKER_KIND, HOT_ZONE_MARKER_KIND, DRILL_MARKER_KIND, BASE_MARKER_KIND,
-	FIRETEAM_SIZE, FIRETEAM_CALL_RANGE, FIRETEAM_LOST_RANGE, FIRETEAM_LOST_TIME, FIRETEAM_FIGHT_RANGE, FIRETEAM_CLEAR_RANGE, FIRETEAM_HALT, FIRETEAM_FOLLOW, FIRETEAM_LET_GO, FIRETEAM_CEASE_FIRE, FIRETEAM_OPEN_FIRE,
+	FIRETEAM_CALL_RANGE, FIRETEAM_LOST_RANGE, FIRETEAM_LOST_TIME, FIRETEAM_FIGHT_RANGE, FIRETEAM_CLEAR_RANGE, FIRETEAM_HALT, FIRETEAM_FOLLOW, FIRETEAM_LET_GO, FIRETEAM_CEASE_FIRE, FIRETEAM_OPEN_FIRE,
 	FIRETEAM_HOLD, FIRETEAM_HOLD_RANGE, FIRETEAM_HOLD_BACK, FIRETEAM_HOLD_TIME, FIRETEAM_LOOK_STEP,
 	FIRETEAM_LOOK_NEAR, FIRETEAM_LOOK_TIME, FIRETEAM_WAKE_TIME, FIRETEAM_WAKE_RANGE,
 	FIRETEAM_WAKE_SHOT, FIRETEAM_WAKE_AGAIN, BOT_LOOK_TIME, BOT_RELOAD_TIME)
@@ -639,10 +639,15 @@ class KingOfTheHill (TeamGameMode) :
 			return True
 		if not args or args[0].lower() != "build" :
 			return False
-		piece = ""
+		piece, turn = "", 0
 		if len(args) > 1 :
 			piece = args[1].lower()
-		self.Build(gmpid, piece)
+		if len(args) > 2 and args[2].isdigit() :
+			turn = int(args[2]) % 360
+		square = None
+		if len(args) > 4 and args[3].isdigit() and args[4].isdigit() :
+			square = int(args[3]), int(args[4])
+		self.Build(gmpid, piece, turn, square)
 		return True
 
 
@@ -773,7 +778,8 @@ class KingOfTheHill (TeamGameMode) :
 	# Pieces rise out of the ground over BUILD_TIME; emplacements appear after it.
 	#
 
-	def Build(self, gmpid, piece) :
+	def Build(self, gmpid, piece, turn = 0, square = None) :
+		# turn: degrees clockwise from the way the player looks; with a grid square (BuildSquare), from the map's own direction
 		if not BUILDABLE.has_key(piece) :
 			Common.SendMessage(gmpid, "Build what? !rcon build %s" % "|".join(sorted(BUILDABLE.keys())))
 			return
@@ -794,7 +800,7 @@ class KingOfTheHill (TeamGameMode) :
 
 		kind, definition, distance, depth = BUILDABLE[piece]
 		cost = KingOfTheHillZone.BuildPrice(piece)
-		limit = BUILD_LIMIT[kind]
+		limit = KingOfTheHillZone.BuildLimit(kind)
 		if self.BuiltCount(gmpid, kind) >= limit :
 			kinds = kind
 			if limit != 1 :
@@ -810,7 +816,16 @@ class KingOfTheHill (TeamGameMode) :
 			LOG("KingOfTheHill: build: no position found for soldier %x" % soldierpid)
 			return
 		x, z, fx, fz = spot
-		y = sgp.HeightAt(x, z)
+		if square :
+			gx, gz = square[0] / float(KingOfTheHillZone.BUILD_GRID), square[1] / float(KingOfTheHillZone.BUILD_GRID)
+			if math.hypot(gx - x, gz - z) > KingOfTheHillZone.BUILD_GRID_REACH :
+				gx, gz = [ v / float(KingOfTheHillZone.BUILD_GRID) for v in KingOfTheHillZone.BuildSquare(x, z) ]
+			x, z, fx, fz = gx, gz, 0.0, 1.0
+		floor = KingOfTheHillZone.BuildFloor(soldierpid)
+		y = KingOfTheHillZone.BuildHeight(x, z, floor)
+		if kind == "emplacement" and floor and y - sgp.HeightAt(x, z) > KingOfTheHillZone.BUILD_STAND_FLOOR :
+			Common.SendMessage(gmpid, "Stands can only be built on the ground")
+			return
 		team = self.tpid2team.get(gm.team)
 		if kind == "drill" :
 			if not team or self.StandingDrill(team) :
@@ -819,7 +834,7 @@ class KingOfTheHill (TeamGameMode) :
 			if math.hypot(x - self.zonecentre.x, z - self.zonecentre.z) > self.zoneradius :
 				Common.SendMessage(gmpid, "A drill must stand inside the Zone")
 				return
-		heading, (qx, qy, qz, qw) = KingOfTheHillZone.BuildRotation(fx, fz)
+		heading, (qx, qy, qz, qw) = KingOfTheHillZone.BuildRotation(fx, fz, turn)
 
 		self.buildcount += 1
 		name = "KingOfTheHill Build %d" % self.buildcount
@@ -4093,7 +4108,7 @@ class KingOfTheHill (TeamGameMode) :
 	def JoinFireteam(self, gmpid, gm, gametime) :
 		# the nearest free bot of the team: alive, on foot, not boarding, riding or dropping, in nobody's squad
 		f = self.fireteams.get(gmpid)
-		if f and len(f["bots"]) >= FIRETEAM_SIZE :
+		if f and len(f["bots"]) >= KingOfTheHillZone.FIRETEAM_SIZE :
 			Common.SendMessage(gmpid, "Your squad is full (%d bots)" % len(f["bots"]))
 			return
 		here = Util.UnitPosition(gm.soldierunit)
@@ -4121,8 +4136,8 @@ class KingOfTheHill (TeamGameMode) :
 		self.followers[g] = { "leader" : gmpid, "soldier" : sp, "since" : gametime, "told" : False, "fire" : True, "vehicle" : 0, "flyer" : False, "far" : 0, "spot" : None, "sent" : 0, "back" : False, "turn" : False }
 		for q in (self.basewait, self.waitspots, self.patrol, self.jobs) :
 			q.pop(g, None)
-		Common.SendMessage(gmpid, "%s joins you (%d of %d)" % (GamePlay.GetPlayerName(g), len(f["bots"]), FIRETEAM_SIZE))
-		LOG("KingOfTheHill: bot '%s' %x joins %s's squad from %d m (%d of %d)" % (GamePlay.GetPlayerName(g), g, GamePlay.GetPlayerName(gmpid), d * 10, len(f["bots"]), FIRETEAM_SIZE))
+		Common.SendMessage(gmpid, "%s joins you (%d of %d)" % (GamePlay.GetPlayerName(g), len(f["bots"]), KingOfTheHillZone.FIRETEAM_SIZE))
+		LOG("KingOfTheHill: bot '%s' %x joins %s's squad from %d m (%d of %d)" % (GamePlay.GetPlayerName(g), g, GamePlay.GetPlayerName(gmpid), d * 10, len(f["bots"]), KingOfTheHillZone.FIRETEAM_SIZE))
 
 
 	def FollowerStep(self, gmpid, soldiers, gametime) :
