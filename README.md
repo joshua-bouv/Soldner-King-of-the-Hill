@@ -8,7 +8,7 @@ Three teams fight over the Zone in the middle of the map.
 - Players in the wandering Hot Zone count double. It drifts towards the side of the team with the fewest points.
 - Your own base is marked on the compass and with a "Base" label.
 - Everyone in the Zone earns $100 per tick ($200 in the Hot Zone). Cash carries over between rounds and maps.
-- First team to 50 points wins.
+- A round lasts 50 minutes; the team with the most points wins.
 - Transport pilots and truck drivers earn $50 for each teammate, player or bot, they drop in the Zone, and $50 more if that teammate is still alive 30 seconds later. Both are doubled for teammates dropped in the Hot Zone.
 - Players can take waiting bots to the Zone in a transport helicopter or plane, or in a big truck: M977 HEMMT, Fuchs, Ural-6301 or GAZ-66. Park it at your base and they get in.
 - Bots fill each team up to 11 fighters. They go for the Hot Zone, enemy players and drills. Some carry an anti-tank launcher or a Stinger, and about one per team is a sniper with a Stinger. Bots with a Stinger see further and lock on to aircraft flown by enemy players within 300 m, after 2 seconds in clear view. Flares break the lock. The pilot gets the missile warning when one is fired.
@@ -76,9 +76,9 @@ drill = 1
 - `bot_launcher_chance`, `bot_stinger_chance`, `bot_sniper_chance`: chance (0 to 1) that a bot spawns with an anti-tank launcher, a Stinger, or as a sniper, who also carries a Stinger.
 - `drill`: 0 turns drills off.
 
-Put the mod's version in the server's name, for example `Soldner King Of The Hill v1.14`. Players with another version then see it in red in the server browser, and are asked before they join online.
+Put the mod's version in the server's name, for example `Soldner King Of The Hill v1.16`. Players with another version then see it in red in the server browser, and are asked before they join online.
 
-Points to win are the capture limit, 50 by default. The web admin can change it, but it goes back to 50 when the server restarts.
+A round lasts 50 minutes and has no points limit. The web admin can change the time limit and set a capture limit, but both go back when the server restarts.
 
 ## Controls
 

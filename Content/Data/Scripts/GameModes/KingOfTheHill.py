@@ -39,7 +39,7 @@ from BaseGameMode import *
 
 #
 # King of the Hill: three teams fight over the Zone in the middle of the map.
-# The team leading the Zone scores every HOLD_TIME; first to the capture limit wins.
+# The team leading the Zone scores every HOLD_TIME; most points when the time is up wins.
 # Settings are in KingOfTheHillZone.py; helpers that don't use the mode's state in KingOfTheHillUtil.py.
 #
 
@@ -440,7 +440,7 @@ class KingOfTheHill (TeamGameMode) :
 		res = TeamGameMode.MapGoalsAchieved(self, gametime)
 		if res : return res
 
-		# first to the capture limit wins (capturelimit; 0 for none)
+		# capturelimit is 0 (none) by default; the time limit ends the round
 		serverconfig = Property.CAccess(self.serverconfigpid)
 
 		res = self.CapturelimitReached(serverconfig)
@@ -3635,7 +3635,7 @@ class KingOfTheHill (TeamGameMode) :
 
 
 	def SeatTick(self) :
-		# a player who asks for a seat a bot of their team is in gets a free seat of the same vehicle
+		# a player who asks for a seat a bot has: their use of it is ended, and in their own team's vehicle they get a free seat
 		asked = {}
 		for gmpid, gm in self.Humans() :
 			pl = gm.player and Property.CAccess(gm.player)
@@ -3652,8 +3652,10 @@ class KingOfTheHill (TeamGameMode) :
 			if not user or not vpid or GameUnitSoldier.CurrentVehicle(user) != vpid :
 				continue
 			for g in MsgSys.GetPropertyList(Common.folders.GameTickers) :
-				if DI.getFCC(g) == DI.T_GAMEMAIN and g not in self.cid2gm.values() and Property.CAccess(g).soldierunit == user and Property.CAccess(g).team == gm.team :
-					GameUnits.EnterUser(vpid, gmpid)
+				if DI.getFCC(g) == DI.T_GAMEMAIN and g not in self.cid2gm.values() and Property.CAccess(g).soldierunit == user :
+					Util.EndSeatUse(ia.item, sp)
+					if Property.CAccess(g).team == gm.team :
+						GameUnits.EnterUser(vpid, gmpid)
 					LOG("KingOfTheHill: %s asked for a seat of %x a bot has; seated: %s" % (GamePlay.GetPlayerName(gmpid), vpid, GameUnitSoldier.CurrentVehicle(sp) == vpid))
 					break
 		self.seatasked = asked

@@ -439,7 +439,7 @@
 		<item language="en">Hot Zone</item>
 	</string>
 	<string index="GMDescKingOfTheHill">
-		<item language="en">Three teams fight over the Zone in the middle of the map. Every 30 seconds, the team with the most players in the Zone scores a point; players in the wandering Hot Zone count double, and a tie scores nobody. Everyone in the Zone earns $100 every 30 seconds ($200 in the Hot Zone). First team to 100 points wins. Press ] to open the build menu. Land a transport helicopter at your base and bots will board it; press ] in the air to drop them.</item>
+		<item language="en">Three teams fight over the Zone in the middle of the map. Every 30 seconds, the team with the most players in the Zone scores a point; players in the wandering Hot Zone count double, and a tie scores nobody. Everyone in the Zone earns $100 every 30 seconds ($200 in the Hot Zone). The team with the most points when the time is up wins. Press ] to open the build menu. Land a transport helicopter at your base and bots will board it; press ] in the air to drop them.</item>
 	</string>
 	<string index="GMDescDeathmatch">
 		<item language="en">Everyone fights everyone. May the best one win! </item>

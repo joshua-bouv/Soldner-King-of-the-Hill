@@ -290,15 +290,16 @@
 			/>
 		</wnd>
 	</wnd>
-	<!-- King Of The Hill Zone status, bottom centre; only shown in King Of The Hill -->
+	<!-- King Of The Hill Zone status, top left below the cash and captures; only shown in King Of The Hill -->
 	<wnd
 		class			=	"text"
 		name			=	"hud.kothstatus"
 		visible			=	"false"
-		ltwh			=	"0 0 500 110"
-		align			=	"centerX|bottom"
+		ltwh			=	"0 0 500 140"
+		align			=	"left|top"
+		clientTop		=	"5 30"
 		fcc			=	"caps"
-		textAlign		=	"centerX|bottom"
+		textAlign		=	"left|top"
 		foreColor		=	"1 1 1 1"
 	/>
 	<!-- King Of The Hill: your squad, right edge -->

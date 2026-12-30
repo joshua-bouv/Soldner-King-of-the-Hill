@@ -221,7 +221,8 @@ class WindowCollection :
 		if not self.kingofthehill or not self.kothstatus.Visible() : return
 
 		gs = Property.CAccess(gamestatepid)
-		if not gs or gs.gamestate != GamePlay.gamestateRunning :
+		if not gs or gs.gamestate != GamePlay.gamestateRunning or self.scoretable.Visible() :
+			# the scoreboard covers the box
 			self.kothstatus.SetUniText("")
 			return
 

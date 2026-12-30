@@ -347,6 +347,33 @@ def LockStinger(itempid, vpid) :
 		it.Unlock()
 
 
+def SetSeatUser(seat, user, old = None) :
+	# sets who uses a seat; with old, players' games are told of the change
+	it = Property.CAccess(seat)
+	it.Lock()
+	try :
+		it.UserID = user
+		if old is not None :
+			it.PreviousUserID = old
+			it.Event = Item.ON_USE
+			it.EventTrigger = it.ClEventTrigger = (it.EventTrigger + 1) & 0xff
+	finally :
+		it.Unlock()
+
+
+def EndSeatUse(seat, soldierpid) :
+	# tells a soldier's game that their use of a seat a bot has is over
+	vpid, bot = Item.GetOwner(seat), Property.CAccess(seat).UserID
+	pos = Property.CAccess(vpid).Position
+	free = [ it for it in Item.GetItemsInSphere(pos.x, pos.y, pos.z, 2.0, "seat") if Item.GetOwner(it) == vpid and not Property.CAccess(it).UserID ][:1]
+	for it in free :
+		SetSeatUser(it, soldierpid)
+	for user, old in ((0, bot), (soldierpid, 0), (0, soldierpid), (bot, 0)) :
+		SetSeatUser(seat, user, old)
+	for it in free :
+		SetSeatUser(it, 0)
+
+
 def Flares(pos, radius) :
 	# the flares an aircraft has let go of near pos; the one still loaded has an owner
 	return [ it for it in Item.GetItemsInSphere(pos.x, pos.y, pos.z, radius, "grenade") if str(MsgSys.GetPropertyName(it)).find("Flare_") >= 0 and not Item.GetOwner(it) and not Property.CAccess(it).UserID ]
